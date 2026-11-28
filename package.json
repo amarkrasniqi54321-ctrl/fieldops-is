@@ -1,19 +1,47 @@
 {
-  "name": "fieldops-proposal",
-  "version": "0.1.0",
+  "name": "fieldops-is",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Deterministično preverjanje dokumentacije predloga; brez implementacije aplikacije.",
-  "engines": { "node": ">=22.12.0", "npm": ">=10.9.2" },
+  "description": "FieldOps web application, REST API contract and project documentation.",
+  "engines": {
+    "node": ">=22.13.0",
+    "npm": ">=10.9.2"
+  },
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "validate": "npm run lint:openapi && npm run check:docs",
     "lint:openapi": "redocly lint docs/api/openapi.yaml",
-    "check:docs": "node scripts/validate-docs.mjs"
+    "check:docs": "node scripts/validate-docs.mjs",
+    "check:web": "npm run lint && npm run test && npm run build",
+    "check": "npm run validate && npm run check:web"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@redocly/cli": "2.76.0",
-    "jsdom": "27.0.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "jsdom": "27.2.0",
     "mermaid": "12.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
     "yaml": "2.9.1"
   }
 }

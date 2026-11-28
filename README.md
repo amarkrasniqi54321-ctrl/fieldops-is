@@ -15,21 +15,38 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Repozitorij trenutno vsebuje specifikacije in preverjanje dokumentacije. Aplikacija, baza, Android in AI še niso implementirani; `src/` in `mobile/` sta pripravljena za izvedbo.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Na veji `feature/amar-web-shell` je pripravljena prva spletna lupina z demo prijavo, nadzorno ploščo ter pregledi opreme, prijav in časovnice. Uporablja pogodbeno skladen mock odjemalec, zato še ni dokaz delujočega backenda. Baza, pravi API, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
-## Preverjanje dokumentacije
+## Lokalni zagon spletne lupine
 
-Potrebujemo Node.js ≥22.12 in npm ≥10.9.2:
+Potrebujemo Node.js ≥22.13 in npm ≥10.9.2:
 
 ```bash
 npm ci
-npm run validate
+npm run dev
+```
+
+Splet je nato na <http://localhost:3000>. Demo računa sta `admin@fieldops.local` in `tech@fieldops.local`; geslo za oba je `demo`. Podatki so lokalni mock podatki iz `src/lib/api/mock-client.ts`.
+
+## Preverjanje
+
+Celoten statični pregled, dokumentacija, odjemalski testi in produkcijski build:
+
+```bash
+npm run check
 git diff --check
 ```
 
-Validacija preveri OpenAPI, sintakso Mermaid diagramov, lokalne povezave in skladnost specifikacije. [CI](.github/workflows/ci.yml) jo izvede ob vsakem PR in spremembi `main`. To niso testi delovanja aplikacije.
+Brskalniški tok lahko lokalno preverimo z nameščenim Playwright brskalnikom ali kanalom Edge:
+
+```powershell
+$env:PLAYWRIGHT_CHANNEL="msedge"
+npm run test:e2e
+```
+
+Validacija preveri OpenAPI, sintakso Mermaid diagramov, lokalne povezave in skladnost specifikacije. [CI](.github/workflows/ci.yml) trenutno izvede dokumentacijska preverjanja ob vsakem PR in spremembi `main`; njegovo razširitev za aplikacijske teste uskladimo z nosilcem CI/CD.
 
 ## Načrtovana arhitektura
 
