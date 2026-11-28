@@ -3,7 +3,8 @@ info:
   title: FieldOps REST API
   version: 0.1.0
   description: |
-    Načrtovana pogodba predloga; API še ni implementiran. Dve vlogi: admin in technician.
+    Pogodba FieldOps; izveden je samo javni GET /health, druge operacije so načrtovane.
+    Dve vlogi: admin in technician.
     JWT 30 minut; pri vsaki zahtevi se preverita aktualna aktivnost in vloga v bazi.
     Neznana polja DTO so zavrnjena. Napačen JSON je 400, neveljavna shema 422,
     poslovni ali sočasni konflikt 409. Napake imajo application/problem+json po RFC 9457.
