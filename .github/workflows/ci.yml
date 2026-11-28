@@ -9,10 +9,27 @@ permissions:
   contents: read
 
 jobs:
-  proposal-validation:
-    name: OpenAPI, Mermaid and proposal consistency
+  verification:
+    name: Documentation, application and database checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: fieldops_test
+          POSTGRES_USER: fieldops
+          POSTGRES_PASSWORD: fieldops_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fieldops -d fieldops_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://fieldops:fieldops_test@localhost:5432/fieldops_test?schema=public
+      DIRECT_URL: postgresql://fieldops:fieldops_test@localhost:5432/fieldops_test?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,5 +37,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-fund
+      - run: npm run prisma:generate
       - run: npm run validate
+      - run: npm run build
       - run: git diff --check
