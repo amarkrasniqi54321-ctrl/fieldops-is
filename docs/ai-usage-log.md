@@ -1,11 +1,23 @@
-# AI Usage Log
+# Dnevnik uporabe UI
 
-Log every **meaningful** use of AI tools (not tab completions or one-line fixes).
-The rules are in `AI-POLICY.md` in the course materials repository.
+| Datum | Kdo je naročil | Orodje | Naročilo in dejanska uporaba | Obravnava rezultata |
+|---|---|---|---|---|
+| 2026-11-06 | Nosilec računa @luka1222424 | Codex, aktivna seja | Iz briefa in uradne predloge pripraviti predlog FieldOps, pet entitet, zgodbe, arhitekturo, ADR, OpenAPI, issueje, milestones in PR; uporabnik poda sočlanov račun @amarkrasniqi54321-ctrl. | Besedilo pripravljeno z UI; sprejeto v predlog za pregled, ne predstavljeno kot študentski samostojni pregled. Člana ga morata še razumeti, preveriti in po potrebi spremeniti. |
+| 2026-11-06 | Ista seja | Codex in deterministični validatorji | Primerjati brief z uradnimi zahtevami; odkrita zahteva CRUD dveh virov, mobilni list/create/edit, Docker, testi/CI in štirje ADR do final. | Vključeno v zgodbe in načrt; ločena notranja prioriteta Should od obveznosti predmeta. Zavržene možnosti dodatnih domen/servisov. |
+| 2026-11-06 | Ista seja | Codex, GitHub CLI | Preverjanje repozitorija in računov, objava 11 zgodb in 2 mejnikov, priprava PR, lokalna preverba pogodb/diagramov. | Številke issuejev so vrnjene iz GitHub, ne izmišljene. Podatki o človeškem pregledu in Moodle se ne sklepajo iz uspeha avtomatizacije. |
+| 2026-11-06 | Na zahtevo @amarkrasniqi54321-ctrl | Codex | Primerjava predloga z rubriko, zgodbo S1 in pogodbo API; priprava mobilnih pogojev za sprejem ter popravek povezav na skupni repozitorij. | Scenariji so načrt za končni mejnik. Prispevek je pripravljen s pomočjo UI; človeški pregled in preizkus na telefonu še čakata. |
 
-| Date | Who | Tool | What we asked / delegated | Result: kept / changed / rejected, and why |
-|------|-----|------|---------------------------|--------------------------------------------|
-| 2026-10-14 | @example | Claude Code | Generate .gitignore for ASP.NET Core | Kept, removed Rider/VS Code entries we don't use |
+## Uskladitev po profesorjevem pregledu
 
-## Lessons learned
-<!-- Where did AI help most? Where did it mislead you? Fill in before each milestone. -->
+| Datum | Naročnik | Orodje | Uporaba | Pregled in omejitve |
+|---|---|---|---|---|
+| 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Pregled PR #12, Issue #14 in celotnega repozitorija; uskladitev slovenskega besedila, razdelitve dela, osnovnega modela/API, agentove potrditve, časovnice in Issues; preverba uradnih brezplačnih kvot. | Codex opravi tehnično samopreverbo s pogodbenimi validatorji in pregledom razlik. To ni nov človeški pregled drugega člana ali dokaz delovanja aplikacije. Status ADR ostane proposed brez potrditve obeh članov. |
+| 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Po zaključenih potrditvenih merilih v Issue #15 uskladiti aktivne reference na Render, Neon in Groq ter ADR 0001 označiti kot accepted. | Preverjena so bila označena merila v Issue #15; ločenih komentarjev članov ni bilo. Codex je spremenil dokumentacijo in preveril njen diff, ne pa delovanja še neimplementiranih storitev. |
+
+Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
+
+## Preverjanje rezultatov
+
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Aplikacijski testi, živi klici LLM in fizični Android preizkus v tej dokumentacijski reviziji niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+
+Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).

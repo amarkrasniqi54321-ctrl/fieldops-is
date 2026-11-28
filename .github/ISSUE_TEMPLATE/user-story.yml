@@ -1,26 +1,26 @@
-name: User story
-description: A feature described from the user's point of view
+name: Uporabniška zgodba
+description: Funkcionalnost z vidika uporabnika
 title: "Story: "
 labels: [user-story]
 body:
   - type: textarea
     id: story
     attributes:
-      label: Story
-      description: As a <role>, I want <goal>, so that <benefit>.
+      label: Zgodba
+      description: Kot vloga želim doseči cilj, da pridobim korist.
     validations:
       required: true
   - type: textarea
     id: acceptance
     attributes:
-      label: Acceptance criteria
-      description: Given … When … Then …
+      label: Pogoji za sprejem
+      description: Given … When … Then …; vključimo uspešne in neuspešne scenarije.
     validations:
       required: true
   - type: dropdown
     id: priority
     attributes:
-      label: Priority
+      label: Prioriteta
       options: [Must, Should, Could]
     validations:
       required: true

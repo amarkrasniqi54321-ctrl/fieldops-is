@@ -1,12 +1,16 @@
-## What and why
-<!-- What does this PR change, and why? Link the issue: Closes #… -->
+## Kaj in zakaj
 
-## How to test
-<!-- Steps for the reviewer, e.g. requests in api-tests/, screens to open. -->
+Opišemo spremembo, razlog zanjo in povezane Issues.
 
-## Checklist
-- [ ] Tests added/updated, and they fail without this change
-- [ ] `docs/api/openapi.yaml` updated (if the API changed)
-- [ ] Authorization checked for new/changed endpoints
-- [ ] No secrets in the diff
-- [ ] AI-generated code reviewed and understood; `docs/ai-usage-log.md` updated if meaningful
+## Preverjanje
+
+Navedemo dejanske ukaze in rezultate ter omejitve preverjanja.
+
+## Kontrolni seznam
+
+- [ ] Sprememba ustreza pogojem za sprejem povezanega Issue.
+- [ ] Dodani ali posodobljeni so ustrezni testi oziroma preverjanja dokumentacije.
+- [ ] OpenAPI in podatkovni model sta usklajena s spremembo.
+- [ ] Preverjene so pravice in v spremembah ni skrivnosti.
+- [ ] Pomembna uporaba AI je zabeležena v `docs/ai-usage-log.md`.
+- [ ] Drugi član je dejansko pregledal spremembo.

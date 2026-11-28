@@ -1,21 +1,21 @@
-name: Bug
-description: Something doesn't work as expected
+name: Napaka
+description: Delovanje odstopa od pričakovanega
 title: "Bug: "
 labels: [bug]
 body:
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce
+      label: Koraki za ponovitev
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: Expected vs actual behaviour
+      label: Pričakovano in dejansko delovanje
     validations:
       required: true
   - type: input
     id: where
     attributes:
-      label: Where (web / mobile / API / agent, environment)
+      label: Okolje in del sistema (splet, Android, API ali agent)
