@@ -1,10 +1,27 @@
-node_modules/
-.next/
-out/
-coverage/
-*.tsbuildinfo
-
+# Secrets and local config — never commit
 .env
 .env.*
 !.env.example
 !.env.test.example
+appsettings.*.local.json
+secrets.json
+local.properties
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Generated documentation tooling and application output
+node_modules/
+.next/
+dist/
+out/
+coverage/
+__pycache__/
+.expo/
+*.log
+*.tsbuildinfo
+artifacts/
