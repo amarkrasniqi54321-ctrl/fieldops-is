@@ -149,6 +149,10 @@ export class MockFieldOpsClient implements FieldOpsClient {
     };
   }
 
+  logout(): void {
+    // Demo seja se hrani samo v AuthProviderju; mock nima strežniške seje.
+  }
+
   async listAssets(): Promise<PageResult<Asset>> {
     await delay();
     return page(assets);

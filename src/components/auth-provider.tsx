@@ -27,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession({ accessToken: result.accessToken, user: result.user });
       },
       logout() {
+        fieldOpsClient.logout();
         setSession(null);
       },
     }),

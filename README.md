@@ -30,6 +30,8 @@ npm run dev
 
 Splet je nato na <http://localhost:3000>. Demo računa sta `admin@fieldops.local` in `tech@fieldops.local`; geslo za oba je `demo`. Podatki so lokalni mock podatki iz `src/lib/api/mock-client.ts`.
 
+Mock je privzet. Ko bo backend pripravljen, kopiramo `.env.example` v `.env.local`, nastavimo `NEXT_PUBLIC_USE_MOCK_API=false` in po potrebi `NEXT_PUBLIC_API_BASE_URL`. HTTP-odjemalec v `src/lib/api/http-client.ts` že podpira prijavo ter branje opreme, prijav in dogodkov po trenutni OpenAPI pogodbi.
+
 ## Preverjanje
 
 Celoten statični pregled, dokumentacija, odjemalski testi in produkcijski build:
