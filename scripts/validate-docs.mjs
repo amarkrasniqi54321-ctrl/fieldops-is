@@ -63,7 +63,7 @@ assert.equal(new Set(stories.map((s) => s.id)).size, 11);
 assert.equal(new Set(stories.map((s) => s.issueNumber)).size, 11);
 const proposal = await read('docs/proposal.md');
 for (const story of stories) {
-  assert.equal(story.milestone, story.priority === 'Must' ? 'midterm' : 'final');
+  assert.equal(story.milestone, story.id === 'S4' ? 'cloud' : story.priority === 'Must' ? 'midterm' : 'final');
   assert(story.story.startsWith('Kot ') && / želim(?:\s|,)/u.test(story.story));
   assert(story.criteria.length >= 3 && story.criteria.every((c) => /Given.+When.+Then/.test(c)));
   assert(Number.isInteger(story.issueNumber) && story.issueNumber > 0);

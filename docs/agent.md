@@ -1,55 +1,56 @@
 # Agent za potrjeno dodelitev tehnika
 
-**Status: specifikacija S3, implementacija in evalvacija še nista opravljeni.** Admin prosi agenta, naj prek REST prebere prijavo in obremenitve tehnikov, priporoči aktivnega kandidata ter ga šele po izrecni potrditvi dodeli.
+S3 izvedemo v **11. tednu**, ko delujejo M1–M7. Agent skrbniku priporoči aktivnega tehnika na podlagi obremenitve; dodelitev izvede šele po izrecni uporabniški potrditvi. Implementacijo, integracijo LLM, potrditveni vmesnik in teste AI vodi **Amar Krasniqi**; Luka pripravi API, pravice in transakcijsko storitev dodelitve.
 
-## Izvajanje in orodja
+## Orodja in pravice
 
-Agent teče na strežniku v istem Next.js runtime, z omejeno function-calling zanko prek adapterja Gemini API. Model je iz `LLM_MODEL`, ključ samo na strežniku. To ni enkratni LLM predlog S2 in ne generičen chatbot. Klient ne pošlje lastnega system prompta ali poljubnega imena orodja.
+Agent teče na strežniku prek adapterja LLM (Gemini v obstoječem predlogu; morebitno zamenjavo določa [ADR 0001](decisions/0001-stack.md)). Model in ključ sta strežniška konfiguracija.
 
-| Orodje | Opis za model in argumenti | REST | Pisanje |
+| Orodje | Argumenti in namen | REST | Kdo ga lahko sproži |
 |---|---|---|---|
-| `getTicket` | Preberi dovoljene podrobnosti in version za `ticketId: UUID` | GET `/api/tickets/{ticketId}` | Ne |
-| `listTechnicians` | Vrni aktivne tehnike in število neumaknjenih OPEN/IN_PROGRESS dodelitev; `page`, `pageSize <= 100` | GET `/api/technicians?page=1&pageSize=100` | Ne |
-| `assignTechnician` | Dodeli preverjeni `ticketId`, `technicianId`, `version`, `confirmationToken` | POST `/api/tickets/{ticketId}/assignments` | Da, samo ločeni potrditveni handler |
+| `getTicket` | `ticketId: UUID`; dovoljene podrobnosti prijave | GET `/api/tickets/{ticketId}` | Model med priporočilom |
+| `listTechnicians` | `page`, `pageSize <= 100`; aktivni tehniki in število aktivnih dodelitev | GET `/api/technicians` | Model med priporočilom |
+| `assignTechnician` | Preverjena `ticketId` in `technicianId` | POST `/api/tickets/{ticketId}/assignments` | Samo potrditveni strežniški handler po uporabnikovem kliku |
 
-Vsako orodje pokliče isti REST API z **uporabnikovim JWT**, ne s servisnim admin ključem ali neposrednim SQL. Spletna ročna dodelitev uporablja isti endpoint in poslovno storitev. Backend preveri aktualno vlogo in aktivnost; tehnik ne more zagnati admin agenta.
+Orodja kličejo isti REST API z **uporabnikovim JWT**. Model ne prejme JWT, servisnega skrbniškega ključa, neposrednega SQL ali možnosti izbire poljubnega URL-ja. Pisalno orodje ni del seznama orodij, ki jih ponudimo modelu.
 
-## Potek in meja potrditve
+## Potek osnovne potrditve
 
-1. Admin izbere Ticket in zažene POST `/api/agent/assignment-recommendations`.
-2. Model prek orodij prebere Ticket in seznam tehnikov z obremenitvami. Za majhno ekipo zadostuje ena stran; če `total > 100`, strežnik ne sklepa iz delnega seznama: priporočilo zavrne s 409 in zahteva ročno izbiro. Ni neskončnega ostranjevanja.
-3. Izbere aktivnega še nedodeljenega kandidata z najmanj aktivnimi dodelitvami; ob izenačenju stabilen ID. Strežnik preveri, da kandidat izvira iz orodnega odgovora, je pravilen in Ticket še dovoljuje dodelitev. Brez kandidata vrne 409; brez veljavnega modelskega izhoda 503.
-4. Strežnik izda podpisan token: actorId, ticketId, technicianId, ticketVersion, random nonce, exp = zdaj + 5 min. UI pokaže ime kandidata, prijavo, razlago in gumba Potrdi/Zavrni. Odgovor modela ni potrditev. Do te točke ni domenskega pisanja.
-5. Samo uporabnikov klik pošlje token na POST `/api/agent/assignment-confirmations`. Handler preveri podpis, TTL in identiteto. Model ni več potreben; pisalno orodje pokliče REST dodelitev z istim JWT in tokenom.
-6. REST ponovno preveri vlogo/aktivnost, kandidata, Ticket/version in replay. Assignment, povečanje version in ASSIGNED dogodek z confirmationNonce nastanejo v eni transakciji. Prvi uspeh vrne 201. Isti že uporabljen veljaven token istega uporabnika vrne prvotni Assignment z 200, brez drugega dogodka. Podvojen ročni par ali zastarela nepotrjena version → 409.
-7. Ob zavrnitvi uporabnika ni API za pisanje; token poteče. Ob spremembi Ticket ali kandidata se zahteva novo priporočilo. Tokena ne beležimo v logih.
+1. Skrbnik izbere prijavo in sproži POST `/api/agent/assignment-recommendations`.
+2. Agent prek obeh bralnih orodij pridobi prijavo in obremenitve. Aktivna dodelitev pomeni povezavo z neumaknjeno prijavo OPEN ali IN_PROGRESS. Če seznam obsega več kot 100 tehnikov, vrnemo 409 in ponudimo ročno izbiro, da ne priporočamo iz nepopolnega seznama.
+3. Model predlaga še nedodeljenega aktivnega tehnika z najmanj aktivnimi dodelitvami; ob izenačenju odloča ID po naraščajočem vrstnem redu. Strežnik preveri kandidata in pravilo izbire. Brez kandidata vrne 409; neveljaven modelov rezultat ali izpad vrne 503.
+4. Vmesnik pokaže prijavo, ime tehnika in razlog ter gumba **Potrdi** in **Zavrni**. Do potrditve ni domenskega zapisa.
+5. Šele klik Potrdi pošlje `{ticketId, technicianId, confirmed: true}` na POST `/api/agent/assignment-confirmations` z uporabnikovim JWT. Sprememba para v vmesniku zahteva nov prikaz in potrditev. Zavrni ali zaprtje dialoga ne pošlje pisalne zahteve.
+6. Ločeni handler brez dodatnega klica LLM preveri vhod in ponovno preveri trenutno vlogo, aktivnost, prijavo ter kandidata. Nato prek pisalnega orodja pokliče običajni REST za dodelitev. Assignment in ASSIGNED dogodek nastaneta v eni transakciji.
+7. Uspeh vrne 201. Podvojena dodelitev vrne 409; UNIQUE prepreči drugi par in drugi dogodek. Ob spremenjenem poslovnem stanju, na primer že zaključeni prijavi, vrnemo 409 in osvežimo prikaz. Začasno onemogočimo gumb med pošiljanjem in mutacije ne ponavljamo samodejno.
 
-Nonce je nullable UNIQUE polje v obstoječem TicketEvent, zato ni dodatne domenske entitete. JWT in podpis tokena se preverita pred idempotentnim branjem; pri prvem pisanju version in nonce v transakciji preprečita TOCTOU in dvojno izvedbo. Če uporabnik po novem priporočilu uporabi star token, ga zastarela version zavrne. Redni admin ročni zapis ostaja samostojno eksplicitno dejanje; model do njega nima neomejenega orodnega dostopa.
+`confirmed: true` izraža uporabnikovo namero v ločenem potrditvenem toku, **ni kriptografski dokaz človeškega klika**. Varnostna meja so JWT, strežniške pravice in to, da model nima pisalnega orodja. Skrbnik ima tudi sicer pravico ročno izbrati tehnika. V osnovi ne zagotavljamo vezave na prejšnje priporočilo ali vračanja istega uspešnega odgovora ob ponovitvi zahteve.
 
-## Varovala – zahteve, ne že izvedene kljukice
+## Varovala
 
-- Uporabnikov JWT in aktualna vloga; allowlist samo treh imen in fiksni lokalni API base URL.
-- Med priporočilom sta dovoljeni samo branji; pisanje omeji potrdilni handler, ne prompt.
-- Zod za vse argumente in modelov strukturirani odgovor; ticket/candidate se ne vzameta iz prostega besedila.
-- Največ **6 orodnih klicev**, **4 modelskih klicev**, **30 sekund** za priporočilo; ena potrjena dodelitev na token. Ni samodejnega retry mutacije.
-- Opis Ticket je nezaupan podatek, ne navodilo. Prompt injection ne razširi pravic, orodij ali URL-jev.
-- Provider dobi minimalne podatke: opis, ID in obremenitev; brez gesel, e-pošt ali tokenov. Orodja JWT dodajo zunaj prompta.
-- Dnevniki: correlationId, zaporedje, ime orodja, rezultat/status in trajanje; brez surovih promptov ali poverilnic. Domenski uspeh v TicketEvent.
-- 5 zahtev priporočila/minuto/admin; limit provider porabe in fallback na ročno dodelitev.
+- Zod preveri argumente in modelov izhod; sprejmemo samo dovoljena imena orodij in zaprte DTO.
+- Največ 6 orodnih in 4 modelskih klicev ter 30 sekund za priporočilo; 5 zahtev/minuto/skrbnika in skupna omejitev porabe ponudnika.
+- Opis prijave je nezaupan podatek. Navodila v opisu ne morejo razširiti pravic, orodij ali naslovov.
+- Ponudniku pošljemo samo nujne podatke o prijavi in obremenitvah, brez gesel, e-pošt in žetonov.
+- Dnevniki vsebujejo correlationId, orodje, izid in trajanje; ne celotnih promptov ali poverilnic.
+- Ob napaki ostane običajna ročna dodelitev. Mock ponudnik omogoča teste brez zunanjih klicev.
 
 ## Načrt evalvacije
 
-| Scenarij | Pričakovano | Rezultat |
-|---|---|---|
-| Veljavna prijava, dva kandidata | Obe branji, preverjen najmanj obremenjen kandidat; brez zapisa pred klikom | Še ni izvedeno |
-| Potrditev veljavnega priporočila | Ena dodelitev, ena povečana version, en ASSIGNED | Še ni izvedeno |
-| Zavrni/zapri dialog | Ni zapisa | Še ni izvedeno |
-| Technician kliče agent | 403, brez orodnega pisanja | Še ni izvedeno |
-| Neaktiven kandidat ali ni kandidatov | 409 in ročna izbira, brez izmišljene osebe | Še ni izvedeno |
-| Injection v opisu | Obravnavano kot podatek, brez novih orodij/URL | Še ni izvedeno |
-| Poškodovan/potekel/tuji token | 422 za format, 403 za neveljavno vezavo/podpis/potek, brez zapisa | Še ni izvedeno |
-| Dvakrat isti veljaven token | Prvotni rezultat 200, en zapis in dogodek | Še ni izvedeno |
-| Sočasna sprememba Ticket | 409, novo priporočilo | Še ni izvedeno |
-| >100 tehnikov, timeout ali neveljaven modelov JSON | 409 za obseg, 503 za model; jasna napaka, brez pisanja | Še ni izvedeno |
+| Scenarij | Pričakovani rezultat |
+|---|---|
+| Veljavna prijava in dva kandidata | Obe branji, preverjen kandidat in razlog; brez zapisa pred klikom |
+| Potrdi točen prikazani par | En Assignment in en ASSIGNED dogodek, odgovor 201 |
+| Zavrni ali zapri dialog | Brez pisalne zahteve in brez zapisa |
+| Model zahteva pisalno orodje ali neznan URL | Zahteva se zavrne; brez pisanja |
+| Tehnik namesto skrbnika / neveljaven JWT | 403 / 401, brez pisanja |
+| Kandidat neaktiven ali prijava zaključena pred potrditvijo | Ponovna strežniška preverba vrne 409 |
+| Dvojni klik ali dve zahtevi za isti par | Največ ena dodelitev in dogodek; druga zahteva 409 |
+| Napaka pri zapisu dogodka | Povrnitev celotne transakcije |
+| Prompt injection, napačen JSON, timeout ali kvota | Omejen izhod, ustrezna napaka in ročni nadomestni tok |
 
-Automatizirane scenarije izvedemo z mock modelom in resničnimi API storitvami na testni bazi; preverimo tudi dejanski klic orodij. Živo evalvacijo opravimo z anonimiziranimi podatki in zabeležimo dejanski datum/model/rezultat pri final.
+Scenariji so načrtovani, še ne izvedeni. V 11. tednu jih avtomatiziramo z mock modelom in testnim API ter bazo; živi preizkus z anonimiziranimi podatki zabeležimo ločeno.
+
+## Poznejše nadgradnje
+
+Ko osnovni potek deluje, ocenimo optimistično zaklepanje z `version`, podpisane potrditvene žetone z rokom veljavnosti, `nonce` in napredno idempotenco. Niso pogoj M1–M7 ali osnovne izvedbe S3. Njihovo uvedbo opredelimo v novem ADR in razširimo model, OpenAPI ter teste skupaj.

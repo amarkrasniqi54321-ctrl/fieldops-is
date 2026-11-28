@@ -1,12 +1,12 @@
 # Predlog projekta: FieldOps
 
-**Informacijski sistemi, UL FRI, 2026/27 · 6. november 2026 · status: predlog za pregled.** Dokument opisuje načrtovane funkcije; aplikacija še ni implementirana. Rok iz uporabnikovega briefa: 6. 11. 2026 ob 23:59 Europe/Ljubljana; uradni portal določa oddajo do konca vaj v 4. tednu. Termina ne predstavljamo kot neodvisno preverjenega Moodle roka.
+**Informacijski sistemi, UL FRI, 2026/27 · predlog odobren v PR #12.** Po [profesorjevih povratnih informacijah](https://github.com/is-fri-2026/fieldops-is/issues/14) najprej izvedemo M1–M7. Dokument opisuje načrtovane funkcije; aplikacija še ni implementirana.
 
 ## Problem in ciljni uporabniki
 
 V majhni delavnici ali laboratoriju se okvare pogosto prijavijo ustno, po sporočilih ali v preglednici. Tehnik ob napravi težko ugotovi, ali je okvara že prijavljena; vodja ne vidi zanesljivo, kdo jo obravnava, spremembe pa nimajo povezane zgodovine. FieldOps poveže napravo, prijavo, odgovorne tehnike in časovnico, da vsaka okvara dobi sledljivo obravnavo od OPEN do RESOLVED.
 
-Ciljamo na eno manjšo ekipo z nekaj deset napravami in nekaj tehniki, ne na več podjetij. Preglednica pomaga pri inventarju, vendar sama ne uveljavlja pravic, dovoljenih prehodov ali transakcijske zgodovine; sporočila teh povezav ne ohranijo. Obsežen CMMS bi za ta študentski primer dodal nepotrebne urnike, nabavo in integracije. Potrebe so projektna hipoteza iz briefa, ne izmišljena uporabniška raziskava ali že potrjeno poslovno povpraševanje.
+Ciljamo na eno manjšo ekipo z nekaj deset napravami in nekaj tehniki, ne na več podjetij. Preglednica pomaga pri inventarju, vendar sama ne uveljavlja pravic, dovoljenih prehodov ali transakcijske zgodovine; sporočila teh povezav ne ohranijo. Obsežen CMMS bi za ta študentski primer dodal nepotrebne urnike, nabavo in integracije. Opisani scenarij je naša projektna predpostavka; uporabniških intervjujev še nismo izvedli.
 
 ## Uporabniki, vloge in pravice
 
@@ -28,7 +28,7 @@ En račun ima eno vlogo. Pravila veljajo na API pri vsakem klicu in niso odvisna
 
 ## Uporabniške zgodbe in MoSCoW
 
-Vsaka zgodba ima dejanski issue, prioriteto in mejnik. [Kanonični backlog](backlog.json) vsebuje iste zgodbe in podrobne kriterije kot GitHub. Izrazi Should označujejo zaporedje po jedru; **Android, LLM, agent in oblak ostajajo obvezni za končni zagovor**, četudi jih za midterm še ni.
+Vsaka zgodba ima dejanski issue, prioriteto in mejnik. [Kanonični backlog](backlog.json) vsebuje iste zgodbe in podrobne kriterije kot GitHub. Must označuje osnovne uporabniške poteke M1–M7; Should dodatne funkcionalnosti in podporno infrastrukturo. **S4 izvedemo že v 7. tednu**, Android v 9., LLM v 10. in agenta v 11. tednu. Vse zgodbe ostajajo del končnega obsega.
 
 | ID | Uporabniška zgodba | MoSCoW | Mejnik | Issue |
 |---|---|---|---|---|
@@ -42,56 +42,62 @@ Vsaka zgodba ima dejanski issue, prioriteto in mejnik. [Kanonični backlog](back
 | S1 | Kot tehnik želim ob napravi skenirati QR-kodo, pregledati opremo, prijaviti okvaro in urediti svojo odprto prijavo, da ne prepisujem oznake naprave. | Should | final | [#8](https://github.com/is-fri-2026/fieldops-is/issues/8) |
 | S2 | Kot tehnik želim iz opisa okvare dobiti predlog naslova, prioritete in kategorije, da pripravim bolj jasno prijavo, ki jo pred oddajo sam preverim. | Should | final | [#9](https://github.com/is-fri-2026/fieldops-is/issues/9) |
 | S3 | Kot skrbnik želim, da agent preveri prijavo in obremenitve tehnikov ter po moji izrecni potrditvi izvede dodelitev, da manj časa porabim za razporejanje. | Should | final | [#10](https://github.com/is-fri-2026/fieldops-is/issues/10) |
-| S4 | Kot član ekipe želim iz main samodejno namestiti preverjeno različico na javni HTTPS naslov z upravljano bazo, da jo lahko uporabniki in ocenjevalec zanesljivo preizkusijo. | Should | final | [#11](https://github.com/is-fri-2026/fieldops-is/issues/11) |
+| S4 | Kot član ekipe želim iz main samodejno namestiti preverjeno različico na javni HTTPS naslov z upravljano bazo, da jo lahko uporabniki in ocenjevalec zanesljivo preizkusijo. | Should | cloud, 7. teden | [#11](https://github.com/is-fri-2026/fieldops-is/issues/11) |
 
 **Could:** dodatna polirava prikaza filtrov/časovnice, samo če ostane čas; ne nova entiteta ali funkcionalni podsistem. **Won't:** IoT, napovedovanje okvar, chat, plačila, GPS, push, fotografije, zahtevni urniki, rezervni deli, nabava, integracije, več organizacij, samoregistracija, ponastavitev gesla, prerazporejanje in ponovno odpiranje RESOLVED. Ne dodajamo šestega domenskega objekta.
 
 ## Pogoji za sprejem vseh Must zgodb
 
-Pogoji so načrt testov, ne rezultati opravljenih testov. Vse napake imajo `application/problem+json` po RFC 9457; neveljaven JSON 400, kršitev sheme 422.
+Pogoji so načrt testov, ne rezultati. Napake uporabljajo `application/problem+json` po RFC 9457: neveljaven JSON 400, kršitev sheme 422.
 
-### M1 – prijava in vloge
+### M1 – Varna prijava in dostop glede na vlogo
 
-- **Given** aktiven račun in pravilno geslo, **When** uporabnik odda prijavo, **Then** prejme 30-minutni JWT in javni User DTO; splet pokaže delovno okolje vloge, brez passwordHash.
-- **Given** napačno geslo/neaktiven račun, **When** se prijavi, **Then** prejme generičen 401; ponavljanje je omejeno s 429. **Given** manjka ali je potekel JWT, **When** kliče zaščiten API, **Then** prejme 401 brez spremembe podatkov.
-- **Given** tehnik, **When** zahteva admin zapis, **Then** 403. Ob odjavi odjemalec odstrani JWT; že izdan JWT poteče po 30 minutah, brez refresh toka.
+- **Given** aktiven uporabnik in pravilno geslo, **When** se prijavi, **Then** API vrne kratkoživi JWT in uporabnikov javni DTO brez passwordHash; splet odpre ustrezno delovno okolje.
+- **Given** napačno geslo ali neaktiven račun, **When** uporabnik zahteva prijavo, **Then** prejme enoten 401 brez razkritja obstoja računa; ponavljajoči poskusi so omejeni s 429.
+- **Given** manjka veljaven žeton oziroma tehnik kliče skrbniško operacijo, **When** API preveri zahtevo, **Then** vrne 401 oziroma 403 in podatkov ne spremeni.
+- **Given** veljavna seja, **When** uporabnik izbere odjavo, **Then** odjemalec odstrani žeton; JWT sicer poteče po 30 minutah in nima refresh toka v MVP.
 
-### M2 – oprema, celoten CRUD
+### M2 – Upravljanje evidence opreme s celotnim CRUD
 
-- **Given** admin in nova veljavna inventoryCode, **When** ustvari napravo, **Then** 201 z Location; GET, seznam in sprememba imena/lokacije delujejo za dovoljeno vlogo, PATCH vrne 200.
-- **Given** naprava brez prijav, **When** jo admin izbriše, **Then** 204 in naslednji GET 404.
-- **Given** podvojena oznaka ali naprava s prijavami, **When** admin zahteva vnos/izbris, **Then** 409. Neveljaven vhod → 422; technician zapis → 403. Seznam podpira page in pageSize največ 100.
+- **Given** skrbnik in veljavni podatki z novo inventoryCode, **When** ustvari opremo, **Then** prejme 201 z Location; oprema je vidna na seznamu in na podrobnostih tudi tehniku.
+- **Given** obstoječa oprema, **When** skrbnik popravi ime ali lokacijo, **Then** prejme 200 s posodobljenim DTO; seznam podpira page in pageSize do 100.
+- **Given** oprema brez povezanih prijav, **When** jo skrbnik izbriše, **Then** prejme 204 in ponovni GET vrne 404.
+- **Given** podvojena inventoryCode ali oprema s prijavami, **When** skrbnik zahteva vnos oziroma izbris, **Then** prejme 409; neveljaven vhod vrne 422, tehnikov poskus pisanja 403.
 
-### M3 – prijava in popravljanje, celoten CRUD
+### M3 – Prijava, popravek in umik okvare s CRUD prijav
 
-- **Given** technician in obstoječa oprema, **When** odda naslov 3–120 in opis 10–2000 znakov, **Then** 201 z Location, Ticket OPEN/version 1 in CREATED dogodek v isti transakciji; reporterId je iz JWT, privzeta priority MEDIUM/category OTHER.
-- **Given** avtor ali admin in OPEN, **When** z aktualno version popravi metapodatke, **Then** 200 in UPDATED dogodek. Avtorstvo, naprava in status niso del te spremembe.
-- **Given** admin in OPEN brez dodelitev, **When** DELETE vsebuje aktualno version, **Then** 204, deletedAt in DELETED dogodek; redni GET 404, zgodovina za admin ostane.
-- **Given** neobstoječa naprava, neveljaven opis, nedovoljen zapis, zastarela version ali dodeljena/začeta prijava za izbris, **When** zahteva doseže API, **Then** 404/422/403/409 brez delnega zapisa.
+- **Given** prijavljen tehnik in obstoječa oprema, **When** pošlje naslov in opis, **Then** nastane Ticket v OPEN, reporterId iz žetona, priority MEDIUM in category OTHER, če nista podana; odgovor je 201 z Location in nastane CREATED dogodek.
+- **Given** odprta prijava, **When** avtor ali skrbnik popravi naslov, opis, priority ali category, **Then** prejme 200 in nastane UPDATED dogodek; assetId, reporterId in status se tako ne spreminjajo.
+- **Given** odprta prijava brez dodelitev, **When** skrbnik izvede DELETE, **Then** se prijava logično umakne (204), nastane DELETED dogodek, redni GET vrne 404, skrbnik pa še lahko bere zgodovino.
+- **Given** neobstoječa oprema, prazen opis, tuja prijava ali poskus brisanja dodeljene oziroma začete prijave, **When** uporabnik zahteva spremembo, **Then** prejme 404, 422, 403 oziroma 409; ni delnega zapisa.
 
-### M4 – dovoljeni seznami in podrobnosti
+### M4 – Pregled in filtriranje dovoljenih prijav
 
-- **Given** admin oziroma technician, **When** odpre prijave, **Then** vidi vse neumaknjene oziroma samo svoje ustvarjene/dodeljene. Filtri status/assetId delujejo pred izračunom total; vrstni red createdAt DESC, id ASC.
-- **Given** več strani, **When** uporabi page/pageSize, **Then** dobi items/total/page/pageSize brez uhajanja tujih podatkov; prazno stanje je jasno ločeno od nalaganja in napake.
-- **Given** tuja/umaknjena prijava ali neveljaven filter, **When** zahteva podrobnosti/seznam, **Then** 404 oziroma 422; neprijavljen 401.
+- **Given** skrbnik oziroma tehnik, **When** odpre seznam, **Then** vidi vse neumaknjene prijave oziroma samo tiste, katerih avtor ali dodeljeni tehnik je.
+- **Given** več prijav, **When** uporabi status, assetId, page in pageSize, **Then** API vrne ustrezen filtriran seznam, total in stabilen vrstni red createdAt DESC, id ASC.
+- **Given** prijava zunaj tehnikovega dostopa ali umaknjena prijava, **When** zahteva podrobnosti, **Then** API vrne 404; neveljaven pageSize ali status vrne 422, manjkajoča prijava 401.
+- **Given** prazni rezultati oziroma napaka API, **When** splet prikaže seznam, **Then** jasno loči prazno stanje, nalaganje in napako.
 
-### M5 – dodelitev
+### M5 – Dodelitev enega ali več tehnikov prijavi
 
-- **Given** admin, OPEN/IN_PROGRESS in aktiven technician, **When** potrdi dodelitev z aktualno version, **Then** 201, Assignment z assignedById/assignedAt, povečana version in ASSIGNED dogodek v eni transakciji. Več različnih tehnikov je dovoljeno.
-- **Given** isti par ticketId/technicianId, **When** se ponovi tudi sočasno, **Then** UNIQUE prepreči drugo dodelitev in ročni klic vrne 409.
-- **Given** technician kot klicatelj ali kandidat admin/neaktiven oziroma RESOLVED prijava, **When** zahteva dodelitev, **Then** 403 oziroma 409, brez zapisa.
+- **Given** prijava OPEN ali IN_PROGRESS in aktiven tehnik, **When** skrbnik potrdi dodelitev, **Then** nastane Assignment s technicianId, assignedById in assignedAt ter ASSIGNED dogodek v isti transakciji; odgovor je 201.
+- **Given** že dodeljen tehnik, **When** skrbnik ponovi isti par ticketId in technicianId, **Then** prejme 409; različni tehniki so dovoljeni na isti prijavi.
+- **Given** tehnik kot klicatelj, neaktiven uporabnik, račun admin ali RESOLVED prijava, **When** se zahteva dodelitev, **Then** API vrne 403 oziroma 409 in ne ustvari dodelitve.
+- **Given** dve sočasni zahtevi za isti par, **When** obe dosežeta bazo, **Then** UNIQUE(ticketId, technicianId) prepreči dvojni zapis.
 
-### M6 – status
+### M6 – Nadzorovani prehodi statusa dodeljene prijave
 
-- **Given** aktivni dodeljeni tehnik in OPEN, **When** zahteva IN_PROGRESS z aktualno version, **Then** 200 in STATUS_CHANGED; naslednji IN_PROGRESS → RESOLVED zapiše tudi resolvedAt.
-- **Given** nedodeljen tehnik ali admin, **When** zahteva prehod, **Then** 403. **Given** preskok OPEN → RESOLVED, povratek, isti status ali zastarela version, **When** zahteva prehod, **Then** 409.
-- **Given** sočasni zahtevi, **When** uporabita isto version, **Then** uspe največ ena, brez izgubljene spremembe ali dodatnega dogodka.
+- **Given** aktivni dodeljeni tehnik in OPEN prijava, **When** pošlje IN_PROGRESS, **Then** prejme 200 in nastane STATUS_CHANGED dogodek.
+- **Given** isti tehnik in IN_PROGRESS prijava, **When** pošlje RESOLVED, **Then** se zapišeta resolvedAt in dogodek v isti transakciji.
+- **Given** nedodeljen tehnik ali admin, **When** zahteva prehod, **Then** prejme 403; preskok OPEN v RESOLVED, ponovni isti status in povratek iz RESOLVED vrnejo 409.
+- **Given** dve sočasni zahtevi za isti prehod, **When** storitev v transakciji preveri in spremeni trenutno stanje, **Then** uspe največ ena, druga prejme 409; nastane samo en dogodek.
 
-### M7 – zgodovina
+### M7 – Nespremenljiva zgodovina obravnave prijave
 
-- **Given** uspešno ustvarjanje/urejanje/dodelitev/status/umik, **When** transakcija uspe, **Then** obstaja natanko pripadajoči TicketEvent z actorId, časom in dovoljenimi starimi/novimi vrednostmi.
-- **Given** dovoljen bralec, **When** odpre zgodovino, **Then** dobi ostranjene dogodke po createdAt ASC, id ASC; admin tudi po umiku.
-- **Given** zavrnjena sprememba ali neuspešen zapis dogodka, **When** se operacija konča, **Then** ni niti spremembe niti uspešnega dogodka. Nedovoljen bralec → 404; urejanje/brisanje dogodkov ne obstaja.
+- **Given** ustvarjanje, urejanje, dodelitev ali prehod statusa, **When** transakcija uspe, **Then** nastane natanko en ustrezen TicketEvent s časom, actorId in dovoljenimi starimi/novimi vrednostmi.
+- **Given** dovoljen dostop do prijave, **When** uporabnik odpre zgodovino, **Then** dobi ostranjene dogodke po createdAt ASC, id ASC; skrbnik lahko bere tudi dogodke logično umaknjene prijave.
+- **Given** zavrnjena sprememba ali napaka zapisa dogodka, **When** se transakcija konča, **Then** ni niti spremembe podatkov niti uspešnega dogodka.
+- **Given** uporabnik brez dostopa, **When** bere zgodovino, **Then** prejme 404; API ne ponuja spreminjanja ali brisanja dogodkov in ne vrača gesel ali žetonov.
 
 ## Mobilni primer uporabe
 
@@ -101,33 +107,44 @@ JWT je v SecureStore. Nalaganje, napačen QR, nedovoljena kamera, potek seje in 
 
 ### S1 – pogoji za sprejem na Androidu
 
-Pri mejniku `final` na telefonu z Androidom preverimo naslednje scenarije prek nameščenega API:
+V 9. tednu na telefonu z Androidom preverimo naslednje scenarije prek nameščenega API; pri končnem zagovoru ponovimo preverjanje integracije:
 
 - **Izbira naprave.** Ko tehnik skenira UUID znane naprave, telefon pokaže njeno inventarno oznako in ime, da ju lahko primerja z nalepko. Če zavrne dostop do kamere, lahko isto napravo izbere z ročnim vnosom UUID. QR s spletnim naslovom se zavrne brez odpiranja povezave; pri neznanem UUID (404) oddaja za to napravo ni na voljo.
 - **Oddaja in seznam.** Ko tehnik na izbrani napravi odda veljaven naslov in opis, se potrditev prikaže šele po odgovoru 201. Po ponovnem odprtju seznama vidi ustvarjeno prijavo v stanju OPEN in v podrobnostih isto napravo ter opis. Dodeljena prijava drugega avtorja je prav tako vidna, tuja nedodeljena prijava pa je izključena.
-- **Urejanje in sočasnost.** Ko avtor popravi opis lastne OPEN prijave, po odgovoru 200 in osvežitvi vidi novi opis. Če je med urejanjem drug odjemalec spremenil prijavo, telefon ob 409 ponudi ponovni prikaz aktualnih podatkov. Stare spremembe ne pošlje znova samodejno.
+- **Urejanje.** Ko avtor popravi opis lastne OPEN prijave, po odgovoru 200 in osvežitvi vidi novi opis. Če prijava ni več odprta, API vrne 409 in telefon ponudi osvežitev. Pri sočasnem urejanju dovoljenih metapodatkov v osnovi velja zadnji veljaven zapis; optimističnega zaklepanja še ne zahtevamo.
 - **Izguba povezave ali seje.** Če je telefon brez povezave pred oddajo, obrazec ohrani vnos in pokaže napako. Po vrnitvi povezave se zahteva pošlje šele ob ponovnem dotiku gumba za oddajo. Če API vrne 401 zaradi poteklega JWT, aplikacija odstrani žeton iz SecureStore in zahteva ponovno prijavo.
 
 ## Ločeni funkciji LLM in agenta
 
 **S2 – en klic modela:** opis → `{ title, priority, category }`, priority LOW/MEDIUM/HIGH, category MECHANICAL/ELECTRICAL/SOFTWARE/OTHER. Rezultat se preveri z Zod, uporabnik ga pregleda. Ni orodij ali samodejnega Ticket zapisa; napačen JSON/timeout vrne 503, ročni vnos deluje.
 
-**S3 – več korakov in potrditev:** »Za to prijavo prek API preberi podrobnosti in obremenitve aktivnih tehnikov, priporoči kandidata ter ga šele po moji izrecni potrditvi dodeli prek istega API.« Obvezna getTicket + listTechnicians; kandidat z najmanj aktivnimi dodelitvami, razlaga, vezani podpisani token 5 min. Ločena potrditev v UI sproži pisanje; backend ponovno preveri pravice, version, kandidata in replay. Največ 6 orodnih/4 modelskih klicev in 30 s za priporočilo. [Specifikacija agenta](agent.md) določa varovala in neizvedene evalvacijske scenarije.
+**S3 – več korakov in potrditev:** agent prek getTicket in listTechnicians prebere prijavo ter obremenitve. Strežnik preveri priporočilo najmanj obremenjenega aktivnega, še nedodeljenega tehnika. Vmesnik pokaže točen par in razlog; šele uporabnikov klik pošlje `{ticketId, technicianId, confirmed: true}` ločenemu potrditvenemu handlerju. Ta ponovno preveri pravice in trenutno stanje ter prek istega API ustvari dodelitev in dogodek. Model nima pisalnega orodja. Največ 6 orodnih/4 modelskih klicev in 30 s za priporočilo. Podrobnosti in načrt testov so v [specifikaciji agenta](agent.md).
 
 ## Načrt in razdelitev dela
 
-| Faza | Rezultat in dokaz |
+| Teden | Rezultat | Nosilci |
+|---|---|---|
+| 5. | Podatkovni model, PostgreSQL, Prisma, migracije/seed in avtentikacija; zasnova spletnega vmesnika. | Luka: podatki in varnost; Amar: zasnova spleta. |
+| 6. | CRUD, REST API in spletne funkcionalnosti M1–M7; začetni testi. | Luka: API in poslovna logika; Amar: splet. |
+| 7. | Docker, javna namestitev z upravljano bazo in CI/CD; S4, [mejnik cloud](https://github.com/is-fri-2026/fieldops-is/milestone/3). | Luka; oba preveriva integracijo. |
+| 8. | [Vmesni zagovor](https://github.com/is-fri-2026/fieldops-is/milestone/1): M1–M7, pravice, zgodovina in najmanj trije integracijski sklopi API. | Oba. |
+| 9. | Android aplikacija, QR, seznam, ustvarjanje in urejanje prek nameščenega API; S1. | Amar. |
+| 10. | Strukturirani predlog LLM, preverjanje izhoda in ročni nadomestni tok; S2. | Amar. |
+| 11. | AI agent, uporabniška potrditev, dodatna osnovna varovala in integracijski testi; S3. Napredna zaščita le po delujočem jedru in ločeni odločitvi. | Amar: AI in odjemalci; Luka: integracija API. |
+| 12. | [Končno testiranje in zagovor](https://github.com/is-fri-2026/fieldops-is/milestone/2): celoten potek, namestitev, dokumentacija in najmanj štirje vsebinski ADR. | Oba. |
+
+| Član | Glavne odgovornosti |
 |---|---|
-| Predlog, 3.–4. teden | Ta dokument, model, arhitektura, ADR, pogodba, 11 issuejev, PR; resnični skupni pregled še potreben |
-| 5.–6. teden | Migracije/seed, avtentikacija, CRUD opreme/prijav, enotska pravila in začetni API testi |
-| [midterm, 7. teden](https://github.com/is-fri-2026/fieldops-is/milestone/1) | M1–M7: delujoči glavni spletni poteki obeh vlog, REST/OpenAPI, vloge/pravice, zgodovina, ≥3 integracije, CI build/test in Docker; demonstracija na seed podatkih |
-| 8.–9. teden | S4 namestitev in migracije, S1 Android z nameščenim API; dopolnitev ADR za auth/deploy/mobile |
-| 10.–11. teden | S2 preverjen predlog, S3 prava orodna zanka s potrditvijo, mock testi in ročna evalvacija |
-| [final, 12. teden](https://github.com/is-fri-2026/fieldops-is/milestone/2) | S1–S4, javni HTTPS splet/API in baza, CD iz main, health/logs, Android build, štirje vsebinski ADR, končni pregled in zagovor |
+| Luka Sveti ([@luka1222424](https://github.com/luka1222424)) | Podatkovni model, PostgreSQL, Prisma in migracije; backend in REST API; avtentikacija in avtorizacija; poslovna logika; integracijski testi API; Docker, oblak in CI/CD. |
+| Amar Krasniqi ([@amarkrasniqi54321-ctrl](https://github.com/amarkrasniqi54321-ctrl)) | Spletni frontend; Android in QR-kode; integracija LLM; implementacija AI agenta; uporabniška potrditev dejanj agenta; odjemalski testi in testi AI. |
 
-Koledarskih rokov midterm/final ne izmišljamo; nastavijo se po potrditvi urnika predmeta. Ocenjen skupni proračun je 12–16 ur/teden za ekipo, približno 108–144 ur; to je delovna ocena, ne potrjena razpoložljivost članov. Jedro približno 60 ur, Android 18, AI 18, oblak/dokazi 12, ostanek rezerva.
+Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba sodelujeva pri arhitekturi, integraciji, dokumentaciji, pregledovanju kode in zagovoru. Ob tedenskem pregledu primerjava obremenitev in po potrebi prerazporediva naloge.
 
-Predlagana delitev: @luka1222424 vodi model, API, transakcije, auth, teste in CI/CD; @amarkrasniqi54321-ctrl vodi splet, Android, UI potrditve ter odjemalske teste. Pri AI prvi pripravi adapter/orodja, drugi potrditev/oceno uporabnosti. Vsak PR pregleda drugi, oba morata razumeti celoten predlog. Delitev še zahteva dejansko skupno potrditev; avtomatizirani prispevki niso predstavljeni kot sočlanovi commiti.
+Napredek spremljava po pogojih za sprejem in vloženih urah; nerazrešene funkcije ostanejo odprte. Razdelitev podrobnih nalog ne pomeni, da katerikoli del razume le en član.
+
+### Postopna uvedba zaščite
+
+Osnovni MVP ne zahteva optimističnega zaklepanja z `version`, podpisanih potrditvenih žetonov, `nonce` ali napredne idempotence. Ohranimo JWT, preverjanje pravic, podatkovne omejitve, transakcije in zgodovino. Urejanje metapodatkov uporablja zadnji veljaven zapis; dodelitve varuje UNIQUE, prehode pa preverjanje trenutnega stanja v transakciji. Napredno zaščito ocenimo po M1–M7 in jo uvedemo le z usklajenim ADR, pogodbo ter testi.
 
 ## Tveganja in ukrepi
 
@@ -136,15 +153,12 @@ Predlagana delitev: @luka1222424 vodi model, API, transakcije, auth, teste in CI
 | Neznanje sklada ali premalo časa | Najprej M1–M3 vertikalni rez, tedenski pregled ur, brez novega obsega; ob težavah prej obvestilo asistentu |
 | Nezdružljive knjižnice | Zaklenjene odvisnosti, preverjanje major različic pred uvedbo, najprej lokalni build in CI |
 | Uhajanje podatkov/pravic | API matrika, filtriranje pred pagination, testi tuje prijave/role, brez mass assignment |
-| Izguba sprememb/zgodovine | version, transakcije, UNIQUE, rollback in konkurentni integracijski testi |
+| Sočasne spremembe in zgodovina | Transakcije, UNIQUE, preverjanje trenutnega stanja in rollback; pri metapodatkih zadnji veljaven zapis, napredno zaklepanje pozneje. |
 | LLM si izmišlja/prekorači kvoto | Zaprti enum, Zod, ročni pregled, časovna/porabna omejitev, mock v CI in ročni fallback |
-| Agent piše brez potrditve | Ločeni handler, podpisan vezan token, TTL, ponovno branje in nonce v transakciji; injection/replay testi |
+| Agent piše brez potrditve | Model ima samo bralni orodji; ločeni handler po kliku preveri JWT, pravice in trenutno stanje; testi zavrnitve, podvojenih parov in injection. |
 | Mobilna kamera ali omrežje | Fizični Android test že pri 9. tednu; ročni UUID; jasen offline brez samodejnih dvojnih oddaj |
-| Stroški ali izpad oblaka | Pred namestitvijo preveriti kvote/stroške, dodajalne migracije, health, logs in načrt obnove; brez izmišljenih brezplačnih paketov |
-| Manjkajoči dejanski pregled/prispevki | Ne označimo opravljenega; drugi član prispeva svoj pregled in lasten commit, učni asistent odobri v PR |
+| Stroški in brezplačne kvote | Cilj 0 EUR; [preverba ponudnikov](free-tier-feasibility.md), omejitve porabe, brez samodejnih plačljivih nadgradenj; izbor potrdiva oba. |
 
-## Viri in status oddaje
+## Viri
 
 Uporabljeni so [uradna delavnica](https://is-professor.github.io/is-labs/sl/weeks/03-proposal/), [zahteve](https://is-professor.github.io/is-labs/sl/project/requirements/), [rubrika](https://is-professor.github.io/is-labs/sl/project/rubrics/proposal/), [API navodila](https://is-professor.github.io/is-labs/sl/weeks/04-api-design/) in [izvorna predloga](https://github.com/is-fri-2026/is-project-template). Matrika preverbe je v [poročilu](proposal-verification.md); uporaba Codexa v [dnevniku](ai-usage-log.md).
-
-GitHub PR ni dokaz opravljenega predmeta. Zahtevana sta dejanski pregled/prispevek obeh članov in asistentova odobritev; ne mergeamo ali tagamo samodejno. V Moodle oba oddasta `https://github.com/is-fri-2026/fieldops-is` v »Predlog projekta – Project proposal«; dejanska oddaja mora biti posebej preverjena.

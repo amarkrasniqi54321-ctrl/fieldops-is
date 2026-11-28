@@ -1,31 +1,27 @@
-# NNNN. Title of the decision
+# NNNN. Naslov tehnične odločitve
 
-- **Status:** proposed | accepted | superseded by NNNN
-- **Date:** YYYY-MM-DD
-- **Deciders:** names
+- **Status:** proposed | accepted | superseded
+- **Datum:** YYYY-MM-DD
+- **Odločevalca:** Luka Sveti, Amar Krasniqi
 
-## Context
-What is the situation and the problem? Which forces/constraints matter (team skills, cost, time,
-requirements)?
+## Kontekst
 
-## Options considered
-1. **Option A** — pros / cons
-2. **Option B** — pros / cons
-3. **Option C** — pros / cons
+Problem, omejitve projekta in zahteve, ki vplivajo na izbiro.
 
-## Decision
-We chose **…** because …
+## Obravnavane možnosti
 
-## Consequences
-What becomes easier or harder because of this decision? What will we need to watch?
+1. Predlagana možnost: prednosti in slabosti.
+2. Prva alternativa: prednosti in slabosti.
+3. Druga alternativa: prednosti in slabosti.
 
-<!--
-Copy this file to 0001-short-title.md, 0002-…, etc.
-Expected decision records during the course (at least 4):
-- 0001 stack (week 2)
-- authentication approach (week 5)
-- deployment & migrations in production (week 8)
-- mobile approach (week 9)
-- LLM provider / prompt design (week 10)
-- agent design and guardrails (week 11)
--->
+## Odločitev
+
+Izbrana možnost in tehnični razlogi. Status accepted uporabimo po potrditvi obeh članov.
+
+## Posledice
+
+Koristi, kompromisi, tveganja in potrebna preverjanja.
+
+## Predvidene odločitve
+
+Avtentikacija: 5. teden; namestitev in migracije: 7. teden; mobilni pristop: 9. teden; LLM: 10. teden; agent in varovala: 11. teden. Predloga ne šteje kot vsebinski ADR.

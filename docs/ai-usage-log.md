@@ -7,14 +7,16 @@
 | 2026-11-06 | Ista seja | Codex, GitHub CLI | Preverjanje repozitorija in računov, objava 11 zgodb in 2 mejnikov, priprava PR, lokalna preverba pogodb/diagramov. | Številke issuejev so vrnjene iz GitHub, ne izmišljene. Podatki o človeškem pregledu in Moodle se ne sklepajo iz uspeha avtomatizacije. |
 | 2026-11-06 | Na zahtevo @amarkrasniqi54321-ctrl | Codex | Primerjava predloga z rubriko, zgodbo S1 in pogodbo API; priprava mobilnih pogojev za sprejem ter popravek povezav na skupni repozitorij. | Scenariji so načrt za končni mejnik. Prispevek je pripravljen s pomočjo UI; človeški pregled in preizkus na telefonu še čakata. |
 
-## Viri in omejitve
+## Uskladitev po profesorjevem pregledu
 
-Prebrani so uradna delavnica predloga, zahteve, rubrika, API navodila in dejanske datoteke predloge; povezave so v [predlogu](proposal.md). Tehnološki predlog je iz briefa; ne trdimo, da so bile preference ali izkušnje sočlana dodatno preverjene.
+| Datum | Naročnik | Orodje | Uporaba | Pregled in omejitve |
+|---|---|---|---|---|
+| 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Pregled PR #12, Issue #14 in celotnega repozitorija; uskladitev slovenskega besedila, razdelitve dela, osnovnega modela/API, agentove potrditve, časovnice in Issues; preverba uradnih brezplačnih kvot. | Codex opravi tehnično samopreverbo s pogodbenimi validatorji in pregledom razlik. To ni nov človeški pregled drugega člana ali dokaz delovanja aplikacije. Status ADR ostane proposed brez potrditve obeh članov. |
 
-Predloga napotuje na `AI-POLICY.md` v repozitoriju gradiv. GitHub povezava na `is-fri-2026/is-labs` je v tej seji vrnila 404, poskusa javnega `AI-POLICY.md` na portalu prav tako. Ločenega dokumenta zato nismo prebrali in ne trdimo, da je njegova skladnost potrjena. Upoštevan je dostopni del navodil: zabeležiti pomembno uporabo UI, predlog razumeti in opraviti resnični skupni pregled. Člana naj preverita morebitna dodatna navodila v svojem dostopnem gradivu pred oddajo.
+Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
-Ni bil izveden živ klic LLM, build aplikacije, uporabniški intervju ali živa agentova evalvacija. Prispevkov, človeških imen in pregledov ne pripisujemo brez dokaza. Preverba s strani istega Codexa je samopreverba, ne neodvisen pregled sočlana ali asistenta.
+## Preverjanje rezultatov
 
-## Ugotovitve
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Aplikacijski testi, živi klici LLM in fizični Android preizkus v tej dokumentacijski reviziji niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
-UI pomaga pri usklajevanju petih entitet, DTO in pravic. Največje tveganje je navidezna dokončanost: dokumentacijski lint ne dokazuje delovanja API, objavljen PR pa ne opravljenega predmeta. Posebej sta potrebna človeško preverjanje razumljivosti in lasten prispevek obeh članov.
+Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).

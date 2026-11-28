@@ -1,41 +1,34 @@
 # 0001. Enoten TypeScript sklad za FieldOps
 
-- **Status:** proposed – predlog za skupno potrditev ekipe; ne trditev o človeškem pregledu.
-- **Datum:** 2026-11-06
-- **Nosilca odločitve:** @luka1222424, @amarkrasniqi54321-ctrl
-- **Obseg:** dve osebi in približno devet tednov izvedbe po predlogu.
+- **Status:** proposed
+- **Datum:** 2026-11-28
+- **Odločevalca:** Luka Sveti (@luka1222424) in Amar Krasniqi (@amarkrasniqi54321-ctrl)
 
 ## Kontekst
 
-Potrebujemo dve vlogi, relacijsko M:N, REST CRUD za dve entiteti, Android, preverjen LLM in agent prek istega API. Zahtevana sta Docker in upravljana oblačna baza. Dejanske izkušnje obeh članov niso potrjene; ne trdimo, da sta strokovnjaka za sklad. Brief daje prednost Next.js/TypeScript in Expo. Ne potrebujemo več servisov ali posebne infrastrukture.
+Razvijamo splet in REST API za dve vlogi, relacijsko podatkovno bazo, Android aplikacijo ter pomoč LLM in agenta. Želimo malo infrastrukturnih delov, skupne tipe in validacijo ter strošek 0 EUR znotraj brezplačnih kvot.
 
-## Možnosti
+## Predlog odločitve
 
-| Možnost | Prednosti za projekt | Slabosti in tveganja |
+Uporabimo Next.js 16, React 19 in TypeScript 5 na Node.js 22 LTS; PostgreSQL 17 s Prisma 6 in Zod 4. Splet in API sta en proces v vsebniku, poslovne storitve so ločene od HTTP in uporabniškega vmesnika. Android zgradimo z Expo SDK 54 in združljivim React Native. Pogodbo REST opišemo z OpenAPI 3.1. GitHub Actions preverja spremembe; ob uvedbi zaklenemo združljive različice.
+
+Obstoječi predlog ponudnikov je **Railway + upravljani PostgreSQL + Gemini API**. Preverjena možnost za brezplačno demonstracijo je **Render Free + Neon Free + Groq Free**; podrobne kvote, omejitve in način migracij so v [preverbi izvedljivosti](../free-tier-feasibility.md). Ponudnikov še ne zamenjamo: oba člana morava potrditi izbiro. Po njuni potrditvi uskladimo ponudnike v vseh dokumentih in spremenimo status tega ADR v `accepted`.
+
+LLM ostane za strežniškim adapterjem. Enkratni strukturirani predlog in agentova orodna zanka sta ločena. Agent v osnovi piše po izrecni uporabniški potrditvi; ne zahteva dodatnega kriptografskega protokola.
+
+## Dve alternativi
+
+| Alternativa | Prednosti | Razlog, da ji ne dajemo prednosti |
 |---|---|---|
-| **A – Next.js + TypeScript, PostgreSQL/Prisma, Zod, Expo** | En jezik za splet, API, mobilne DTO in agent; en deploy spleta/API; relacijske transakcije; skupna validacija. | Nejasna strežniška/odjemalska meja lahko razkrije skrivnosti; Prisma zahteva pozornost pri SQL omejitvah in konkurenci; Expo kamero je treba fizično preizkusiti. |
-| **B – ASP.NET Core 10 + EF Core, PostgreSQL, React, .NET MAUI Android** | Jasne plasti, močni tipi, zrela varnost in transakcije, EF migracije, Android prek .NET. | TypeScript in C#, MAUI orodna veriga ter dva aplikacijska builda; več preklopov in usklajevanja DTO za dve osebi. |
-| **C – Django 5.2 LTS + Django REST Framework, PostgreSQL, React, Expo** | Zrela avtentikacija/administracija, DRF validacija in pravice, migracije, dobra Python podpora LLM. | Dva jezika in dve shemi validacije; Django admin ne nadomesti dejanskih uporabniških potekov; več usklajevanja API in odvisnosti. |
+| ASP.NET Core 10, EF Core, PostgreSQL, React in .NET MAUI | Močni tipi, zrela avtentikacija, transakcije in migracije. | C# in TypeScript ter dodatna mobilna orodna veriga povečajo usklajevanje modelov in gradnje. |
+| Django 5.2 LTS, Django REST Framework, PostgreSQL, React in Expo | Zrela administracija, pravice in dobra podpora Python za AI. | Dva jezika in ločena validacija zahtevata več usklajevanja; administracija ne nadomesti uporabniških potekov. |
 
-B je smiselna ob močnem skupnem .NET znanju, C ob Python znanju. Izberemo A zaradi briefa in majhnega števila delov; skupni pregled lahko z dokazljivim razlogom odločitev spremeni.
-
-## Predlagana odločitev
-
-1. Next.js 16 Route Handlers, TypeScript 5, React 19, Node.js 22. Servisni sloj ločen od handlerjev/UI.
-2. PostgreSQL 17 in Prisma 6 za pet entitet, izrecne UNIQUE/FK/CHECK, migracije in seed. Brez Redis ali druge baze.
-3. Zod 4 za DTO in LLM; OpenAPI 3.1 design-first pogodba, preverjena s testi implementacije.
-4. Expo SDK 54 z združljivim React Native za Android; QR, SecureStore in isti REST. iOS ni obvezen.
-5. Gemini API prek strežniškega adapterja za strukturirani JSON in function calling. Podprt model se ob implementaciji izbere/zaklene v `LLM_MODEL`; življenjske dobe modela ne predpostavljamo. [Uradni opis zmogljivosti](https://ai.google.dev/gemini-api/docs/models/gemini-2.5-flash) potrjuje oba načina, ne zagotavlja trajne razpoložljivosti te različice.
-6. Omejena orodna zanka brez dodatnega agentnega ogrodja. Pisanje samo po strežniško preverjeni potrditvi.
-7. GitHub Actions; načrtovani Vitest, HTTP integracije s PostgreSQL in izbrani Playwright poteki. V proposal fazi samo dokumentacijski validatorji.
-8. Večstopenjski Dockerfile, Railway runtime in upravljani PostgreSQL, HTTPS, dnevniki/health; CD samo po uspešnem main CI. Namestitev še ni izvedena.
-
-To so ciljne glavne izdaje; ob uvedbi preverimo združljivost, zaklenemo odvisnosti in spremembe utemeljimo v ADR.
+TypeScript predlog izberemo zaradi skupnega jezika in enotne dostave spleta/API, ne zato, ker bi druge možnosti tehnično ne ustrezale.
 
 ## Posledice
 
-Enotni DTO in manj delov olajšajo delo. Cena je strožji nadzor strežniških meja in del lastne avtentikacije; kratkoživi JWT brez refresh zahteva ponovno prijavo. ORM ne nadomesti transakcij in pravil. TicketEvent JSON je omejen audit payload, ne nadomestek relacij.
+Skupni tipi in manj procesov olajšajo integracijo. Dosledno moramo ločevati strežniško in odjemalsko kodo, varovati skrivnosti ter preverjati DTO in pravice. Prisma ne nadomesti podatkovnih omejitev in transakcij. Expo zahteva preizkus kamere na telefonu.
 
-Cloud in LLM lahko zahtevata plačilo/kvoto. Pred final preverimo račun in omejimo porabo; testi uporabljajo mock. Ob izpadu LLM ostane ročni vnos. Obveznih funkcij pri final ne izpustimo zaradi notranje oznake Should. Ta PR ne kupuje storitev ali kliče LLM.
+Cilj 0 EUR velja le znotraj kvot, ne pomeni produkcijske razpoložljivosti. Pri brezplačni možnosti sprejmemo hladni zagon in omejitve porabe; plačljivih nadgradenj ali novih ponudnikov ne vključimo brez potrditve ekipe. Ob izpadu LLM ostane ročni potek, CI uporablja mock.
 
-Do konca vsaj štirje vsebinski ADR: sklad, avtentikacija, namestitev/migracije in mobilni pristop; agentova potrditev dodatno, če se načrt spremeni. `0000-template.md` ostane namenska predloga in ne šteje kot odločitev.
+Nadaljnje odločitve dokumentiramo posebej: avtentikacija v 5. tednu, namestitev in migracije v 7., mobilni pristop v 9.; LLM v 10. in agentova varovala v 11. tednu po potrebi dopolnita nabor najmanj štirih vsebinskih ADR.

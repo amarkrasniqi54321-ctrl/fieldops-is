@@ -37,11 +37,11 @@ flowchart LR
 | Plast | Načrtovana lokacija in odgovornost |
 |---|---|
 | HTTP | `src/app/api/`: JWT middleware, Zod DTO, statusi in Problem Details |
-| Storitve | `src/server/services/`: pravice, vidnost, statusi, version in transakcije z dogodki |
+| Storitve | `src/server/services/`: pravice, vidnost, statusi in transakcije z dogodki |
 | Podatki | `src/server/repositories/` in Prisma: poizvedbe, indeksi, migracije; izvoz javnih DTO |
 | UI | `src/app/`: prijava, oprema, prijave, zgodovina, dodeljevanje; brez baze v brskalniku |
 | Mobilno | `mobile/`: prijava, seznam/podrobnosti, QR, obrazec in urejanje prek API |
-| LLM/agent | `src/server/ai/`: adapter, sheme, allowlist orodij, omejitve in token potrditve |
+| LLM/agent | `src/server/ai/`: adapter, sheme, allowlist orodij, omejitve in ločeni potrditveni handler |
 
 To je prihodnja razporeditev. REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Oprema in prijave imata celoten CRUD; dogodki samo branje. Seznami so ostranjeni, `total` se izračuna po filtriranju pravic.
 
@@ -52,13 +52,13 @@ To je prihodnja razporeditev. REST je design-first; [OpenAPI](api/openapi.yaml) 
 - Strežnik ne zaupa vlogi, reporterId, statusu ali actorId iz objekta. JWT preveri kriptografsko in po issuer/audience/exp; vhodni DTO imajo `additionalProperties: false`. Tuja podrobnost vrne 404; prepovedana operacija 403; brez prijave 401.
 - Admin upravlja opremo/dodelitve, bere vse in ureja odprte prijave. Technician prijavlja, bere lastne/dodeljene in ureja lastne odprte. Status spremeni samo dodeljeni tehnik; [matrika](proposal.md).
 - JWT v Authorization headerju, ne v URL. Splet/API isti origin; razvojni origin na točni allowlisti, brez `*` s poverilnicami. Android ima isto avtentikacijo; CORS ni meja avtorizacije. Ni samodejno priloženih auth cookies.
-- HTTPS, omejitve prijav/LLM, JSON do 16 KiB, generične napake brez stack trace ali SQL. Transakcije in version varujejo sočasnost; parametrizirane poizvedbe prek Prisma.
+- HTTPS, omejitve prijav/LLM, JSON do 16 KiB, generične napake brez stack trace ali SQL. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
 
 ## Funkciji UI
 
 **Enkratni predlog:** POST `/api/ai/ticket-suggestions` pošlje samo opis ponudniku Gemini in preveri title/priority/category z Zod. Brez orodij ali zapisa Ticket; uporabnik predlog popravi/zavrže in ločeno odda prijavo. En klic, timeout 15 s, brez samodejne ponovitve, 5 zahtev/min/uporabnika. Napaka → 503 in ročni vnos.
 
-**Agent:** POST `/api/agent/assignment-recommendations` s skrbnikovim JWT zažene zanko. Model prek REST prebere Ticket in tehnike z obremenitvami; obe branji sta obvezni. Strežnik preveri kandidatov ID in izda podpisan 5-minutni token z actor/ticket/technician/version/nonce. UI pokaže točen par in gumb za potrditev. Šele ločeni POST `/api/agent/assignment-confirmations` po človeškem kliku omogoči pisalno orodje, ki pokliče isti REST za dodelitev z JWT in tokenom. Dokazov potrditve ne ustvarja LLM; [podrobnosti](agent.md).
+**Agent:** POST `/api/agent/assignment-recommendations` s skrbnikovim JWT zažene omejeno zanko. Model prek bralnih orodij prebere prijavo in obremenitve tehnikov, strežnik preveri kandidata. Vmesnik pokaže točen par in razlog. Šele uporabnikov klik pošlje `{ticketId, technicianId, confirmed: true}` na ločeni POST `/api/agent/assignment-confirmations`; handler ponovno preveri pravice in stanje ter prek istega REST opravi dodelitev. Model nima pisalnega orodja. [Specifikacija agenta](agent.md) določa mejo potrditve.
 
 Model nima admin ključa, SQL ali poljubnih URL-jev. Obremenitev je število dodeljenih neumaknjenih OPEN/IN_PROGRESS prijav; brez urnikov, koledarja, vektorske baze ali večagentnega ogrodja.
 
@@ -66,11 +66,11 @@ Model nima admin ključa, SQL ali poljubnih URL-jev. Obremenitev je število dod
 
 Ta PR izvaja deterministično preverjanje dokumentacije: Redocly, Mermaid parser, lokalne povezave, strukturo in zgodbe. CI na pull_request in push v main uporablja lockfile in `npm ci`. To ni build še neobstoječe aplikacije.
 
-Do `midterm`: typecheck, lint, Next build, poslovni enotski testi in najmanj tri API integracije na ločenem PostgreSQL v CI: (1) login + 401/403, (2) Asset CRUD + 409 enoličnost/izbris, (3) Ticket → Assignment → oba statusa → dogodki, tudi 403/409. Dodatno dostop, rollback ob napaki dogodka in sočasna version. Seed za test ne teče samodejno v produkciji.
+Do vmesnega zagovora v **8. tednu**: typecheck, lint, Next build, poslovni enotski testi in najmanj tri API integracije na ločenem PostgreSQL v CI: (1) login + 401/403, (2) Asset CRUD + 409 enoličnost/izbris, (3) Ticket → Assignment → oba statusa → dogodki, tudi 403/409. Dodatno dostop, rollback ob napaki dogodka in sočasna podvojena dodelitev oziroma prehod. Seed za test ne teče samodejno v produkciji.
 
-Do `final`: Android prek nameščenega API, mock LLM (veljaven/neveljaven JSON/timeout), agentova orodna zanka, replay tokena, prompt injection in javni smoke testi. Živi LLM preizkus bo ročen z anonimiziranim opisom; ni predpogoj CI.
+Android v **9.**, LLM v **10.**, agent v **11.** in končno preverjanje v **12. tednu**: Android prek nameščenega API, mock LLM (veljaven/neveljaven JSON/timeout), agentova orodna zanka, zavrnitev in podvojena potrditev, prompt injection in javni smoke testi. Živi LLM preizkus bo ročen z anonimiziranim opisom; ni predpogoj CI.
 
-## Načrtovana dostava
+## Načrtovana dostava – 7. teden
 
 ```mermaid
 flowchart LR
@@ -85,8 +85,14 @@ flowchart LR
     App --> Health["GET /health in dnevniki"]
 ```
 
-CD se sproži iz uspešnega CI za main (workflow_run z dodatno preverbo veje/rezultata); avtomatski deploy mimo tega je izklopljen. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` v predeploy fazi; neuspeh prepreči promocijo. Migracije so dodajalne, brez samodejnega destruktivnega rollback; zadnja delujoča aplikacija ostane aktivna. Ponovni zagon ne briše baze. Lasten ADR za migracije/obnovo do final.
+CD se sproži iz uspešnega CI za main (workflow_run z dodatno preverbo veje/rezultata); avtomatski deploy mimo tega je izklopljen. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` v predeploy fazi; neuspeh prepreči promocijo. Migracije so dodajalne, brez samodejnega destruktivnega rollback; zadnja delujoča aplikacija ostane aktivna. Ponovni zagon ne briše baze. ADR za namestitev in migracije pripravimo v 7. tednu.
 
 `GET /health` kratko preveri bazo in vrne 200/503 brez internosti. Dnevniki imajo correlationId, operacijo, status in trajanje; brez gesel, JWT, ključev ali celotnih opisov. Agent beleži dovoljena imena orodij in izide, ne promptov. TicketEvent je domenska zgodovina, log ni njena zamenjava.
 
-Skrivnosti (`DATABASE_URL`, podpisna ključa, `GEMINI_API_KEY`, deployment token) so v Railway/GitHub secrets. Mobilni API URL je javna konfiguracija. Kvoto/stroške preverimo pred namestitvijo; brez obljub brezplačnosti. Javne URL-je objavimo po dejanski namestitvi.
+Skrivnosti (`DATABASE_URL`, ključ JWT, `GEMINI_API_KEY`, deployment token) so v Railway/GitHub secrets. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot. [Preverjena možnost Render + Neon + Groq](free-tier-feasibility.md) ostane predlog do potrditve obeh članov; do takrat diagram prikazuje obstoječi predlog Railway/Gemini. Javne URL-je objavimo po dejanski namestitvi.
+
+## Odgovornosti in poznejša zaščita
+
+Luka vodi podatkovno plast, API, pravice, poslovno logiko, integracijske teste API ter Docker, oblak in CI/CD. Amar vodi splet, Android/QR, LLM, agenta, potrditveni vmesnik in odjemalske teste ter teste AI. Arhitekturo, integracijo, dokumentacijo in pregled izvajava skupaj.
+
+M1–M7 ne zahtevajo polja `version`, podpisanih potrditvenih žetonov, `nonce` ali napredne idempotence. Po delujočem jedru ocenimo potrebo po teh nadgradnjah. Osnovne transakcije, referenčna integriteta, enolične dodelitve in zgodovina ostanejo obvezne; pravila so v [modelu](data-model.md).
