@@ -8,17 +8,17 @@ flowchart LR
         Web["Splet: Next.js 16 in React 19"]
         Android["Android: Expo SDK 54 in React Native"]
     end
-    subgraph Railway["Oblak: Railway"]
+    subgraph Render["Oblak: Render Free"]
         subgraph Container["Docker: Node.js 22 in Next.js"]
             API["REST: Route Handlers in Zod 4"]
             Services["Storitve: pravice, prehodi in transakcije"]
             Prisma["Prisma 6"]
             Agent["Agent: omejena function-calling zanka"]
         end
-        DB[("Upravljan PostgreSQL 17")]
         Logs["Redigirani dnevniki"]
     end
-    LLM["Google Gemini API"]
+    DB[("Neon Free: PostgreSQL 17")]
+    LLM["Groq API"]
     Web -->|HTTPS in JWT| API
     Android -->|HTTPS in JWT| API
     API --> Services
@@ -56,7 +56,7 @@ To je prihodnja razporeditev. REST je design-first; [OpenAPI](api/openapi.yaml) 
 
 ## Funkciji UI
 
-**Enkratni predlog:** POST `/api/ai/ticket-suggestions` pošlje samo opis ponudniku Gemini in preveri title/priority/category z Zod. Brez orodij ali zapisa Ticket; uporabnik predlog popravi/zavrže in ločeno odda prijavo. En klic, timeout 15 s, brez samodejne ponovitve, 5 zahtev/min/uporabnika. Napaka → 503 in ročni vnos.
+**Enkratni predlog:** POST `/api/ai/ticket-suggestions` pošlje samo opis ponudniku Groq in preveri title/priority/category z Zod. Brez orodij ali zapisa Ticket; uporabnik predlog popravi/zavrže in ločeno odda prijavo. En klic, timeout 15 s, brez samodejne ponovitve, 5 zahtev/min/uporabnika. Napaka → 503 in ročni vnos.
 
 **Agent:** POST `/api/agent/assignment-recommendations` s skrbnikovim JWT zažene omejeno zanko. Model prek bralnih orodij prebere prijavo in obremenitve tehnikov, strežnik preveri kandidata. Vmesnik pokaže točen par in razlog. Šele uporabnikov klik pošlje `{ticketId, technicianId, confirmed: true}` na ločeni POST `/api/agent/assignment-confirmations`; handler ponovno preveri pravice in stanje ter prek istega REST opravi dodelitev. Model nima pisalnega orodja. [Specifikacija agenta](agent.md) določa mejo potrditve.
 
@@ -80,8 +80,8 @@ flowchart LR
     Main --> CD["Actions CD po uspešnem main CI"]
     CD --> Image["Dockerfile: Next standalone"]
     Image --> Migration["Prisma migrate deploy"]
-    Migration --> App["Railway: javni HTTPS splet in API"]
-    App --> DB[("Upravljan PostgreSQL")]
+    Migration --> App["Render Free: javni HTTPS splet in API"]
+    App --> DB[("Neon Free PostgreSQL")]
     App --> Health["GET /health in dnevniki"]
 ```
 
@@ -89,7 +89,7 @@ CD se sproži iz uspešnega CI za main (workflow_run z dodatno preverbo veje/rez
 
 `GET /health` kratko preveri bazo in vrne 200/503 brez internosti. Dnevniki imajo correlationId, operacijo, status in trajanje; brez gesel, JWT, ključev ali celotnih opisov. Agent beleži dovoljena imena orodij in izide, ne promptov. TicketEvent je domenska zgodovina, log ni njena zamenjava.
 
-Skrivnosti (`DATABASE_URL`, ključ JWT, `GEMINI_API_KEY`, deployment token) so v Railway/GitHub secrets. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot. [Preverjena možnost Render + Neon + Groq](free-tier-feasibility.md) ostane predlog do potrditve obeh članov; do takrat diagram prikazuje obstoječi predlog Railway/Gemini. Javne URL-je objavimo po dejanski namestitvi.
+Skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT, `GROQ_API_KEY`, Render deployment hook) so v Render/GitHub secrets. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md). Javne URL-je objavimo po dejanski namestitvi.
 
 ## Odgovornosti in poznejša zaščita
 

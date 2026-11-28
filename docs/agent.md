@@ -4,7 +4,7 @@ S3 izvedemo v **11. tednu**, ko delujejo M1–M7. Agent skrbniku priporoči akti
 
 ## Orodja in pravice
 
-Agent teče na strežniku prek adapterja LLM (Gemini v obstoječem predlogu; morebitno zamenjavo določa [ADR 0001](decisions/0001-stack.md)). Model in ključ sta strežniška konfiguracija.
+Agent teče na strežniku prek adapterja Groq. Model in ključ sta strežniška konfiguracija; izbiro določa [ADR 0001](decisions/0001-stack.md).
 
 | Orodje | Argumenti in namen | REST | Kdo ga lahko sproži |
 |---|---|---|---|

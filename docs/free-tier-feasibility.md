@@ -2,7 +2,7 @@
 
 Preverjeno po uradni dokumentaciji **28. novembra 2026**. Cilj je **0 EUR za študijski demonstracijski sistem z majhno, občasno obremenitvijo**, ne neprekinjena produkcijska storitev. Računov ali plačljivih storitev še ne vzpostavljamo.
 
-**Render + Neon + Groq je možnost za skupno potrditev, ne že uvedena zamenjava Railway/Gemini.** Status izbire vodi [ADR 0001](decisions/0001-stack.md). Do potrditve obeh članov ostaja obstoječi predlog ponudnikov nespremenjen.
+**Render + Neon + Groq je potrjeni sklad ponudnikov.** Odločitev vodi [ADR 0001](decisions/0001-stack.md); ta dokument določa omejitve, ki jih upoštevamo pri izvedbi.
 
 ## Komponente in kvote
 
@@ -23,7 +23,7 @@ Model in kvote ponovno preverimo v 10. tednu; CI uporablja mock. Ponudniku ne po
 
 ## Način dostave brez plačljivih dodatkov
 
-Če možnost sprejmemo, v 7. tednu pripravimo Docker build in CI. Po uspešnem preverjanju `main` GitHub Actions izvede `prisma migrate deploy` prek neposredne povezave Neon; samo ob uspehu sproži Render deploy hook. Renderjevo samodejno nameščanje mimo tega preverjanja izklopimo. **Ne zahtevamo Renderjevega plačljivega pre-deploy ukaza** ([dokumentacija](https://render.com/docs/deploys#pre-deploy-command)).
+V 7. tednu pripravimo Docker build in CI. Po uspešnem preverjanju `main` GitHub Actions izvede `prisma migrate deploy` prek neposredne povezave Neon; samo ob uspehu sproži Render deploy hook. Renderjevo samodejno nameščanje mimo tega preverjanja izklopimo. **Ne zahtevamo Renderjevega plačljivega pre-deploy ukaza** ([dokumentacija](https://render.com/docs/deploys#pre-deploy-command)).
 
 Migracije so dodajalne in združljive s staro aplikacijo. Napaka migracije prepreči novo namestitev; neuspešen deploy ne pomeni samodejne povrnitve sheme. Skrivnosti so v GitHub/Render, `GROQ_API_KEY` le na strežniku; mobilni odjemalec pozna samo javni API URL. Ni lokalne SQLite baze ali trajnih datotek na Renderju.
 
@@ -34,6 +34,6 @@ Migracije so dodajalne in združljive s staro aplikacijo. Napaka migracije prepr
 - Preverimo morebitno preverjanje računa ali plačilne metode pred odprtjem storitve; če ponudnik za konkretni račun zahteva plačljiv korak, ga ne izvedemo brez odobritve.
 - Sprejmemo hladni zagon; uporabniku pokažemo nalaganje in pred zagovorom odpremo aplikacijo. Omejitev 15/30 s za LLM velja po zagonu storitve, ne kot zagotovilo celotnega prvega HTTP odziva. Mutacij ne ponavljamo samodejno.
 - Ne vzdržujemo umetne aktivnosti zgolj za preprečevanje uspavanja; ob kvoti AI ostane ročni potek.
-- Oba člana potrdiva kompromis razpoložljivosti in ponudnike. Šele nato uskladimo vse aktivne reference ter ADR označimo accepted.
+- Oba člana sta potrdila kompromis razpoložljivosti in ponudnike v [Issue #15](https://github.com/is-fri-2026/fieldops-is/issues/15). Novo zamenjavo ponudnikov obravnavamo z novo skupno odločitvijo.
 
 Objavljene kvote dokazujejo izvedljivost majhne demonstracije, ne dejanske namestitve ali porabe našega računa. Pred uvedbo jih ponovno preverimo.

@@ -6,7 +6,7 @@ Predlog pri IS, UL FRI 2026/27. FieldOps podpira prijavo okvare opreme, dodelite
 
 ## Sklad
 
-Načrtovane različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4, Expo SDK 54 z njegovim združljivim React Native. Točne različice in testni ogrodji Vitest/Playwright se zaklenejo ob implementaciji. LLM: Gemini API prek strežniškega adapterja; model iz konfiguracije se preveri pred implementacijo. Trenutne točne različice dokumentacijskih orodij so v `package.json` in `package-lock.json`.
+Načrtovane različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4, Expo SDK 54 z njegovim združljivim React Native. Točne različice in testni ogrodji Vitest/Playwright se zaklenejo ob implementaciji. LLM: Groq API prek strežniškega adapterja; model iz konfiguracije se ponovno preveri pred implementacijo. Trenutne točne različice dokumentacijskih orodij so v `package.json` in `package-lock.json`.
 
 ## Struktura in ukazi
 
@@ -41,4 +41,4 @@ Luka Sveti (@luka1222424): model, PostgreSQL, Prisma/migracije, backend/REST, av
 
 5. teden: model/baza/auth in zasnova spleta; 6.: CRUD/API/splet; 7.: Docker/oblak/CI-CD; 8.: vmesni zagovor M1–M7; 9.: Android/QR; 10.: LLM; 11.: agent, dodatna varovala in integracijski testi; 12.: končno testiranje in zagovor.
 
-Render, Neon in Groq so preverjena možnost za 0 EUR znotraj kvot, ne uvedeni ponudniki. Pred zamenjavo Railway/Gemini pridobi potrditev obeh članov in uskladi ADR ter vse reference. ADR 0001 je accepted šele po njuni potrditvi.
+Potrjeni ponudniki so Render Free, Neon Free in Groq Free. Cilj 0 EUR velja samo znotraj objavljenih kvot; ne aktiviraj plačljivih paketov ali novih ponudnikov brez nove skupne odločitve. Omejitve in način dostave so v ADR 0001 ter `docs/free-tier-feasibility.md`.

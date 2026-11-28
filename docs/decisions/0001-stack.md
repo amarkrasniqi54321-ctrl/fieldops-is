@@ -1,6 +1,6 @@
 # 0001. Enoten TypeScript sklad za FieldOps
 
-- **Status:** proposed
+- **Status:** accepted
 - **Datum:** 2026-11-28
 - **Odločevalca:** Luka Sveti (@luka1222424) in Amar Krasniqi (@amarkrasniqi54321-ctrl)
 
@@ -12,7 +12,7 @@ Razvijamo splet in REST API za dve vlogi, relacijsko podatkovno bazo, Android ap
 
 Uporabimo Next.js 16, React 19 in TypeScript 5 na Node.js 22 LTS; PostgreSQL 17 s Prisma 6 in Zod 4. Splet in API sta en proces v vsebniku, poslovne storitve so ločene od HTTP in uporabniškega vmesnika. Android zgradimo z Expo SDK 54 in združljivim React Native. Pogodbo REST opišemo z OpenAPI 3.1. GitHub Actions preverja spremembe; ob uvedbi zaklenemo združljive različice.
 
-Obstoječi predlog ponudnikov je **Railway + upravljani PostgreSQL + Gemini API**. Preverjena možnost za brezplačno demonstracijo je **Render Free + Neon Free + Groq Free**; podrobne kvote, omejitve in način migracij so v [preverbi izvedljivosti](../free-tier-feasibility.md). Ponudnikov še ne zamenjamo: oba člana morava potrditi izbiro. Po njuni potrditvi uskladimo ponudnike v vseh dokumentih in spremenimo status tega ADR v `accepted`.
+Za brezplačno demonstracijo uporabimo **Render Free + Neon Free + Groq Free**. Render gosti splet in API, Neon PostgreSQL, Groq pa poznejši funkciji LLM in agenta. Oba člana sta odločitev in njene omejitve potrdila v [Issue #15](https://github.com/is-fri-2026/fieldops-is/issues/15). Podrobne kvote, hladni zagon, način migracij in varovala stroškov so v [preverbi izvedljivosti](../free-tier-feasibility.md).
 
 LLM ostane za strežniškim adapterjem. Enkratni strukturirani predlog in agentova orodna zanka sta ločena. Agent v osnovi piše po izrecni uporabniški potrditvi; ne zahteva dodatnega kriptografskega protokola.
 

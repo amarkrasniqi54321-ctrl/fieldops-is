@@ -157,7 +157,7 @@ Osnovni MVP ne zahteva optimističnega zaklepanja z `version`, podpisanih potrdi
 | LLM si izmišlja/prekorači kvoto | Zaprti enum, Zod, ročni pregled, časovna/porabna omejitev, mock v CI in ročni fallback |
 | Agent piše brez potrditve | Model ima samo bralni orodji; ločeni handler po kliku preveri JWT, pravice in trenutno stanje; testi zavrnitve, podvojenih parov in injection. |
 | Mobilna kamera ali omrežje | Fizični Android test že pri 9. tednu; ročni UUID; jasen offline brez samodejnih dvojnih oddaj |
-| Stroški in brezplačne kvote | Cilj 0 EUR; [preverba ponudnikov](free-tier-feasibility.md), omejitve porabe, brez samodejnih plačljivih nadgradenj; izbor potrdiva oba. |
+| Stroški in brezplačne kvote | Cilj 0 EUR; potrjeni Render Free, Neon Free in Groq Free, [preverjene kvote](free-tier-feasibility.md), omejitve porabe in brez samodejnih plačljivih nadgradenj. |
 
 ## Viri
 

@@ -17,10 +17,10 @@ Nadaljevanje spremljamo ločeno: [dokumentacija in odločitve #15](https://githu
 | LLM in agent | Ločen predlog ter [agent](agent.md) z izrecno potrditvijo pred pisanjem |
 | Razdelitev dela | Luka: podatki, backend, varnost in infrastruktura; Amar: splet, Android in AI; skupna integracija in pregled |
 | Časovnica | Oblak 7., vmesni zagovor M1–M7 8., Android 9., LLM 10., agent 11., končni zagovor 12. teden |
-| Stroški | [Brezplačna možnost](free-tier-feasibility.md), kvote in omejitve; uvedba novih ponudnikov po potrditvi obeh članov |
+| Stroški | Potrjeni Render Free, Neon Free in Groq Free; [kvote in omejitve](free-tier-feasibility.md); novi ponudniki samo po novi skupni odločitvi |
 
 ## Preverjanje dokumentacije
 
 `npm ci` namesti zaklenjena dokumentacijska orodja. `npm run validate` preveri OpenAPI 3.1 z Redocly, sintakso vseh Mermaid diagramov, lokalne povezave, pet entitet, enajst zgodb in strukturo pogodb. `git diff --check` preveri oblikovanje sprememb. Rezultati posamezne revizije so v [GitHub CI](https://github.com/is-fri-2026/fieldops-is/actions).
 
-Validacija pogodbe ne pomeni, da je API že izveden. Trenutno še ni testov aplikacije ali namestitve; izvedbo načrtujemo v [testnem načrtu](../api-tests/README.md). ADR 0001 ostane `proposed`, dokler izbire ne potrdita oba člana.
+Validacija pogodbe ne pomeni, da je API že izveden. Trenutno še ni testov aplikacije ali namestitve; izvedbo načrtujemo v [testnem načrtu](../api-tests/README.md). ADR 0001 je `accepted` po potrditvi obeh članov v [Issue #15](https://github.com/is-fri-2026/fieldops-is/issues/15).

@@ -12,6 +12,7 @@
 | Datum | Naročnik | Orodje | Uporaba | Pregled in omejitve |
 |---|---|---|---|---|
 | 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Pregled PR #12, Issue #14 in celotnega repozitorija; uskladitev slovenskega besedila, razdelitve dela, osnovnega modela/API, agentove potrditve, časovnice in Issues; preverba uradnih brezplačnih kvot. | Codex opravi tehnično samopreverbo s pogodbenimi validatorji in pregledom razlik. To ni nov človeški pregled drugega člana ali dokaz delovanja aplikacije. Status ADR ostane proposed brez potrditve obeh članov. |
+| 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Po zaključenih potrditvenih merilih v Issue #15 uskladiti aktivne reference na Render, Neon in Groq ter ADR 0001 označiti kot accepted. | Preverjena so bila označena merila v Issue #15; ločenih komentarjev članov ni bilo. Codex je spremenil dokumentacijo in preveril njen diff, ne pa delovanja še neimplementiranih storitev. |
 
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 

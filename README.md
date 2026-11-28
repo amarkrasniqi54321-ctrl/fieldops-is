@@ -39,17 +39,17 @@ flowchart LR
     Mobile["Android: React Native in Expo"] -->|HTTPS in JWT| API
     Agent["Agent na strežniku"] -->|Orodja in uporabnikov JWT| API
     API --> DB[("PostgreSQL in Prisma")]
-    API --> LLM["Gemini API: obstoječi predlog"]
+    API --> LLM["Groq API"]
     Agent --> LLM
 ```
 
-Splet in API načrtujemo kot en proces v vsebniku. Obstoječi predlog uporablja Railway in Gemini; **Render + Neon + Groq je preverjena možnost za cilj 0 EUR, ne še sprejeta zamenjava**. Primerjava kvot in pogoj za potrditev obeh članov sta v [ADR 0001](docs/decisions/0001-stack.md) in [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
+Splet in API načrtujemo kot en proces v vsebniku na Render Free, podatkovno bazo na Neon Free, funkciji LLM in agenta pa prek Groq Free. Cilj je 0 EUR znotraj objavljenih kvot; sprejmemo hladni zagon in omejitve porabe. Odločitev, posledice in način dostave so v [ADR 0001](docs/decisions/0001-stack.md) in [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
 
 Ciljne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4 ter Expo SDK 54 z združljivim React Native. Aplikacijske odvisnosti zaklenemo ob uvedbi.
 
 ## Konfiguracija, zagon in namestitev
 
-Načrtovane strežniške spremenljivke so `DATABASE_URL`, `JWT_SIGNING_KEY`, `GEMINI_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo na strežniku. Android uporablja javni `EXPO_PUBLIC_API_BASE_URL` in JWT v SecureStore; splet hrani JWT v pomnilniku.
+Načrtovane strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY`, `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo na strežniku. Android uporablja javni `EXPO_PUBLIC_API_BASE_URL` in JWT v SecureStore; splet hrani JWT v pomnilniku.
 
 V 5. tednu pripravimo migracije, seed obeh vlog in lokalno bazo; v 6. CRUD in splet; v 7. Docker, oblak in CI/CD. Takrat dodamo dejanske ukaze za zagon in javne HTTPS povezave do spleta, API dokumentacije in `/health`. Android APK in navodila za telefon dodamo v 9. tednu. Javna namestitev še ni na voljo.
 
@@ -61,7 +61,7 @@ V 5. tednu pripravimo migracije, seed obeh vlog in lokalno bazo; v 6. CRUD in sp
 | [Podatkovni model](docs/data-model.md) | Pet entitet, ER, omejitve in transakcijska pravila |
 | [Arhitektura](docs/architecture.md) | Plasti, varnost, oblak in CI/CD |
 | [ADR 0001](docs/decisions/0001-stack.md) | Utemeljitev sklada, dve alternativi in posledice |
-| [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve predlaganih ponudnikov |
+| [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve potrjenih ponudnikov |
 | [OpenAPI](docs/api/openapi.yaml) | Načrtovana pogodba REST API |
 | [Agent](docs/agent.md) | Orodja, izrecna potrditev in evalvacija |
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
