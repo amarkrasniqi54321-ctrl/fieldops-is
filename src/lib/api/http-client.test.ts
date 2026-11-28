@@ -65,4 +65,28 @@ describe("HttpFieldOpsClient", () => {
     await expect(request).rejects.toBeInstanceOf(FieldOpsApiError);
     await expect(request).rejects.toMatchObject({ status: 401, message: problem.detail });
   });
+
+  it("pošlje Asset mutacije po pogodbenih poteh in sprejme odgovor 204", async () => {
+    const asset: Asset = {
+      id: "fc6e502f-3a89-414d-9831-667938c897c9",
+      inventoryCode: "LAB-NEW-001",
+      name: "Nova naprava",
+      location: "Laboratorij",
+      description: "",
+      createdAt: "2026-11-28T20:00:00.000Z",
+      updatedAt: "2026-11-28T20:00:00.000Z",
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(asset), { status: 201 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const client = new HttpFieldOpsClient("", fetchMock);
+
+    await client.createAsset({ inventoryCode: asset.inventoryCode, name: asset.name, location: asset.location });
+    await client.deleteAsset(asset.id);
+
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/assets/${asset.id}`);
+    expect(fetchMock.mock.calls[1]?.[1]?.method).toBe("DELETE");
+  });
 });

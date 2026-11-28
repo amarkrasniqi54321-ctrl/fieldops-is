@@ -26,3 +26,42 @@ test("napačno geslo prikaže razumljivo napako", async ({ page }) => {
 
   await expect(page.getByText("Napačen e-poštni naslov ali geslo.")).toBeVisible();
 });
+
+test("skrbnik lokalno doda, uredi in izbriše napravo", async ({ page }, testInfo) => {
+  const code = `E2E-${testInfo.project.name.toUpperCase()}`;
+  await page.goto("/login");
+  await page.getByRole("button", { name: /Skrbnik/ }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Oprema", exact: true }).click();
+
+  await page.getByRole("button", { name: "+ Nova naprava" }).click();
+  await page.getByRole("button", { name: "Dodaj napravo" }).click();
+  await expect(page.getByText("Vpiši inventarno oznako.")).toBeVisible();
+  await page.getByLabel("Inventarna oznaka").fill(code);
+  await page.getByLabel("Ime naprave").fill("E2E merilnik");
+  await page.getByLabel("Lokacija").fill("Testni laboratorij");
+  await page.getByLabel("Opis").fill("Naprava za preverjanje uporabniškega toka.");
+  await page.screenshot({ path: `artifacts/fieldops-asset-form-${testInfo.project.name}.png`, fullPage: true });
+  await page.getByRole("button", { name: "Dodaj napravo" }).click();
+  await expect(page.getByRole("status")).toContainText("je dodana");
+
+  const card = page.getByRole("article").filter({ hasText: code });
+  await card.getByRole("button", { name: "Uredi" }).click();
+  await page.getByLabel("Lokacija").fill("Posodobljen laboratorij");
+  await page.getByRole("button", { name: "Shrani spremembe" }).click();
+  await expect(card).toContainText("Posodobljen laboratorij");
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await card.getByRole("button", { name: "Izbriši" }).click();
+  await expect(card).toHaveCount(0);
+});
+
+test("tehnik ne vidi skrbniških kontrol opreme", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Oprema", exact: true }).click();
+
+  await expect(page.getByRole("button", { name: "+ Nova naprava" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Uredi" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Izbriši" })).toHaveCount(0);
+});

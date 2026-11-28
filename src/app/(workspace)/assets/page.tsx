@@ -2,15 +2,20 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PageHeading } from "@/components/page-heading";
+import { AssetForm } from "@/components/asset-form";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-panel";
 import { useAuth } from "@/components/auth-provider";
-import { fieldOpsClient, type Asset } from "@/lib/api";
+import { fieldOpsClient, type Asset, type AssetCreate } from "@/lib/api";
 
 export default function AssetsPage() {
   const { session } = useAuth();
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Asset | "new" | null>(null);
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,6 +38,42 @@ export default function AssetsPage() {
     );
   }, [assets, query]);
 
+  const saveAsset = async (input: AssetCreate) => {
+    setSubmitting(true);
+    setMutationError(null);
+    setNotice(null);
+    try {
+      if (editing === "new") {
+        const created = await fieldOpsClient.createAsset(input);
+        setAssets((current) => [...(current ?? []), created].sort((a, b) => a.inventoryCode.localeCompare(b.inventoryCode, "sl")));
+        setNotice(`Naprava ${created.inventoryCode} je dodana.`);
+      } else if (editing) {
+        const updated = await fieldOpsClient.updateAsset(editing.id, input);
+        setAssets((current) => (current ?? []).map((asset) => asset.id === updated.id ? updated : asset));
+        setNotice(`Naprava ${updated.inventoryCode} je posodobljena.`);
+      }
+      setEditing(null);
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : "Shranjevanje ni uspelo.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const deleteAsset = async (asset: Asset) => {
+    if (!window.confirm(`Izbrišem napravo ${asset.inventoryCode}?`)) return;
+    setMutationError(null);
+    setNotice(null);
+    try {
+      await fieldOpsClient.deleteAsset(asset.id);
+      setAssets((current) => (current ?? []).filter((item) => item.id !== asset.id));
+      setNotice(`Naprava ${asset.inventoryCode} je izbrisana.`);
+    } catch (cause) {
+      setNotice(null);
+      setMutationError(cause instanceof Error ? cause.message : "Brisanje ni uspelo.");
+    }
+  };
+
   if (error) return <ErrorState message={error} />;
   if (!assets) return <LoadingState label="Nalagam evidenco opreme …" />;
 
@@ -44,12 +85,26 @@ export default function AssetsPage() {
         description="Naprave, na katere se navezujejo prijave okvar."
         action={
           session?.user.role === "admin" ? (
-            <button className="primary-button" type="button" disabled title="Ustvarjanje sledi v naslednjem PR-ju">
+            <button className="primary-button" type="button" onClick={() => { setEditing("new"); setMutationError(null); }}>
               + Nova naprava
             </button>
           ) : undefined
         }
       />
+
+      {editing && (
+        <AssetForm
+          key={editing === "new" ? "new" : editing.id}
+          asset={editing === "new" ? undefined : editing}
+          submitting={submitting}
+          error={mutationError}
+          onCancel={() => { setEditing(null); setMutationError(null); }}
+          onSubmit={saveAsset}
+        />
+      )}
+
+      {notice && <p className="notice notice-success" role="status">{notice}</p>}
+      {!editing && mutationError && <p className="notice notice-error" role="alert">{mutationError}</p>}
 
       <div className="toolbar">
         <label className="search-field">
@@ -80,9 +135,12 @@ export default function AssetsPage() {
               <p>{asset.description}</p>
               <footer>
                 <span><small>Lokacija</small><strong>{asset.location}</strong></span>
-                <button className="text-button" type="button" disabled title="Podrobnosti sledijo z backend integracijo">
-                  Podrobnosti →
-                </button>
+                {session?.user.role === "admin" && (
+                  <span className="card-actions">
+                    <button className="text-button" type="button" onClick={() => { setEditing(asset); setMutationError(null); }}>Uredi</button>
+                    <button className="text-button danger-text" type="button" onClick={() => deleteAsset(asset)}>Izbriši</button>
+                  </span>
+                )}
               </footer>
             </article>
           ))}

@@ -28,6 +28,15 @@ export interface Asset {
   updatedAt: string;
 }
 
+export interface AssetCreate {
+  inventoryCode: string;
+  name: string;
+  location: string;
+  description?: string;
+}
+
+export type AssetUpdate = Partial<AssetCreate>;
+
 export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 export type Priority = "LOW" | "MEDIUM" | "HIGH";
 export type Category = "MECHANICAL" | "ELECTRICAL" | "SOFTWARE" | "OTHER";

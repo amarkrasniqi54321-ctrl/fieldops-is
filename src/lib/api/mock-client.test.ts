@@ -22,4 +22,20 @@ describe("MockFieldOpsClient", () => {
     expect(result.items.length).toBeGreaterThan(0);
     expect(result.items.every((ticket) => ticket.status === "OPEN")).toBe(true);
   });
+
+  it("creates, updates and deletes an asset without linked tickets", async () => {
+    const created = await client.createAsset({
+      inventoryCode: " test-crud-001 ",
+      name: "Testna naprava",
+      location: "Laboratorij",
+      description: "Za preverjanje odjemalskega toka.",
+    });
+    expect(created.inventoryCode).toBe("TEST-CRUD-001");
+
+    const updated = await client.updateAsset(created.id, { location: "Delavnica" });
+    expect(updated.location).toBe("Delavnica");
+
+    await client.deleteAsset(created.id);
+    await expect(client.deleteAsset(created.id)).rejects.toThrow("Naprava ne obstaja.");
+  });
 });

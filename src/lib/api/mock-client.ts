@@ -1,6 +1,8 @@
 import type { FieldOpsClient } from "./client";
 import type {
   Asset,
+  AssetCreate,
+  AssetUpdate,
   LoginInput,
   LoginResult,
   PageResult,
@@ -126,6 +128,8 @@ const page = <T>(items: T[]): PageResult<T> => ({
   pageSize: 20,
 });
 
+const copy = <T>(value: T): T => structuredClone(value);
+
 export class MockFieldOpsClient implements FieldOpsClient {
   async login(input: LoginInput): Promise<LoginResult> {
     await delay();
@@ -155,7 +159,57 @@ export class MockFieldOpsClient implements FieldOpsClient {
 
   async listAssets(): Promise<PageResult<Asset>> {
     await delay();
-    return page(assets);
+    return page(assets.map(copy));
+  }
+
+  async createAsset(input: AssetCreate): Promise<Asset> {
+    await delay();
+    const inventoryCode = input.inventoryCode.trim().toUpperCase();
+    if (assets.some((asset) => asset.inventoryCode === inventoryCode)) {
+      throw new Error("Inventarna oznaka že obstaja.");
+    }
+    const now = new Date().toISOString();
+    const asset: Asset = {
+      id: crypto.randomUUID(),
+      inventoryCode,
+      name: input.name.trim(),
+      location: input.location.trim(),
+      description: input.description?.trim() ?? "",
+      createdAt: now,
+      updatedAt: now,
+    };
+    assets.push(asset);
+    assets.sort((left, right) => left.inventoryCode.localeCompare(right.inventoryCode, "sl"));
+    return copy(asset);
+  }
+
+  async updateAsset(assetId: string, input: AssetUpdate): Promise<Asset> {
+    await delay();
+    const asset = assets.find((item) => item.id === assetId);
+    if (!asset) throw new Error("Naprava ne obstaja.");
+    const inventoryCode = input.inventoryCode?.trim().toUpperCase();
+    if (inventoryCode && assets.some((item) => item.id !== assetId && item.inventoryCode === inventoryCode)) {
+      throw new Error("Inventarna oznaka že obstaja.");
+    }
+    Object.assign(asset, {
+      ...(inventoryCode ? { inventoryCode } : {}),
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.location !== undefined ? { location: input.location.trim() } : {}),
+      ...(input.description !== undefined ? { description: input.description.trim() } : {}),
+      updatedAt: new Date().toISOString(),
+    });
+    assets.sort((left, right) => left.inventoryCode.localeCompare(right.inventoryCode, "sl"));
+    return copy(asset);
+  }
+
+  async deleteAsset(assetId: string): Promise<void> {
+    await delay();
+    const index = assets.findIndex((asset) => asset.id === assetId);
+    if (index < 0) throw new Error("Naprava ne obstaja.");
+    if (tickets.some((ticket) => ticket.assetId === assetId)) {
+      throw new Error("Naprave s povezanimi prijavami ni mogoče izbrisati.");
+    }
+    assets.splice(index, 1);
   }
 
   async listTickets(filters: TicketFilters = {}): Promise<PageResult<Ticket>> {
@@ -165,7 +219,7 @@ export class MockFieldOpsClient implements FieldOpsClient {
         (!filters.status || ticket.status === filters.status) &&
         (!filters.assetId || ticket.assetId === filters.assetId),
     );
-    return page(filtered);
+    return page(filtered.map(copy));
   }
 
   async getTicket(ticketId: string): Promise<Ticket> {
@@ -174,12 +228,12 @@ export class MockFieldOpsClient implements FieldOpsClient {
     if (!ticket) {
       throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
     }
-    return ticket;
+    return copy(ticket);
   }
 
   async listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
     await delay();
-    return page(events[ticketId] ?? []);
+    return page((events[ticketId] ?? []).map(copy));
   }
 }
 

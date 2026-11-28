@@ -1,6 +1,8 @@
 import type { FieldOpsClient } from "./client";
 import type {
   Asset,
+  AssetCreate,
+  AssetUpdate,
   LoginInput,
   LoginResult,
   PageResult,
@@ -63,6 +65,21 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<PageResult<Asset>>("/api/assets?page=1&pageSize=20");
   }
 
+  createAsset(input: AssetCreate): Promise<Asset> {
+    return this.request<Asset>("/api/assets", { method: "POST", body: JSON.stringify(input) });
+  }
+
+  updateAsset(assetId: string, input: AssetUpdate): Promise<Asset> {
+    return this.request<Asset>(`/api/assets/${encodeURIComponent(assetId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  }
+
+  deleteAsset(assetId: string): Promise<void> {
+    return this.request<void>(`/api/assets/${encodeURIComponent(assetId)}`, { method: "DELETE" });
+  }
+
   listTickets(filters: TicketFilters = {}): Promise<PageResult<Ticket>> {
     const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
     if (filters.status) query.set("status", filters.status);
@@ -93,6 +110,7 @@ export class HttpFieldOpsClient implements FieldOpsClient {
       throw new FieldOpsApiError(problem?.detail ?? `API je vrnil napako ${response.status}.`, response.status, problem);
     }
 
+    if (response.status === 204) return undefined as T;
     return (await response.json()) as T;
   }
 

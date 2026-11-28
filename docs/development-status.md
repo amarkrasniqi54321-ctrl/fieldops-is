@@ -12,7 +12,7 @@ Zadnja posodobitev: 28. november 2026.
 
 | Veja | Nosilec | Obseg | Stanje |
 |---|---|---|---|
-| `feature/amar-web-shell` | Amar | Next.js spletna lupina, login, navigacija, Asset/Ticket prikazi, mock odjemalec ter komponentni in brskalniški testi | Lokalno zaključeno in preverjeno; še ni na `main` |
+| `feature/amar-web-shell` | Amar | Next.js spletna lupina, login, navigacija, Asset CRUD UI, Ticket prikazi, mock/HTTP odjemalec ter odjemalski testi | Objavljeno v Amarjevem forku in preverjeno; še ni na `main` |
 
 ## Integracijske meje
 
@@ -24,11 +24,13 @@ Zadnja posodobitev: 28. november 2026.
 
 ## Izvedena preverjanja
 
-- `npm run check`: OpenAPI, dokumentacija, ESLint, 8 testov Vitest in produkcijski Next.js build uspejo.
-- `PLAYWRIGHT_CHANNEL=msedge npm run test:e2e`: 4 testi uspejo v namiznem in mobilnem profilu.
+- `npm run check`: OpenAPI, dokumentacija, ESLint, 10 testov Vitest in produkcijski Next.js build uspejo.
+- `PLAYWRIGHT_CHANNEL=msedge npm run test:e2e`: 8 testov uspe v namiznem in mobilnem profilu.
 - Preverjena sta uspešna prijava in ogled časovnice ter razumljiva napaka ob napačnem geslu.
 - Vizualno sta pregledana namizni in mobilni prikaz nadzorne plošče.
 - HTTP-odjemalec ima teste za prijavo, Bearer glavo, odjavo in Problem Details; živi backend še ni bil klican.
+- Asset CRUD UI ima validacijo, potrditve uspeha/napake in skrbniške kontrole; mock preverja podvojeno oznako in prepreči brisanje naprave s prijavami.
+- Skritje kontrol tehniku je preverjeno kot uporabniška izkušnja, ne kot dokaz strežniške avtorizacije.
 
 ## Naslednje odvisnosti od backenda
 
