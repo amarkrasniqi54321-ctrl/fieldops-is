@@ -1,10 +1,10 @@
 # Stanje razvoja FieldOps
 
-## Phase 7: strežniški življenjski cikel prijave
+## Phase 8: integracijsko preverjanje backenda
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1–6 so združene v `main`. Na veji `feature/backend-ticket-lifecycle` je poleg njihovega temelja izvedeno:
+Phase 1–7 so združene v `main`. Na veji `feature/backend-integration` je poleg njihovega temelja izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -47,7 +47,12 @@ Phase 1–6 so združene v `main`. Na veji `feature/backend-ticket-lifecycle` je
 - `GET /api/tickets/{ticketId}/events` s paginacijo in kronološkim vrstnim redom za administratorja ter dovoljene tehnike;
 - integracijski testi prehodov, sočasnih zahtev, pravic in zgodovine.
 
-Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 pa backend zgodovine in prehodov za M3 ter M6–M7. Uporabniški vmesniki zato še niso končani od začetka do konca; enako velja za preostale tokove M1–M7, Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
+- povezan integracijski tok z dejanskim Argon2id loginom, JWT in vsemi izvedenimi backend handlerji;
+- preverjanje Asset in Ticket toka od ustvarjanja do zaključka, zgodovine, obremenitve in konflikta tujega ključa;
+- testna PostgreSQL CHECK napaka pri zapisu dogodka ter preverjanje povrnitve ustvarjanja, urejanja, dodelitve, zaključka in umika;
+- odstranitev začasne omejitve in vseh Phase 8 fixture podatkov po testu.
+
+Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 pa povezano backend in rollback preverjanje. Uporabniški vmesniki zato še niso končani od začetka do konca; enako velja za preostale odjemalske tokove M1–M7, Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
 
 ## Lastništvo in sodelovanje
 

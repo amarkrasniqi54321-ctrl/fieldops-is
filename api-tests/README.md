@@ -1,16 +1,16 @@
-# Načrt preverjanja API in odjemalcev
+# Preverjanje API in odjemalcev
 
-Izvedljivi testi v `tests/` trenutno pokrivajo validacijo okolja, poizvedbo `SELECT 1` ter odgovora 200/503 javnega `/health` z ločeno testno bazo. `npm run validate` poleg njih preveri dokumentacijo, OpenAPI, TypeScript in ESLint. Spodaj je načrt dodatnih testov za še neizvedene zgodbe M1–M7 in poznejše odjemalce.
+Izvedljivi testi v `tests/` na ločeni bazi `fieldops_test` pokrivajo okolje in `/health`, avtentikacijo, Asset in Ticket CRUD, dodelitve, prehode statusov, zgodovino ter povezani backend tok. Phase 8 dodatno preverja povrnitev vseh petih mutacij, ko PostgreSQL zavrne zapis dogodka. `npm run validate` poleg 35 testov preveri dokumentacijo, OpenAPI, TypeScript in ESLint. Spodaj sta povzeta izvedena pokritost backenda in načrt za še neizvedene odjemalce.
 
 ## Jedro M1–M7: do vmesnega zagovora v 8. tednu
 
-Luka vodi integracijske teste API na ločeni PostgreSQL bazi. Najmanj trije sklopi so:
+Luka vodi integracijske teste API na ločeni PostgreSQL bazi. Izvedeni sklopi so:
 
 1. **Prijava in pravice:** aktiven račun dobi 30-minutni JWT; napačno geslo, neaktiven račun ali neveljaven JWT vrnejo 401; tehnik na skrbniški operaciji 403.
 2. **Oprema:** CRUD vrne 201/200/200/204; enolična inventoryCode in izbris opreme s prijavami vrneta 409; manjkajoč vir 404, neveljaven DTO 422.
 3. **Obravnava:** Ticket → Assignment → IN_PROGRESS → RESOLVED → zgodovina. Preverimo avtorja iz JWT, vidnost, upravičenega tehnika, dovoljene prehode ter dogodek ob vsakem uspehu.
 
-Dodatno preverimo filtriranje pred izračunom total, ostranjevanje, logični umik OPEN brez dodelitev, skrbnikov dostop do ohranjene zgodovine in povrnitev ob napaki dogodka. Dve sočasni dodelitvi istega para smeta ustvariti le eno povezavo in en dogodek. Sočasna ponovitev istega prehoda sme uspeti le enkrat; transakcija preveri aktualno stanje prijave. Metapodatki v osnovi uporabljajo zadnji veljaven zapis, brez klientovega polja version.
+Dodatno testi preverjajo filtriranje pred izračunom total, ostranjevanje, logični umik OPEN brez dodelitev, skrbnikov dostop do ohranjene zgodovine in povrnitev ob napaki dogodka. Dve sočasni dodelitvi istega para ustvarita le eno povezavo in en dogodek. Sočasna ponovitev istega prehoda uspe le enkrat; transakcija preveri aktualno stanje prijave. Phase 8 poveže dejanski Argon2id login in izdani JWT z vsemi izvedenimi handlerji ter z začasno testno CHECK omejitvijo potrdi atomsko povrnitev ustvarjanja, urejanja, dodelitve, zaključka in umika. Metapodatki v osnovi uporabljajo zadnji veljaven zapis, brez klientovega polja version.
 
 Amar vodi teste spletnih potekov obeh vlog: prijava, CRUD, filtriranje, dodelitev, status in zgodovina. Docker, oblak, migracije in preverjanje javnega `/health` pripravimo že v 7. tednu; testi ne smejo uporabljati produkcijske baze.
 
