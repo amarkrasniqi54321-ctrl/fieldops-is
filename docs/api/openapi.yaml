@@ -15,8 +15,10 @@ info:
     name: Ekipa FieldOps
     url: https://github.com/is-fri-2026/fieldops-is
 servers:
+  - url: https://fieldops-is.onrender.com
+    description: Javno produkcijsko okolje Render z bazo Neon.
   - url: http://localhost:3000
-    description: Načrtovani lokalni razvoj; produkcijski URL še ni ustvarjen.
+    description: Lokalno razvojno okolje.
 tags:
   - { name: System, description: Preverjanje dosegljivosti }
   - { name: Auth, description: Prijava in javni profil }

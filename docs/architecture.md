@@ -52,7 +52,7 @@ REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Izvedeni so `/hea
 - Strežnik ne zaupa vlogi, reporterId, statusu ali actorId iz objekta. JWT preveri kriptografsko in po issuer/audience/exp; vhodni DTO imajo `additionalProperties: false`. Tuja podrobnost vrne 404; prepovedana operacija 403; brez prijave 401.
 - Admin upravlja opremo/dodelitve, bere vse in ureja odprte prijave. Technician prijavlja, bere lastne/dodeljene in ureja lastne odprte. Status spremeni samo dodeljeni tehnik; [matrika](proposal.md).
 - JWT v Authorization headerju, ne v URL. Splet/API isti origin; razvojni origin na točni allowlisti, brez `*` s poverilnicami. Android ima isto avtentikacijo; CORS ni meja avtorizacije. Ni samodejno priloženih auth cookies.
-- Prijava sprejme JSON do 16 KiB in uporablja generične napake brez stack trace ali SQL. Omejitev petih poskusov na minuto je v pomnilniku ene instance. Brez preverjene proxy verige uporablja skupni ključ; pred javno namestitvijo preverimo Render ingress in ponarejen `X-Forwarded-For`, nato nastavimo `AUTH_TRUST_PROXY_HOPS`. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
+- Prijava sprejme JSON do 16 KiB in uporablja generične napake brez stack trace ali SQL. Omejitev petih poskusov na minuto je v pomnilniku ene instance. Ker natančna Render ingress veriga ni neodvisno dokumentirana, produkcija uporablja skupni ključ in ne zaupa odjemalčevemu `X-Forwarded-For`; javni preizkus je potrdil, da spreminjanje te glave omejitve ne obide. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
 
 ## Funkciji UI
 
@@ -70,7 +70,7 @@ Do vmesnega zagovora v **8. tednu**: typecheck, lint, Next build, poslovni enots
 
 Android v **9.**, LLM v **10.**, agent v **11.** in končno preverjanje v **12. tednu**: Android prek nameščenega API, mock LLM (veljaven/neveljaven JSON/timeout), agentova orodna zanka, zavrnitev in podvojena potrditev, prompt injection in javni smoke testi. Živi LLM preizkus bo ročen z anonimiziranim opisom; ni predpogoj CI.
 
-## Pripravljena dostava – 7. teden
+## Nameščena dostava – Phase 10
 
 ```mermaid
 flowchart LR
@@ -85,11 +85,11 @@ flowchart LR
     App --> Health["GET /health in dnevniki"]
 ```
 
-Pripravljeni CD workflow se sproži iz uspešnega CI za `main` in dodatno preveri vejo, rezultat ter commit. Job je pogojen z `FIELDOPS_DEPLOY_ENABLED == 'true'`, zato ostaja izključen do konfiguracije računov in skrivnosti Render ter Neon. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` uporablja neposredno povezavo; neuspeh prepreči sprožitev Render namestitve. Migracije so dodajalne, brez samodejnega destruktivnega rollbacka. Render auto-deploy mora ostati izklopljen. Odločitev je dokumentirana v predlaganem [ADR 0003](decisions/0003-deployment.md).
+CD workflow se sproži iz uspešnega CI za `main` ali ročno in dodatno preveri vejo, rezultat ter commit. Job je omogočen z `FIELDOPS_DEPLOY_ENABLED == 'true'`. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` uporablja neposredno povezavo; neuspeh prepreči sprožitev Render namestitve. Migracije so dodajalne, brez samodejnega destruktivnega rollbacka. Render auto-deploy ostane izklopljen. Ročni Phase 10 run je uspešno migriral Neon in sprožil javno namestitev na <https://fieldops-is.onrender.com>. Odločitev je dokumentirana v predlaganem [ADR 0003](decisions/0003-deployment.md).
 
 `GET /health` kratko preveri bazo in vrne 200/503 brez internosti. Dnevniki imajo correlationId, operacijo, status in trajanje; brez gesel, JWT, ključev ali celotnih opisov. Agent beleži dovoljena imena orodij in izide, ne promptov. TicketEvent je domenska zgodovina, log ni njena zamenjava.
 
-Po dejanski konfiguraciji bodo skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT, `GROQ_API_KEY`, Render deployment hook) v Render/GitHub secrets. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md). Trenutno noben zunanji račun ali javni URL ni konfiguriran.
+Skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT in Render deployment hook) so v Render oziroma GitHub secrets in niso del repozitorija. `GROQ_API_KEY` še ni konfiguriran. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md).
 
 ## Odgovornosti in poznejša zaščita
 
