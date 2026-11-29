@@ -3,7 +3,7 @@ info:
   title: FieldOps REST API
   version: 0.1.0
   description: |
-    Pogodba FieldOps; izvedeni so GET /health, POST /api/auth/login, GET /api/auth/me ter osnovni CRUD za Asset in Ticket. Dodelitve, prehodi statusov, branje dogodkov, UI in druge operacije so še načrtovani.
+    Pogodba FieldOps; izvedeni so GET /health, POST /api/auth/login, GET /api/auth/me, osnovni CRUD za Asset in Ticket, seznam tehnikov ter dodelitev tehnika. Prehodi statusov, branje dogodkov, UI in druge operacije so še načrtovani.
     Dve vlogi: admin in technician.
     JWT 30 minut; pri vsaki zahtevi se preverita aktualna aktivnost in vloga v bazi.
     Neznana polja DTO so zavrnjena. Napačen JSON je 400, neveljavna shema 422,
