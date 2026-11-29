@@ -1,5 +1,7 @@
 import type { FieldOpsClient } from "./client";
 import type {
+  Assignment,
+  AssignmentCreate,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -11,11 +13,18 @@ import type {
   TicketEvent,
   TicketFilters,
   TicketUpdate,
+  Technician,
   UserSummary,
 } from "./types";
 
 const ADMIN_ID = "f159a116-9697-4441-b5f5-587dbf783aa6";
 const TECHNICIAN_ID = "421b50a5-3e84-42f0-889a-2e098ca22a31";
+const SECOND_TECHNICIAN_ID = "d9600c82-7a54-4ca5-93c6-610f55f9700f";
+
+const technicianDirectory = [
+  { id: TECHNICIAN_ID, displayName: "Tim Novak" },
+  { id: SECOND_TECHNICIAN_ID, displayName: "Maja Zupan" },
+];
 
 const assets: Asset[] = [
   {
@@ -329,6 +338,56 @@ export class MockFieldOpsClient implements FieldOpsClient {
   async listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
     await delay();
     return page((events[ticketId] ?? []).map(copy));
+  }
+
+  async listTechnicians(): Promise<PageResult<Technician>> {
+    await delay();
+    if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko pregleda tehnike.");
+    const items = technicianDirectory
+      .map((technician) => ({
+        ...technician,
+        activeTicketCount: tickets.filter(
+          (ticket) =>
+            !deletedTicketIds.has(ticket.id) &&
+            ticket.status !== "RESOLVED" &&
+            ticket.assignedTechnicianIds.includes(technician.id),
+        ).length,
+      }))
+      .sort((left, right) => left.activeTicketCount - right.activeTicketCount || left.id.localeCompare(right.id));
+    return page(items.map(copy));
+  }
+
+  async assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {
+    await delay();
+    if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko dodeli tehnika.");
+    const ticket = tickets.find((item) => item.id === ticketId && !deletedTicketIds.has(item.id));
+    if (!ticket) throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
+    if (ticket.status === "RESOLVED") throw new Error("Zaključeni prijavi ni mogoče dodati dodelitve.");
+    if (!technicianDirectory.some((technician) => technician.id === input.technicianId)) {
+      throw new Error("Izbrani tehnik ni aktiven.");
+    }
+    if (ticket.assignedTechnicianIds.includes(input.technicianId)) {
+      throw new Error("Tehnik je tej prijavi že dodeljen.");
+    }
+
+    const assignedAt = new Date().toISOString();
+    ticket.assignedTechnicianIds.push(input.technicianId);
+    ticket.updatedAt = assignedAt;
+    events[ticket.id] = [...(events[ticket.id] ?? []), {
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      actorId: this.currentUser.id,
+      eventType: "ASSIGNED",
+      changes: { technicianId: { old: null, new: input.technicianId } },
+      createdAt: assignedAt,
+    }];
+    return {
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      technicianId: input.technicianId,
+      assignedById: this.currentUser.id,
+      assignedAt,
+    };
   }
 }
 

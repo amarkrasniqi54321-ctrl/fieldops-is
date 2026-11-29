@@ -71,6 +71,24 @@ export interface TicketUpdate {
   category?: Category;
 }
 
+export interface Technician {
+  id: string;
+  displayName: string;
+  activeTicketCount: number;
+}
+
+export interface AssignmentCreate {
+  technicianId: string;
+}
+
+export interface Assignment {
+  id: string;
+  ticketId: string;
+  technicianId: string;
+  assignedById: string;
+  assignedAt: string;
+}
+
 export type TicketEventType =
   | "CREATED"
   | "UPDATED"

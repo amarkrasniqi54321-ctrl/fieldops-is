@@ -58,4 +58,26 @@ describe("MockFieldOpsClient", () => {
     await ticketClient.deleteTicket(created.id);
     await expect(ticketClient.getTicket(created.id)).rejects.toThrow("Prijava ne obstaja");
   });
+
+  it("allows an admin to assign an active technician and records the event", async () => {
+    const assignmentClient = new MockFieldOpsClient();
+    await assignmentClient.login({ email: "tech@fieldops.local", password: "demo" });
+    const ticket = await assignmentClient.createTicket({
+      assetId: mockAssets[0].id,
+      title: "Prijava za dodelitev",
+      description: "Dovolj dolg opis za preverjanje dodelitve tehnika.",
+    });
+    await assignmentClient.login({ email: "admin@fieldops.local", password: "demo" });
+    const technicians = await assignmentClient.listTechnicians();
+    const technician = technicians.items.find((item) => !ticket.assignedTechnicianIds.includes(item.id));
+    expect(technician).toBeDefined();
+
+    const assignment = await assignmentClient.assignTechnician(ticket.id, { technicianId: technician!.id });
+    expect(assignment.technicianId).toBe(technician!.id);
+    expect((await assignmentClient.getTicket(ticket.id)).assignedTechnicianIds).toContain(technician!.id);
+    expect((await assignmentClient.listTicketEvents(ticket.id)).items.at(-1)?.eventType).toBe("ASSIGNED");
+    await expect(
+      assignmentClient.assignTechnician(ticket.id, { technicianId: technician!.id }),
+    ).rejects.toThrow("že dodeljen");
+  });
 });

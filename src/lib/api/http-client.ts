@@ -1,5 +1,7 @@
 import type { FieldOpsClient } from "./client";
 import type {
+  Assignment,
+  AssignmentCreate,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -12,6 +14,7 @@ import type {
   TicketEvent,
   TicketFilters,
   TicketUpdate,
+  Technician,
 } from "./types";
 
 type FetchImplementation = typeof fetch;
@@ -112,6 +115,17 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<PageResult<TicketEvent>>(
       `/api/tickets/${encodeURIComponent(ticketId)}/events?page=1&pageSize=20`,
     );
+  }
+
+  listTechnicians(): Promise<PageResult<Technician>> {
+    return this.request<PageResult<Technician>>("/api/technicians?page=1&pageSize=20");
+  }
+
+  assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {
+    return this.request<Assignment>(`/api/tickets/${encodeURIComponent(ticketId)}/assignments`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
   }
 
   private async request<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {

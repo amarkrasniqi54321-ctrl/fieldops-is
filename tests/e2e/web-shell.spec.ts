@@ -100,3 +100,31 @@ test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, te
   await expect(page.getByRole("heading", { name: "Prijave okvar" })).toBeVisible();
   await expect(page.getByText(updatedTitle)).toHaveCount(0);
 });
+
+test("skrbnik dodeli aktivnega tehnika odprti prijavi", async ({ page }, testInfo) => {
+  const title = `E2E dodelitev ${testInfo.project.name}`;
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: "+ Nova prijava" }).click();
+  await page.getByLabel("Naslov").fill(title);
+  await page.getByLabel("Opis težave").fill("Naprava potrebuje pregled in dodelitev aktivnega tehnika.");
+  await page.getByRole("button", { name: "Oddaj prijavo" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+  await page.getByRole("button", { name: "Odjava" }).click();
+  await page.getByRole("button", { name: /Skrbnik/ }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+
+  const technicianSelect = page.getByLabel("Tehnik za dodelitev");
+  const majaId = await technicianSelect.locator("option", { hasText: "Maja Zupan" }).getAttribute("value");
+  expect(majaId).not.toBeNull();
+  await technicianSelect.selectOption(majaId!);
+  await page.getByRole("button", { name: "Dodeli tehnika" }).click();
+  await expect(page.getByRole("status")).toContainText("Dodelitev je dodana.");
+  await expect(page.getByRole("listitem").filter({ hasText: "Maja Zupan" })).toBeVisible();
+  await expect(page.getByText("Tehnik dodeljen", { exact: true })).toBeVisible();
+  await page.screenshot({ path: `artifacts/fieldops-assignment-${testInfo.project.name}.png`, fullPage: true });
+});

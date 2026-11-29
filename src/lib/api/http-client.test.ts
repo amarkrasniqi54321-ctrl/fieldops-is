@@ -119,4 +119,31 @@ describe("HttpFieldOpsClient", () => {
     expect(createBody).not.toHaveProperty("status");
     expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/tickets/${ticket.id}`);
   });
+
+  it("prebere tehnike in pošlje dodelitev po OpenAPI pogodbi", async () => {
+    const technician = {
+      id: "421b50a5-3e84-42f0-889a-2e098ca22a31",
+      displayName: "Tim Novak",
+      activeTicketCount: 1,
+    };
+    const assignment = {
+      id: "6752637f-e035-41b6-af24-1d784dfc1a4f",
+      ticketId: "e6294585-e139-4578-9a0c-a29506cb2731",
+      technicianId: technician.id,
+      assignedById: session.user.id,
+      assignedAt: "2026-11-29T10:00:00.000Z",
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ items: [technician], total: 1, page: 1, pageSize: 20 }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(assignment), { status: 201 }));
+    const client = new HttpFieldOpsClient("", fetchMock);
+
+    await client.listTechnicians();
+    await client.assignTechnician(assignment.ticketId, { technicianId: technician.id });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/technicians?page=1&pageSize=20");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/tickets/${assignment.ticketId}/assignments`);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({ technicianId: technician.id });
+  });
 });

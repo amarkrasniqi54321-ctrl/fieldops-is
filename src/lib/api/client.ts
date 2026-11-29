@@ -1,4 +1,6 @@
 import type {
+  Assignment,
+  AssignmentCreate,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -10,6 +12,7 @@ import type {
   TicketEvent,
   TicketFilters,
   TicketUpdate,
+  Technician,
 } from "./types";
 
 export interface FieldOpsClient {
@@ -25,4 +28,6 @@ export interface FieldOpsClient {
   updateTicket(ticketId: string, input: TicketUpdate): Promise<Ticket>;
   deleteTicket(ticketId: string): Promise<void>;
   listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>>;
+  listTechnicians(): Promise<PageResult<Technician>>;
+  assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment>;
 }

@@ -8,13 +8,14 @@ import { useAuth } from "@/components/auth-provider";
 import { ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
 import { TicketForm, type TicketFormValues } from "@/components/ticket-form";
-import { fieldOpsClient, type Asset, type Ticket, type TicketEvent } from "@/lib/api";
+import { fieldOpsClient, type Asset, type Technician, type Ticket, type TicketEvent } from "@/lib/api";
 import { formatCategory, formatDateTime, formatEvent } from "@/lib/format";
 
 interface TicketDetailData {
   ticket: Ticket;
   asset?: Asset;
   events: TicketEvent[];
+  technicians: Technician[];
 }
 
 export default function TicketDetailPage() {
@@ -27,6 +28,9 @@ export default function TicketDetailPage() {
   const [submitting, setSubmitting] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [selectedTechnicianId, setSelectedTechnicianId] = useState("");
+  const [assigning, setAssigning] = useState(false);
+  const [assignmentError, setAssignmentError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -34,13 +38,15 @@ export default function TicketDetailPage() {
       fieldOpsClient.getTicket(params.ticketId),
       fieldOpsClient.listTicketEvents(params.ticketId),
       fieldOpsClient.listAssets(),
+      session?.user.role === "admin" ? fieldOpsClient.listTechnicians() : Promise.resolve(null),
     ])
-      .then(([ticket, eventResult, assetResult]) => {
+      .then(([ticket, eventResult, assetResult, technicianResult]) => {
         if (active) {
           setData({
             ticket,
             events: eventResult.items,
             asset: assetResult.items.find((asset) => asset.id === ticket.assetId),
+            technicians: technicianResult?.items ?? [],
           });
         }
       })
@@ -48,7 +54,7 @@ export default function TicketDetailPage() {
     return () => {
       active = false;
     };
-  }, [params.ticketId]);
+  }, [params.ticketId, session?.user.role]);
 
   if (error) {
     return <ErrorState message={error} action={<Link href="/tickets">← Nazaj na prijave</Link>} />;
@@ -59,6 +65,13 @@ export default function TicketDetailPage() {
     session?.user.role === "admin" || session?.user.id === data.ticket.reporterId
   );
   const mayDelete = session?.user.role === "admin" && data.ticket.status === "OPEN" && data.ticket.assignedTechnicianIds.length === 0;
+  const mayAssign = session?.user.role === "admin" && data.ticket.status !== "RESOLVED";
+  const assignedTechnicians = data.technicians.filter((technician) =>
+    data.ticket.assignedTechnicianIds.includes(technician.id),
+  );
+  const availableTechnicians = data.technicians.filter((technician) =>
+    !data.ticket.assignedTechnicianIds.includes(technician.id),
+  );
 
   const saveTicket = async (values: TicketFormValues) => {
     setSubmitting(true);
@@ -92,6 +105,35 @@ export default function TicketDetailPage() {
     }
   };
 
+  const assignTechnician = async () => {
+    if (!selectedTechnicianId) {
+      setAssignmentError("Izberi tehnika.");
+      return;
+    }
+    setAssigning(true);
+    setAssignmentError(null);
+    try {
+      await fieldOpsClient.assignTechnician(data.ticket.id, { technicianId: selectedTechnicianId });
+      const [ticket, eventResult, technicianResult] = await Promise.all([
+        fieldOpsClient.getTicket(data.ticket.id),
+        fieldOpsClient.listTicketEvents(data.ticket.id),
+        fieldOpsClient.listTechnicians(),
+      ]);
+      setData((current) => current ? {
+        ...current,
+        ticket,
+        events: eventResult.items,
+        technicians: technicianResult.items,
+      } : current);
+      setSelectedTechnicianId("");
+      setNotice("Dodelitev je dodana.");
+    } catch (cause) {
+      setAssignmentError(cause instanceof Error ? cause.message : "Dodelitev ni uspela.");
+    } finally {
+      setAssigning(false);
+    }
+  };
+
   return (
     <>
       <Link className="back-link" href="/tickets">← Nazaj na prijave</Link>
@@ -122,6 +164,46 @@ export default function TicketDetailPage() {
       )}
       {notice && <p className="notice notice-success" role="status">{notice}</p>}
       {!editing && mutationError && <p className="notice notice-error" role="alert">{mutationError}</p>}
+
+      {session?.user.role === "admin" && (
+        <section className="panel assignment-panel" aria-labelledby="assignment-title">
+          <div className="panel-heading">
+            <div><p className="eyebrow">Izvajalci</p><h2 id="assignment-title">Dodeljeni tehniki</h2></div>
+          </div>
+          {assignedTechnicians.length > 0 ? (
+            <ul className="technician-list">
+              {assignedTechnicians.map((technician) => (
+                <li key={technician.id}><strong>{technician.displayName}</strong><span>{technician.activeTicketCount} aktivnih prijav</span></li>
+              ))}
+            </ul>
+          ) : <p className="muted">Prijava še nima dodeljenega tehnika.</p>}
+
+          {mayAssign && availableTechnicians.length > 0 && (
+            <div className="assignment-form">
+              <label htmlFor="assignment-technician">Tehnik za dodelitev</label>
+              <div>
+                <select
+                  id="assignment-technician"
+                  value={selectedTechnicianId}
+                  onChange={(event) => { setSelectedTechnicianId(event.target.value); setAssignmentError(null); }}
+                >
+                  <option value="">Izberi aktivnega tehnika</option>
+                  {availableTechnicians.map((technician) => (
+                    <option key={technician.id} value={technician.id}>
+                      {technician.displayName} · {technician.activeTicketCount} aktivnih
+                    </option>
+                  ))}
+                </select>
+                <button className="primary-button" type="button" disabled={assigning} onClick={assignTechnician}>
+                  {assigning ? "Dodeljujem …" : "Dodeli tehnika"}
+                </button>
+              </div>
+              {assignmentError && <p className="form-error" role="alert">{assignmentError}</p>}
+            </div>
+          )}
+          {mayAssign && availableTechnicians.length === 0 && <p className="muted assignment-complete">Vsi aktivni tehniki so že dodeljeni.</p>}
+        </section>
+      )}
 
       <section className="detail-grid">
         <article className="panel detail-copy">
