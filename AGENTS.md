@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Avtentikacija, CRUD, spletne funkcije, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste; prijavni UI, odjava, CRUD, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
 
 ## Sklad
 
@@ -11,7 +11,7 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 ## Struktura in ukazi
 
 - `src/app/`: Next.js App Router in Route Handlers; tehnični `/health` je izveden, Amar pa je nosilec prihodnjega spletnega vmesnika.
-- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, poslovne storitve, REST in pozneje avtentikacija.
+- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija, poslovne storitve in REST.
 - `mobile/`: rezervirano za Expo Android.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.

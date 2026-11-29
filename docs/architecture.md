@@ -1,6 +1,6 @@
 # Arhitektura FieldOps
 
-**Predlog, ne implementacija.** En spletni/API proces in ena baza; Android in agent uporabljata isto pogodbo in pravila. Alternative: [ADR 0001](decisions/0001-stack.md).
+Izvedeni temelj uporablja en spletni/API proces in eno bazo; Android in agent bosta uporabljala isto pogodbo in pravila. Trenutno so izvedeni zdravstveni pregled ter strežniška prijava in preverjanje uporabnika, preostale plasti pa so načrtovane. Alternative sklada so v [ADR 0001](decisions/0001-stack.md), odločitev o prijavi pa v predlaganem [ADR 0002](decisions/0002-auth.md).
 
 ```mermaid
 flowchart LR
@@ -34,16 +34,16 @@ flowchart LR
 
 ## Plasti
 
-| Plast | Načrtovana lokacija in odgovornost |
+| Plast | Lokacija in odgovornost |
 |---|---|
-| HTTP | `src/app/api/`: JWT middleware, Zod DTO, statusi in Problem Details |
+| HTTP | `src/app/api/`: izvedena auth Route Handlerja; Zod DTO, statusi in Problem Details; preostali API je načrtovan |
 | Storitve | `src/server/services/`: pravice, vidnost, statusi in transakcije z dogodki |
 | Podatki | `src/server/repositories/` in Prisma: poizvedbe, indeksi, migracije; izvoz javnih DTO |
 | UI | `src/app/`: prijava, oprema, prijave, zgodovina, dodeljevanje; brez baze v brskalniku |
 | Mobilno | `mobile/`: prijava, seznam/podrobnosti, QR, obrazec in urejanje prek API |
 | LLM/agent | `src/server/ai/`: adapter, sheme, allowlist orodij, omejitve in ločeni potrditveni handler |
 
-To je prihodnja razporeditev. REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Oprema in prijave imata celoten CRUD; dogodki samo branje. Seznami so ostranjeni, `total` se izračuna po filtriranju pravic.
+REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Izvedeni so `/health`, `/api/auth/login` in `/api/auth/me`. Oprema in prijave bosta imeli celoten CRUD; dogodki samo branje. Seznami bodo ostranjeni, `total` pa se bo izračunal po filtriranju pravic.
 
 ## Avtentikacija in avtorizacija
 
@@ -52,7 +52,7 @@ To je prihodnja razporeditev. REST je design-first; [OpenAPI](api/openapi.yaml) 
 - Strežnik ne zaupa vlogi, reporterId, statusu ali actorId iz objekta. JWT preveri kriptografsko in po issuer/audience/exp; vhodni DTO imajo `additionalProperties: false`. Tuja podrobnost vrne 404; prepovedana operacija 403; brez prijave 401.
 - Admin upravlja opremo/dodelitve, bere vse in ureja odprte prijave. Technician prijavlja, bere lastne/dodeljene in ureja lastne odprte. Status spremeni samo dodeljeni tehnik; [matrika](proposal.md).
 - JWT v Authorization headerju, ne v URL. Splet/API isti origin; razvojni origin na točni allowlisti, brez `*` s poverilnicami. Android ima isto avtentikacijo; CORS ni meja avtorizacije. Ni samodejno priloženih auth cookies.
-- HTTPS, omejitve prijav/LLM, JSON do 16 KiB, generične napake brez stack trace ali SQL. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
+- Prijava sprejme JSON do 16 KiB in uporablja generične napake brez stack trace ali SQL. Omejitev petih poskusov na minuto je v pomnilniku ene instance. Brez preverjene proxy verige uporablja skupni ključ; pred javno namestitvijo preverimo Render ingress in ponarejen `X-Forwarded-For`, nato nastavimo `AUTH_TRUST_PROXY_HOPS`. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
 
 ## Funkciji UI
 

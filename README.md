@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 dodaja petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Avtentikacija, CRUD, uporabniški vmesniki, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Uporabniški vmesnik, odjava, CRUD, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -32,7 +32,7 @@ npm run db:seed
 npm run dev
 ```
 
-Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` pa na 5433. `.env.example` kopiramo v prezrto `.env` in vpišemo tri različna lokalna seed gesla z najmanj 12 znaki. Seed sprejme samo lokalni `fieldops_dev`, ob ponovitvi pa obstoječih fiksnih demo zapisov ali gesel ne prepisuje. Dosegljivost aplikacije in baze preverimo na <http://localhost:3000/health>.
+Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` pa na 5433. `.env.example` kopiramo v prezrto `.env`, vpišemo tri različna lokalna seed gesla z najmanj 12 znaki ter ustvarimo 32-bajtni ključ `JWT_SIGNING_KEY` z `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. `AUTH_TRUST_PROXY_HOPS=0` ohrani varno skupno prijavno omejitev, dokler dejanske Render ingress verige ne preverimo. Seed sprejme samo lokalni `fieldops_dev`, ob ponovitvi pa obstoječih fiksnih demo zapisov ali gesel ne prepisuje. Dosegljivost aplikacije in baze preverimo na <http://localhost:3000/health>.
 
 V PowerShellu lahko razvojno okolje pripravimo tako:
 
@@ -81,9 +81,9 @@ Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, 
 
 ## Konfiguracija, zagon in namestitev
 
-Izvedeni sta strežniški spremenljivki `DATABASE_URL` in `DIRECT_URL`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `JWT_SIGNING_KEY`, `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
+Izvedene strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
 
-Model, migracija in seed obeh vlog so pripravljeni; avtentikacija ostaja naslednji korak 5. tedna. V 6. tednu sledita CRUD in splet, v 7. vsebnik, oblak in CI/CD. Lokalni `/health` je izveden, javna namestitev pa še ni na voljo.
+Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto: lokalno uporablja skupno omejitev, po preverbi proxy verige pa omejitev na odjemalca. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Amarjev prijavni vmesnik in odjava še nista izvedena. V 6. tednu sledita CRUD in splet, v 7. vsebnik, oblak in CI/CD. Javna namestitev še ni na voljo.
 
 ## Dokumentacija
 
@@ -93,10 +93,11 @@ Model, migracija in seed obeh vlog so pripravljeni; avtentikacija ostaja nasledn
 | [Podatkovni model](docs/data-model.md) | Pet entitet, ER, omejitve in transakcijska pravila |
 | [Arhitektura](docs/architecture.md) | Plasti, varnost, oblak in CI/CD |
 | [ADR 0001](docs/decisions/0001-stack.md) | Utemeljitev sklada, dve alternativi in posledice |
+| [ADR 0002](docs/decisions/0002-auth.md) | Predlagana odločitev za avtentikacijo in avtorizacijo |
 | [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve potrjenih ponudnikov |
 | [OpenAPI](docs/api/openapi.yaml) | Načrtovana pogodba REST API |
 | [Agent](docs/agent.md) | Orodja, izrecna potrditev in evalvacija |
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedeni Phase 1 in Phase 2, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–3, lastništvo ter naslednji koraki |
