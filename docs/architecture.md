@@ -1,6 +1,6 @@
 # Arhitektura FieldOps
 
-Izvedeni temelj uporablja en spletni/API proces in eno bazo; Android in agent bosta uporabljala isto pogodbo in pravila. Strežniški del izvaja zdravstveni pregled, prijavo, opremo, prijave, dodelitve, statusne prehode in zgodovino. Produkcijski Docker image je lokalno preverjen, zunanja namestitev pa še ni konfigurirana. Alternative sklada so v [ADR 0001](decisions/0001-stack.md), odločitev o prijavi v predlaganem [ADR 0002](decisions/0002-auth.md), način dostave pa v predlaganem [ADR 0003](decisions/0003-deployment.md).
+FieldOps uporablja en spletni/API proces in eno bazo; Android in agent bosta uporabljala isto pogodbo in pravila. Strežniški del izvaja zdravstveni pregled, prijavo, opremo, prijave, dodelitve, statusne prehode in zgodovino. Backend je nameščen na Renderju z bazo Neon; spletni vmesnik iz PR #26 še ni nameščen. Alternative sklada so v [ADR 0001](decisions/0001-stack.md), odločitev o prijavi v predlaganem [ADR 0002](decisions/0002-auth.md), način dostave pa v predlaganem [ADR 0003](decisions/0003-deployment.md).
 
 ```mermaid
 flowchart LR
@@ -38,10 +38,10 @@ flowchart LR
 |---|---|
 | HTTP | `src/app/api/`: izvedeni auth, Asset, Ticket, Assignment, statusni in zgodovinski Route Handlerji; Zod DTO, statusi in Problem Details |
 | Storitve | `src/server/services/`: pravice, vidnost, statusi in transakcije z dogodki |
-| Podatki | `src/server/repositories/` in Prisma: poizvedbe, indeksi, migracije; izvoz javnih DTO |
+| Podatki | `prisma/` in `src/server/db/`: shema, migracije, povezava in podatkovne poizvedbe v storitvah |
 | UI | `src/app/`: prijava, oprema, prijave, zgodovina, dodeljevanje; brez baze v brskalniku |
-| Mobilno | `mobile/`: prijava, seznam/podrobnosti, QR, obrazec in urejanje prek API |
-| LLM/agent | `src/server/ai/`: adapter, sheme, allowlist orodij, omejitve in ločeni potrditveni handler |
+| Mobilno | `mobile/`: predvidena aplikacija za prijavo, seznam, QR in urejanje prek API |
+| LLM/agent | `src/server/ai/`: predviden adapter, preverjanje odgovora in ločen potrditveni handler |
 
 REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Izvedeni so `/health`, prijava in trenutni uporabnik, Asset in Ticket CRUD, seznam ter ustvarjanje dodelitev, prehodi statusa in branje dogodkov. Seznami so ostranjeni, `total` pa se izračuna po filtriranju pravic.
 
@@ -64,13 +64,13 @@ Model nima admin ključa, SQL ali poljubnih URL-jev. Obremenitev je število dod
 
 ## Kakovost in CI
 
-CI na `pull_request` in push v `main` uporablja lockfile in `npm ci`. Preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint, 35 enotskih in integracijskih testov, produkcijski Next.js build ter Docker build. Nato v vsebniku proti ločeni testni PostgreSQL preveri `/health`, dejansko Argon2id prijavo in `/api/auth/me`.
+CI na `pull_request` in push v `main` uporablja lockfile in `npm ci`. Preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint, teste, produkcijski Next.js build ter Docker build. Nato v vsebniku proti ločeni testni PostgreSQL preveri `/health`, dejansko Argon2id prijavo in `/api/auth/me`.
 
 Do vmesnega zagovora v **8. tednu**: typecheck, lint, Next build, poslovni enotski testi in najmanj tri API integracije na ločenem PostgreSQL v CI: (1) login + 401/403, (2) Asset CRUD + 409 enoličnost/izbris, (3) Ticket → Assignment → oba statusa → dogodki, tudi 403/409. Dodatno dostop, rollback ob napaki dogodka in sočasna podvojena dodelitev oziroma prehod. Seed za test ne teče samodejno v produkciji.
 
 Android v **9.**, LLM v **10.**, agent v **11.** in končno preverjanje v **12. tednu**: Android prek nameščenega API, mock LLM (veljaven/neveljaven JSON/timeout), agentova orodna zanka, zavrnitev in podvojena potrditev, prompt injection in javni smoke testi. Živi LLM preizkus bo ročen z anonimiziranim opisom; ni predpogoj CI.
 
-## Pripravljena dostava – 7. teden
+## Dostava v oblak
 
 ```mermaid
 flowchart LR
@@ -85,11 +85,11 @@ flowchart LR
     App --> Health["GET /health in dnevniki"]
 ```
 
-Pripravljeni CD workflow se sproži iz uspešnega CI za `main` in dodatno preveri vejo, rezultat ter commit. Job je pogojen z `FIELDOPS_DEPLOY_ENABLED == 'true'`, zato ostaja izključen do konfiguracije računov in skrivnosti Render ter Neon. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` uporablja neposredno povezavo; neuspeh prepreči sprožitev Render namestitve. Migracije so dodajalne, brez samodejnega destruktivnega rollbacka. Render auto-deploy mora ostati izklopljen. Odločitev je dokumentirana v predlaganem [ADR 0003](decisions/0003-deployment.md).
+CD workflow se sproži iz uspešnega CI za `main` ali ročno. Preveri vejo, rezultat in commit; omogoča ga `FIELDOPS_DEPLOY_ENABLED == 'true'`. Večstopenjski Dockerfile loči build in runtime. `prisma migrate deploy` uporablja neposredno povezavo; neuspeh prepreči sprožitev Render namestitve. Migracije so dodajalne, brez samodejnega destruktivnega rollbacka. Render auto-deploy ostane izklopljen. Ročni [CD zagon](https://github.com/is-fri-2026/fieldops-is/actions/runs/46309888837) je sprožil javno namestitev backenda. Odločitev je dokumentirana v predlaganem [ADR 0003](decisions/0003-deployment.md).
 
 `GET /health` kratko preveri bazo in vrne 200/503 brez internosti. Dnevniki imajo correlationId, operacijo, status in trajanje; brez gesel, JWT, ključev ali celotnih opisov. Agent beleži dovoljena imena orodij in izide, ne promptov. TicketEvent je domenska zgodovina, log ni njena zamenjava.
 
-Po dejanski konfiguraciji bodo skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT, `GROQ_API_KEY`, Render deployment hook) v Render/GitHub secrets. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md). Trenutno noben zunanji račun ali javni URL ni konfiguriran.
+Skrivnosti za bazo, JWT in Render deploy hook so v Renderju oziroma GitHub secrets. `GROQ_API_KEY` še ni konfiguriran. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md).
 
 ## Odgovornosti in poznejša zaščita
 

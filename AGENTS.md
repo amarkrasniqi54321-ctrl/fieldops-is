@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste. Phase 4 vsebuje strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 strežniška prehoda statusov in branje zgodovine za M3 ter M6–M7, Phase 8 povezani backend in transakcijski rollback test, Phase 9 pa produkcijski Docker image, njegov CI smoke test in izključen CD za poznejšo namestitev. Integracijska veja dodaja prijavni UI, odjavo ter Asset in Ticket UI; brskalniški tok s pravim API-jem še ni preverjen. Android, AI in javna namestitev še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Backend M1–M7, podatkovni model, testi in Docker so v `main`. Javni backend na <https://fieldops-is.onrender.com/> uporablja Neon; CD in preverjanje namestitve dokumentira PR #28. Amarjev spletni vmesnik je v PR #26, brskalniški tok s pravo bazo pa še ni preverjen. Android, LLM in agent še niso izvedeni. Aktualno stanje je v `docs/development-status.md`.
 
 ## Sklad
 
@@ -10,14 +10,14 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 
 ## Struktura in ukazi
 
-- `src/app/`: Next.js App Router in Route Handlers; tehnični `/health` je izveden, Amar pa je nosilec prihodnjega spletnega vmesnika.
-- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija, izvedena storitev Asset in prihodnje poslovne storitve REST.
+- `src/app/`: Next.js App Router, Route Handlers in Amarjev spletni vmesnik.
+- `src/server/`: Lukov strežniški del za konfiguracijo, Prisma, avtentikacijo in poslovna pravila REST.
 - `mobile/`: rezervirano za Expo Android.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.
 - `tests/`: izvedljivi enotski in integracijski testi; `api-tests/` povzema izvedeno pokritost in načrt odjemalskih preverjanj.
 - `scripts/validate-docs.mjs`: struktura, lokalne povezave in Mermaid.
-- `Dockerfile`: večstopenjski Next.js standalone image; `.github/workflows/cd.yml` ostane izključen do dejanske konfiguracije Render in Neon.
+- `Dockerfile`: večstopenjski Next.js standalone image; `.github/workflows/cd.yml` izvaja migracijo in sproži Render deploy za preverjeni `main`.
 - `scripts/check-cloud-db.mjs` in `scripts/seed-cloud.mjs`: stroga preverba neposredne Neon povezave in ročna inicializacija prazne demo baze.
 - Namestitev: `npm ci`; bazi: `docker compose up -d --wait postgres-dev postgres-test`; Prisma: `npm run prisma:generate` in `npx --no-install prisma migrate deploy`.
 - Lokalni insert-only seed: izpolni prezrto `.env` in zaženi `npm run db:seed`; seed je dovoljen samo za lokalni `fieldops_dev`.
@@ -33,7 +33,7 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 - Sprememba Ticket/Assignment in TicketEvent sta ena transakcija; ponovno preveri trenutno stanje in uporabi UNIQUE za preprečevanje podvojenih dodelitev. Podrobnosti transakcije so v docs/data-model.md.
 - OpenAPI popravi skupaj z API; shemo spreminjaj samo z migracijami.
 - Skrivnosti so v strežniškem okolju; v logih ni JWT, gesel, API ključev ali celotnih opisov.
-- CD ne aktiviraj in ne konfiguriraj zunanjih računov, dokler niso pripravljeni Render, Neon, njihove skrivnosti in izrecna odločitev ekipe. ADR 0003 do takrat ostane `proposed`.
+- Ne spreminjaj produkcijskih skrivnosti, povezav ali deploy hooka brez izrecne odločitve ekipe. ADR 0003 ostane `proposed` do skupne potrditve.
 - Agent uporablja isti API z uporabnikovim JWT. Model ima samo bralni orodji; pisanje sproži ločeni handler po uporabnikovem kliku z JWT, ticketId, technicianId in confirmed: true. Handler ponovno preveri pravice in stanje.
 - Aplikacijske vedenjske spremembe zahtevajo poslovne enotske in API integracijske teste. Testi LLM so brez zunanjih klicev.
 - Pomembno uporabo UI zabeleži v `docs/ai-usage-log.md`. Ne simuliraj prispevka, commita ali pregleda drugega člana.

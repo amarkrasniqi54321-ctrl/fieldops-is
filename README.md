@@ -19,9 +19,9 @@ Veja `feature/amar-main-integration` povezuje spletni vmesnik z izvedenim API. P
 
 `npm run test:e2e` zažene odjemalske scenarije z mockom. `npm run validate` zahteva testno PostgreSQL bazo. Lokalno preverjanje je izvedlo TypeScript, ESLint, produkcijski build, 23 enotskih testov in 7 namiznih Playwright scenarijev; CI na PR #26 je uspešno izvedel 51 testov s PostgreSQL. Brskalniški potek s pravim API-jem in bazo še ni preverjen.
 
-## Stanje projekta na main pred integracijo
+## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7, Phase 8 pa povezan integracijski tok backenda in preverjanje transakcijske povrnitve. Phase 9 pripravlja produkcijski Docker image, njegov HTTP smoke test in izključen CD za poznejšo namestitev na Render in Neon. Uporabniški vmesnik, odjava, Android in AI še niso implementirani; javna namestitev še ni izvedena.
+Backend M1–M7 vključuje prijavo, opremo, prijave okvar, dodelitve, statusne prehode in zgodovino. Spletni vmesnik za te poteke je pripravljen v [PR #26](https://github.com/is-fri-2026/fieldops-is/pull/26), vendar še ni združen ali nameščen. Javni backend na [Renderju](https://fieldops-is.onrender.com/) uporablja Neon PostgreSQL; preverjen je bil [CD zagon](https://github.com/is-fri-2026/fieldops-is/actions/runs/46309888837) in javni `/health`. Lukova dokumentacija te namestitve je v [PR #28](https://github.com/is-fri-2026/fieldops-is/pull/28). Android, LLM in agent še niso izvedeni. Podrobno stanje je v [pregledu razvoja](docs/development-status.md).
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -68,14 +68,14 @@ docker run --rm -p 3000:3000 --env-file .env `
 
 Če lokalni TLS pregled uporablja zasebni korenski certifikat, ga posredujemo samo koraku namestitve odvisnosti z `docker build --secret id=npm_ca,src=C:\pot\do\root-ca.pem -t fieldops:local .`. Build secret se ne shrani v image. V javnem okolju ostanejo `DATABASE_URL`, `JWT_SIGNING_KEY` in druge skrivnosti izključno v okolju izvajanja.
 
-Prvo oblačno namestitev izvedemo šele po potrditvi [ADR 0003](docs/decisions/0003-deployment.md):
+Postopek namestitve je opisan v [ADR 0003](docs/decisions/0003-deployment.md):
 
 1. Na Neon Free ustvarimo namensko prazno bazo `fieldops` ter pridobimo neposredno in združeno TLS povezavo brez objave poverilnic.
 2. Prek prezrte `.env.cloud` najprej zaženemo `scripts/check-cloud-db.mjs`, nato `prisma migrate deploy` in enkratni `scripts/seed-cloud.mjs`; seed zahteva tri različna demo gesla in `FIELDOPS_CLOUD_SEED=initialize-demo`.
 3. Na Render Free ustvarimo Docker Web Service iz `main`, nastavimo `/health`, izklopimo auto-deploy ter dodamo pooled runtime URL, direct URL, naključni JWT ključ in `AUTH_TRUST_PROXY_HOPS=0`.
-4. Šele po ročni preverbi dodamo GitHub secrets `NEON_DIRECT_URL` in `RENDER_DEPLOY_HOOK` ter nastavimo `FIELDOPS_DEPLOY_ENABLED=true`. Na javnem HTTPS URL-ju preverimo health, prijavo, trenutnega uporabnika in 401 brez JWT.
+4. GitHub secrets `NEON_DIRECT_URL` in `RENDER_DEPLOY_HOOK` ter `FIELDOPS_DEPLOY_ENABLED=true` omogočijo CD. Na javnem HTTPS URL-ju preverimo health, prijavo, trenutnega uporabnika in 401 brez JWT.
 
-Do teh korakov ostane CD izključen; trenutno niso konfigurirani zunanji računi, skrivnosti ali javni URL.
+Render in Neon sta bila nastavljena 29. novembra 2026. Ročni CD zagon je izvedel migracijo in sprožil Render deploy; javni backend je bil nato preverjen. Spletni vmesnik iz PR #26 bo javno dostopen po združitvi in namestitvi tega PR.
 
 ## Preverjanje
 
@@ -104,7 +104,7 @@ flowchart LR
     Agent --> LLM
 ```
 
-Splet in API načrtujemo kot en proces v vsebniku na Render Free, podatkovno bazo na Neon Free, funkciji LLM in agenta pa prek Groq Free. Cilj je 0 EUR znotraj objavljenih kvot; sprejmemo hladni zagon in omejitve porabe. Odločitev, posledice in način dostave so v [ADR 0001](docs/decisions/0001-stack.md) in [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
+Backend teče v vsebniku na Render Free s podatkovno bazo Neon Free. Po združitvi PR #26 bo isti proces stregel tudi spletni vmesnik. Funkciji LLM in agenta načrtujemo prek Groq Free. Cilj je 0 EUR znotraj objavljenih kvot; sprejmemo hladni zagon in omejitve porabe. Odločitev, posledice in način dostave so v [ADR 0001](docs/decisions/0001-stack.md) in [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
 
 Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4 ter Expo SDK 54 z združljivim React Native. Točne nameščene različice spletnega temelja so zaklenjene v `package-lock.json`.
 
@@ -112,7 +112,7 @@ Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, 
 
 Izvedene strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
 
-Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata Ticket CRUD in pravila vidnosti. Admin lahko pridobi aktivne tehnike ter jih dodeli prijavi, dodeljeni tehnik pa izvede `OPEN` → `IN_PROGRESS` → `RESOLVED`. Dogodki dodelitev in sprememb se zapisujejo transakcijsko ter so dostopni v časovnici. Spletni vmesnik za te poteke je pripravljen na tej veji; njegovo delovanje s pravo bazo še ni ročno potrjeno. Produkcijski Docker image je pripravljen in preverjen v CI. CD ostaja izključen do konfiguracije Renderja in Neona; javne namestitve še ni.
+Model, migracija in seed obeh vlog so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata Ticket CRUD in pravila vidnosti. Admin lahko pridobi aktivne tehnike ter jih dodeli prijavi, dodeljeni tehnik pa izvede `OPEN` → `IN_PROGRESS` → `RESOLVED`. Dogodki dodelitev in sprememb se zapisujejo transakcijsko ter so dostopni v časovnici. Spletni vmesnik za te poteke je pripravljen na tej veji; njegov brskalniški potek s pravo bazo še ni ročno potrjen. Produkcijski Docker image je preverjen v CI in nameščen na Renderju.
 
 ## Dokumentacija
 
@@ -127,7 +127,7 @@ Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabn
 | [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve potrjenih ponudnikov |
 | [OpenAPI](docs/api/openapi.yaml) | Načrtovana pogodba REST API |
 | [Agent](docs/agent.md) | Orodja, izrecna potrditev in evalvacija |
-| [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
+| [Testi](api-tests/README.md) | Izvedena pokritost API in načrt preostalih preverjanj |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–9, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Trenutna izvedba, preverjanja in naslednji koraki |

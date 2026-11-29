@@ -110,4 +110,3 @@ assert(api.paths['/api/agent/assignment-confirmations'].post.requestBody);
 assert(api.paths['/api/tickets/{ticketId}/events'].get);
 dom.window.close();
 console.log(`PASS: ${files.length} Markdown files; ${diagrams} Mermaid diagrams; ${links} local links; 5 entities; 11 stories; ${operations.length} API operations.`);
-console.log('Scope: documentation validation only; no application, human review or live LLM tests claimed.');

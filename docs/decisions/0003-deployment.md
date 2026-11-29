@@ -14,4 +14,4 @@ Splet in API zgradimo kot večstopenjski Docker image z Next.js standalone izhod
 
 ## Posledice
 
-CI preveri vsebnik in dejanski HTTP dostop do PostgreSQL ter prijavo. CD je izključen do konfiguracije skrivnosti in izrecne aktivacije; uspešen deploy hook pomeni sprožitev, ne uspešne javne namestitve. Migracije so dodajalne in združljive s prejšnjo različico. Če migracija ne uspe, nove namestitve ne sprožimo. Če namestitev ne uspe, preverimo stanje na Renderju; samodejnega rollbacka baze ni. Sprejmemo hladni zagon in omejitve brezplačnih paketov. Uporabljamo samo izmišljene demonstracijske podatke in ločeno bazo za CI.
+CI preveri vsebnik in dejanski HTTP dostop do PostgreSQL ter prijavo. CD je omogočen za konfigurirana Render in Neon; uspešen deploy hook sam po sebi še ne potrdi uspešne javne namestitve. Migracije so dodajalne in združljive s prejšnjo različico. Če migracija ne uspe, nove namestitve ne sprožimo. Če namestitev ne uspe, preverimo stanje na Renderju; samodejnega rollbacka baze ni. Sprejmemo hladni zagon in omejitve brezplačnih paketov. Uporabljamo samo izmišljene demonstracijske podatke in ločeno bazo za CI.
