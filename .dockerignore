@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+**/node_modules
+.next
+**/.next
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!.env.test.example
+coverage
+artifacts
+*.log
+*.tsbuildinfo
+mobile
