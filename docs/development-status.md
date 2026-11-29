@@ -4,7 +4,7 @@
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1–9 so združene v `main`. Poleg njihovega temelja je izvedeno:
+Phase 1–9 so združene v `main`. Phase 10 je dodal javno namestitev, integracijska veja pa Amarjev spletni vmesnik za M1–M7. Splet privzeto uporablja dejanski `/api` na istem izvoru; `NEXT_PUBLIC_USE_MOCK_API=true` je namenjen samo izoliranim odjemalskim testom. Dodani so prijava in odjava, pregledi opreme in prijav, ustvarjanje in urejanje, administratorsko dodeljevanje, statusna prehoda ter časovnica. Strežniške pravice in transakcije ostajajo v backendu. Poleg tega je izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -71,13 +71,13 @@ Phase 10 je dodal in dejansko preveril:
 - prijavno omejitev z odgovorom 429 in glavo `Retry-After`; spreminjanje ponarejenega `X-Forwarded-For` omejitve ni obšlo, zato brez dokumentirane ingress verige ohranjamo varno skupno vedro in ne povečujemo `AUTH_TRUST_PROXY_HOPS`;
 - rotacijo treh močnih demo gesel; shranjena so samo v lokalni, z Windows DPAPI zaščiteni datoteki zunaj repozitorija in niso bila izpisana v dokumentacijo ali dnevnike.
 
-Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Backend M1–M7 je javno dosegljiv in preverjen, uporabniški vmesniki pa še niso končani od začetka do konca; enako velja za Android, QR, LLM in agenta. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
+Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Integracijska veja doda spletne odjemalske tokove M1–M7; ročni preizkus brskalnika s pravim lokalnim API-jem in PostgreSQL je treba izvesti na končni integrirani veji. Android, QR, LLM in agent še niso izvedeni. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
 
 ## Lastništvo in sodelovanje
 
 Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni; odprta ostajata skupna potrditev ADR 0003 ter spremljanje omejitev brezplačnih okolij.
 
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegove naslednje naloge so prijavni vmesnik, odjava in integracija Asset UI z izvedenim API.
+Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Na tej veji je spletni vmesnik za M1–M7 dodan; naslednje preverjanje je dejanski brskalniški tok z bazo ter pregled integracijskega PR.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 

@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Prijavni UI, odjava, Asset in Ticket UI, Android ter AI še niso implementirani. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Integracijska veja dodaja prijavni UI, odjavo ter Asset in Ticket UI; brskalniški tok s pravim lokalnim API-jem in PostgreSQL je treba preveriti na končni integrirani veji. Android in AI še nista implementirana. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
 
 ## Sklad
 
