@@ -1,10 +1,10 @@
 # Stanje razvoja FieldOps
 
-## Phase 2: podatkovna osnova
+## Phase 3: strežniška prijava
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1 je združen v `main`. Na veji `feature/backend-database` je poleg njegovega temelja izvedeno:
+Phase 1 in Phase 2 sta združeni v `main`. Na veji `feature/backend-auth` je poleg njunega temelja izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -16,13 +16,19 @@ Phase 1 je združen v `main`. Na veji `feature/backend-database` je poleg njegov
 - saniran odgovor `application/problem+json` s statusom 503 ob nedosegljivi bazi;
 - enotski in integracijski testi ter GitHub Actions s PostgreSQL storitvijo.
 
-Phase 2 zagotavlja samo obstojnost. JWT, avtorizacija, normalizacija vhodov, storitvena poslovna pravila, CRUD in tokovi M1–M7 še niso izvedeni. Enako velja za spletni uporabniški vmesnik, Android, QR, LLM in agenta. Zunanji Render, Neon in Groq v tej fazi niso bili uporabljeni ali fizično preverjeni.
+- `POST /api/auth/login` z Argon2id preverjanjem, JWT veljavnosti 30 minut in javnim uporabniškim DTO;
+- `GET /api/auth/me` s preverjanjem podpisa ter aktualne aktivnosti in vloge v bazi;
+- generične napake 400/401/403/422/429, omejitev telesa 16 KiB in prijavni limiter v pomnilniku;
+- varna skupna lokalna omejitev brez zaupanja poljubnemu `X-Forwarded-For`;
+- integracijski auth testi na ločeni testni bazi.
+
+Phase 3 izvaja strežniški del M1, ne pa Amarjevega prijavnega vmesnika ali odjave. Avtorizacija na ravni vlog je pripravljena kot pomočnik, pravice nad konkretnimi viri, CRUD in preostali tokovi M1–M7 pa še niso izvedeni. Enako velja za Android, QR, LLM in agenta. Zunanji Render, Neon in Groq v tej fazi niso bili uporabljeni ali fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
 
 ## Lastništvo in sodelovanje
 
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegove naslednje naloge so avtentikacija, avtorizacija in strežniška pravila M1–M7.
+Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegova naslednja naloga so strežniška pravila in CRUD za M1–M7.
 
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegova naslednja naloga v 5. tednu je zasnova spletnega vmesnika brez poseganja v še nedokončano domensko pogodbo.
+Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegovi naslednji nalogi sta prijavni vmesnik in odjava na odjemalcu.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 

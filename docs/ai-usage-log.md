@@ -15,11 +15,12 @@
 | 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Po zaključenih potrditvenih merilih v Issue #15 uskladiti aktivne reference na Render, Neon in Groq ter ADR 0001 označiti kot accepted. | Preverjena so bila označena merila v Issue #15; ločenih komentarjev članov ni bilo. Codex je spremenil dokumentacijo in preveril njen diff, ne pa delovanja še neimplementiranih storitev. |
 | 2026-11-28 | Luka Sveti (@luka1222424) | Codex, GitHub CLI in lokalna razvojna orodja | Združiti potrjeni predlog, označiti merge commit in začeti Phase 1: Next.js temelj, dve lokalni bazi, Prisma, `GET /health`, testi in CI. | Uporabnik je naročil izvedbo. RED/GREEN teste, obe povezavi `SELECT 1`, odgovora 200/503, validacijo in build je izvedel Codex; to ni človeški pregled drugega člana niti dokaz še neizvedenih funkcij M1–M7. |
 | 2026-11-29 | Luka Sveti (@luka1222424) | Codex in lokalna razvojna orodja | Integrirati priloženi Phase 2 arhiv: Prisma shemo, seed, DB test, začetno migracijo, minimalni CI in dokumentacijo. | Codex je prenesel priloženo kodo, ustvaril in uporabil migracijo, izvedel lokalni seed ter obstoječe teste. Odpravljena je bila samo lokalna napaka pri razčlenjevanju seed gesla; auth, CRUD in M1–M7 niso predstavljeni kot izvedeni. |
+| 2026-11-29 | Luka Sveti (@luka1222424) | ChatGPT in Codex z lokalnimi razvojnimi orodji | Pripraviti in integrirati priloženi Phase 3 strežniški auth: JWT, prijavo, preverjanje uporabnika, limiter, API test, ADR in dokumentacijo. | Pripravljeno kodo je ustvaril ChatGPT, Codex pa jo je prenesel brez ponovne generacije, minimalno konfiguriral in lokalno preveril. To ni človeška potrditev ADR 0002 ali dokaz še neizvedenega uporabniškega vmesnika. |
 
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov
 
-Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični in podatkovni testi Phase 1–2; živi klici LLM in fizični Android preizkus niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni in strežniški auth testi Phase 1–3; živi klici LLM in fizični Android preizkus niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
