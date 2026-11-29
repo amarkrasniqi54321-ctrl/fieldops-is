@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7, Phase 8 pa povezan integracijski tok backenda in preverjanje transakcijske povrnitve. Uporabniški vmesnik, odjava, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7, Phase 8 pa povezan integracijski tok backenda in preverjanje transakcijske povrnitve. Phase 9 pripravlja produkcijski Docker image, njegov HTTP smoke test in izključen CD za poznejšo namestitev na Render in Neon. Uporabniški vmesnik, odjava, Android in AI še niso implementirani; javna namestitev še ni izvedena.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -48,6 +48,29 @@ npm run dev
 
 Vsebnike po delu varno ustavimo z `docker compose down`. Ukaz namenoma ne uporablja `-v`, zato razvojni podatki ostanejo v lokalnih volumnih.
 
+## Produkcijski Docker image
+
+Image z Next.js standalone izhodom zgradimo in lokalno povežemo z razvojno bazo:
+
+```powershell
+docker build -t fieldops:local .
+docker run --rm -p 3000:3000 --env-file .env `
+  -e "DATABASE_URL=postgresql://fieldops:fieldops_dev@host.docker.internal:5432/fieldops_dev?schema=public" `
+  -e "DIRECT_URL=postgresql://fieldops:fieldops_dev@host.docker.internal:5432/fieldops_dev?schema=public" `
+  fieldops:local
+```
+
+Če lokalni TLS pregled uporablja zasebni korenski certifikat, ga posredujemo samo koraku namestitve odvisnosti z `docker build --secret id=npm_ca,src=C:\pot\do\root-ca.pem -t fieldops:local .`. Build secret se ne shrani v image. V javnem okolju ostanejo `DATABASE_URL`, `JWT_SIGNING_KEY` in druge skrivnosti izključno v okolju izvajanja.
+
+Prvo oblačno namestitev izvedemo šele po potrditvi [ADR 0003](docs/decisions/0003-deployment.md):
+
+1. Na Neon Free ustvarimo namensko prazno bazo `fieldops` ter pridobimo neposredno in združeno TLS povezavo brez objave poverilnic.
+2. Prek prezrte `.env.cloud` najprej zaženemo `scripts/check-cloud-db.mjs`, nato `prisma migrate deploy` in enkratni `scripts/seed-cloud.mjs`; seed zahteva tri različna demo gesla in `FIELDOPS_CLOUD_SEED=initialize-demo`.
+3. Na Render Free ustvarimo Docker Web Service iz `main`, nastavimo `/health`, izklopimo auto-deploy ter dodamo pooled runtime URL, direct URL, naključni JWT ključ in `AUTH_TRUST_PROXY_HOPS=0`.
+4. Šele po ročni preverbi dodamo GitHub secrets `NEON_DIRECT_URL` in `RENDER_DEPLOY_HOOK` ter nastavimo `FIELDOPS_DEPLOY_ENABLED=true`. Na javnem HTTPS URL-ju preverimo health, prijavo, trenutnega uporabnika in 401 brez JWT.
+
+Do teh korakov ostane CD izključen; trenutno niso konfigurirani zunanji računi, skrivnosti ali javni URL.
+
 ## Preverjanje
 
 Ob zagnani testni bazi izvedemo:
@@ -61,7 +84,7 @@ npm run build
 git diff --check
 ```
 
-Validacija preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint ter enotske in integracijske teste. [CI](.github/workflows/ci.yml) uporablja ločeno PostgreSQL 17 storitev ter ob vsakem PR in spremembi `main` ponovi validacijo in produkcijski build.
+Validacija preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint ter enotske in integracijske teste. [CI](.github/workflows/ci.yml) uporablja ločeno PostgreSQL 17 storitev ter ob vsakem PR in spremembi `main` ponovi validacijo, produkcijski build, Docker build in HTTP smoke test vsebnika.
 
 ## Načrtovana arhitektura
 
@@ -83,7 +106,7 @@ Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, 
 
 Izvedene strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
 
-Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto: lokalno uporablja skupno omejitev, po preverbi proxy verige pa omejitev na odjemalca. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata osnovni Ticket CRUD in vidnost. Admin lahko z `GET /api/technicians` pridobi aktivne tehnike z obremenitvijo ter jih z `POST /api/tickets/{ticketId}/assignments` dodeli prijavi s statusom `OPEN` ali `IN_PROGRESS`. Dodeljeni tehnik lahko prek `POST /api/tickets/{ticketId}/status-changes` izvede le `OPEN` → `IN_PROGRESS` → `RESOLVED`, dovoljeni uporabniki pa prek `GET /api/tickets/{ticketId}/events` berejo kronološko zgodovino. Dodelitve, prehodi in pripadajoči dogodki se zapisujejo transakcijsko; podvojene dodelitve in neveljavni prehodi so zavrnjeni. Uporabniški vmesnik še ni izveden. V 7. tednu sledijo vsebnik, oblak in CI/CD. Javna namestitev še ni na voljo.
+Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto: lokalno uporablja skupno omejitev, po preverbi proxy verige pa omejitev na odjemalca. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata osnovni Ticket CRUD in vidnost. Admin lahko z `GET /api/technicians` pridobi aktivne tehnike z obremenitvijo ter jih z `POST /api/tickets/{ticketId}/assignments` dodeli prijavi s statusom `OPEN` ali `IN_PROGRESS`. Dodeljeni tehnik lahko prek `POST /api/tickets/{ticketId}/status-changes` izvede le `OPEN` → `IN_PROGRESS` → `RESOLVED`, dovoljeni uporabniki pa prek `GET /api/tickets/{ticketId}/events` berejo kronološko zgodovino. Dodelitve, prehodi in pripadajoči dogodki se zapisujejo transakcijsko; podvojene dodelitve in neveljavni prehodi so zavrnjeni. Produkcijski Docker image je pripravljen in lokalno preverjen, CD pa ostaja izključen do konfiguracije računov in skrivnosti Render ter Neon. Uporabniški vmesnik in javna namestitev še nista izvedena.
 
 ## Dokumentacija
 
@@ -94,10 +117,11 @@ Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabn
 | [Arhitektura](docs/architecture.md) | Plasti, varnost, oblak in CI/CD |
 | [ADR 0001](docs/decisions/0001-stack.md) | Utemeljitev sklada, dve alternativi in posledice |
 | [ADR 0002](docs/decisions/0002-auth.md) | Predlagana odločitev za avtentikacijo in avtorizacijo |
+| [ADR 0003](docs/decisions/0003-deployment.md) | Predlagani način Docker dostave, migracij in aktivacije CD |
 | [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve potrjenih ponudnikov |
 | [OpenAPI](docs/api/openapi.yaml) | Načrtovana pogodba REST API |
 | [Agent](docs/agent.md) | Orodja, izrecna potrditev in evalvacija |
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–8, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–9, lastništvo ter naslednji koraki |

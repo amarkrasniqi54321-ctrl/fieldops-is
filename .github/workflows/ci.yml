@@ -41,4 +41,25 @@ jobs:
       - run: npx --no-install prisma migrate deploy
       - run: npm run validate
       - run: npm run build
+      - name: Build container and smoke-test packaged API
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build --tag fieldops:ci .
+          export JWT_SIGNING_KEY=$(node -e 'console.log(require("node:crypto").randomBytes(32).toString("base64url"))')
+          trap 'docker rm -f fieldops-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name fieldops-ci --network host \
+            -e DATABASE_URL -e DIRECT_URL -e JWT_SIGNING_KEY \
+            -e PORT=3099 -e AUTH_TRUST_PROXY_HOPS=0 fieldops:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3099/health >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3099/health | jq -e '.status == "ok"' >/dev/null
+          # The existing model integration test seeds these synthetic credentials.
+          token=$(curl -fsS -H 'Content-Type: application/json' \
+            --data '{"email":"admin@fieldops.test","password":"fixture-admin-only"}' \
+            http://127.0.0.1:3099/api/auth/login | jq -er '.accessToken')
+          curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:3099/api/auth/me \
+            | jq -e '.role == "admin"' >/dev/null
       - run: git diff --check

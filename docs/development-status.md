@@ -1,10 +1,10 @@
 # Stanje razvoja FieldOps
 
-## Phase 8: integracijsko preverjanje backenda
+## Phase 9: Docker in priprava dostave
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1–7 so združene v `main`. Na veji `feature/backend-integration` je poleg njihovega temelja izvedeno:
+Phase 1–8 so združene v `main`. Na veji `feature/backend-deployment` je poleg njihovega temelja izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -52,11 +52,19 @@ Phase 1–7 so združene v `main`. Na veji `feature/backend-integration` je pole
 - testna PostgreSQL CHECK napaka pri zapisu dogodka ter preverjanje povrnitve ustvarjanja, urejanja, dodelitve, zaključka in umika;
 - odstranitev začasne omejitve in vseh Phase 8 fixture podatkov po testu.
 
-Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 pa povezano backend in rollback preverjanje. Uporabniški vmesniki zato še niso končani od začetka do konca; enako velja za preostale odjemalske tokove M1–M7, Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
+- večstopenjski Dockerfile z Node.js 22, Next.js standalone izhodom ter runtime podporo za Prisma in Argon2id;
+- opcijski BuildKit CA secret za varno lokalno gradnjo za TLS-prestrezajočim proxyjem brez izklopa preverjanja certifikatov;
+- lokalni Docker build in dejanski HTTP preizkus `GET /health`, `POST /api/auth/login` ter `GET /api/auth/me` proti razvojni PostgreSQL;
+- CI Docker build in smoke test proti izključno testni PostgreSQL;
+- stroga skripta za preverjanje neposredne Neon povezave in varovana ročna inicializacija prazne demo baze;
+- CD workflow, ki lahko po uspešnem CI aktualnega `main` izvede migracijo in sproži točno preverjeni Render deploy;
+- predlagani ADR 0003 za dostavo, migracije in omejitve brezplačnih storitev.
+
+Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pa lokalno in CI pripravo vsebnika. Uporabniški vmesniki zato še niso končani od začetka do konca; enako velja za preostale odjemalske tokove M1–M7, Android, QR, LLM in agenta. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili konfigurirani ali fizično preverjeni; CD je zato izključen, proxy veriga ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
 
 ## Lastništvo in sodelovanje
 
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Po izvedenem življenjskem ciklu prijave so njegove naslednje naloge Docker, namestitev in širše integracijsko preverjanje.
+Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Po lokalni pripravi vsebnika so njegove naslednje naloge skupna potrditev ADR 0003 ter, ko bodo računi dejansko pripravljeni, varna konfiguracija Renderja in Neona.
 
 Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegove naslednje naloge so prijavni vmesnik, odjava in integracija Asset UI z izvedenim API.
 
