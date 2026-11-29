@@ -2,37 +2,7 @@ import type { PrismaClient } from "@prisma/client";
 import { problemResponse } from "@/server/http/problem-details";
 import { createLoginLimiter, loginClientKey } from "./rate-limit";
 import { AuthError, login, loginSchema, requireUser } from "./service";
-
-const MAX_BODY_BYTES = 16 * 1024;
-class InputError extends Error {
-  constructor(public readonly status: 400 | 422) { super("Invalid request"); }
-}
-
-async function readJson(request: Request): Promise<unknown> {
-  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) throw new InputError(422);
-  const reader = request.body?.getReader();
-  if (!reader) throw new InputError(400);
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let body = "";
-  let bytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
-        await reader.cancel().catch(() => undefined);
-        throw new InputError(422);
-      }
-      body += decoder.decode(value, { stream: true });
-    }
-    body += decoder.decode();
-    return JSON.parse(body) as unknown;
-  } catch (error) {
-    if (error instanceof InputError) throw error;
-    throw new InputError(400);
-  } finally { reader.releaseLock(); }
-}
+import { InputError, readJson } from "@/server/http/request";
 
 function problem(status: number, title: string, detail: string): Response {
   const response = problemResponse({ type: "about:blank", status, title, detail });

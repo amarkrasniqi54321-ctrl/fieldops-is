@@ -1,10 +1,10 @@
 # Stanje razvoja FieldOps
 
-## Phase 3: strežniška prijava
+## Phase 4: strežniški Asset CRUD
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1 in Phase 2 sta združeni v `main`. Na veji `feature/backend-auth` je poleg njunega temelja izvedeno:
+Phase 1–3 so združene v `main`. Na veji `feature/backend-assets` je poleg njihovega temelja izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -22,13 +22,19 @@ Phase 1 in Phase 2 sta združeni v `main`. Na veji `feature/backend-auth` je pol
 - varna skupna lokalna omejitev brez zaupanja poljubnemu `X-Forwarded-For`;
 - integracijski auth testi na ločeni testni bazi.
 
-Phase 3 izvaja strežniški del M1, ne pa Amarjevega prijavnega vmesnika ali odjave. Avtorizacija na ravni vlog je pripravljena kot pomočnik, pravice nad konkretnimi viri, CRUD in preostali tokovi M1–M7 pa še niso izvedeni. Enako velja za Android, QR, LLM in agenta. Zunanji Render, Neon in Groq v tej fazi niso bili uporabljeni ali fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
+- pet strežniških operacij Asset CRUD na `/api/assets` in `/api/assets/{assetId}`;
+- branje za obe vlogi ter ustvarjanje, sprememba in brisanje samo za `admin`;
+- strogi DTO, normalizacija inventarne oznake, največ 16 KiB JSON in preverjena paginacija;
+- preslikava konfliktov UNIQUE/FK ter manjkajočih zapisov v 409/404;
+- enoten parser zahtev brez spremembe auth vedenja in izolirani integracijski testi Asset CRUD.
+
+Phase 4 izvaja backend M2, ne pa Amarjevega Asset uporabniškega vmesnika, zato M2 še ni končan od začetka do konca. Prijavni vmesnik, odjava, Ticket CRUD in preostali tokovi M1–M7 še niso izvedeni. Enako velja za Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
 
 ## Lastništvo in sodelovanje
 
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegova naslednja naloga so strežniška pravila in CRUD za M1–M7.
+Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegova naslednja naloga so strežniška pravila in Ticket CRUD za M1–M7.
 
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegovi naslednji nalogi sta prijavni vmesnik in odjava na odjemalcu.
+Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegove naslednje naloge so prijavni vmesnik, odjava in integracija Asset UI z izvedenim API.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 
