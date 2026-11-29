@@ -34,6 +34,8 @@
 
 | 2026-11-29 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Uskladiti PR #26 z Lukovim Phase 9 `main`, ohraniti oba razvojna dnevnika in posodobiti zastarele navedbe o spletnem vmesniku. | Združitev je omejena na konfiguracijo in dokumentacijo ter se preverja z lokalnimi validatorji in CI. Dejansko brskalniško delo s PostgreSQL ostaja ločen preizkus; človeški pregled PR ni bil pripisan brez dokaza. |
 
+| 2026-11-29 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex | Pregledati PR #26 glede razumljivosti kode in trditev v besedilu; popraviti prikaz napake pri nalaganju opreme ter odstraniti neutemeljeno trditev »100 %« na prijavni strani. | Spremenjena sta samo Amarjeva zaslona. TypeScript, ESLint in 16 odjemalskih testov so uspeli; polni brskalniški tok s pravo bazo ostaja za preizkus po objavi. Dnevnik uporabe AI ostaja nespremenjeno resničen. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov

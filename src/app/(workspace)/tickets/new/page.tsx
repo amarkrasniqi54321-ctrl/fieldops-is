@@ -27,6 +27,9 @@ export default function NewTicketPage() {
   if (session?.user.role !== "technician") {
     return <ErrorState message="Samo tehnik lahko prijavi novo okvaro." action={<Link href="/tickets">← Nazaj na prijave</Link>} />;
   }
+  if (error && !assets) {
+    return <ErrorState message={error} action={<Link href="/tickets">← Nazaj na prijave</Link>} />;
+  }
   if (!assets) return <LoadingState label="Nalagam naprave …" />;
   if (assets.length === 0) return <ErrorState message="Pred prijavo okvare mora obstajati naprava." />;
 

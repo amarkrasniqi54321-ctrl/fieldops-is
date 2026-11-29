@@ -51,7 +51,7 @@ export default function LoginPage() {
         <div className="story-metrics" aria-label="Prednosti sistema">
           <div><strong>1</strong><span>skupna evidenca</span></div>
           <div><strong>3</strong><span>jasni statusi</span></div>
-          <div><strong>100 %</strong><span>sledljiva zgodovina</span></div>
+          <div><strong>2</strong><span>uporabniški vlogi</span></div>
         </div>
       </section>
 
