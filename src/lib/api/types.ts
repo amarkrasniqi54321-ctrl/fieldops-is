@@ -89,6 +89,10 @@ export interface Assignment {
   assignedAt: string;
 }
 
+export interface StatusChange {
+  status: "IN_PROGRESS" | "RESOLVED";
+}
+
 export type TicketEventType =
   | "CREATED"
   | "UPDATED"

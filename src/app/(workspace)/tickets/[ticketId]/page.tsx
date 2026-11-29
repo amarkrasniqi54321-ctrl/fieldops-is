@@ -31,6 +31,8 @@ export default function TicketDetailPage() {
   const [selectedTechnicianId, setSelectedTechnicianId] = useState("");
   const [assigning, setAssigning] = useState(false);
   const [assignmentError, setAssignmentError] = useState<string | null>(null);
+  const [changingStatus, setChangingStatus] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -66,6 +68,9 @@ export default function TicketDetailPage() {
   );
   const mayDelete = session?.user.role === "admin" && data.ticket.status === "OPEN" && data.ticket.assignedTechnicianIds.length === 0;
   const mayAssign = session?.user.role === "admin" && data.ticket.status !== "RESOLVED";
+  const mayChangeStatus = session?.user.role === "technician"
+    && data.ticket.assignedTechnicianIds.includes(session.user.id)
+    && data.ticket.status !== "RESOLVED";
   const assignedTechnicians = data.technicians.filter((technician) =>
     data.ticket.assignedTechnicianIds.includes(technician.id),
   );
@@ -134,6 +139,24 @@ export default function TicketDetailPage() {
     }
   };
 
+  const changeStatus = async () => {
+    if (!mayChangeStatus) return;
+    const status = data.ticket.status === "OPEN" ? "IN_PROGRESS" : "RESOLVED";
+    setChangingStatus(true);
+    setStatusError(null);
+    setNotice(null);
+    try {
+      const ticket = await fieldOpsClient.changeTicketStatus(data.ticket.id, { status });
+      const eventResult = await fieldOpsClient.listTicketEvents(ticket.id);
+      setData((current) => current ? { ...current, ticket, events: eventResult.items } : current);
+      setNotice(status === "IN_PROGRESS" ? "Obravnava se je začela." : "Prijava je zaključena.");
+    } catch (cause) {
+      setStatusError(cause instanceof Error ? cause.message : "Sprememba statusa ni uspela.");
+    } finally {
+      setChangingStatus(false);
+    }
+  };
+
   return (
     <>
       <Link className="back-link" href="/tickets">← Nazaj na prijave</Link>
@@ -146,6 +169,15 @@ export default function TicketDetailPage() {
             <div className="heading-badges"><PriorityBadge priority={data.ticket.priority} /><StatusBadge status={data.ticket.status} /></div>
             {mayEdit && <button className="secondary-button" type="button" onClick={() => { setEditing(true); setNotice(null); }}>Uredi prijavo</button>}
             {mayDelete && <button className="secondary-button danger-text" type="button" onClick={deleteTicket}>Umakni prijavo</button>}
+            {mayChangeStatus && (
+              <button className="primary-button" type="button" disabled={changingStatus} onClick={changeStatus}>
+                {changingStatus
+                  ? "Posodabljam …"
+                  : data.ticket.status === "OPEN"
+                    ? "Začni obravnavo"
+                    : "Zaključi prijavo"}
+              </button>
+            )}
           </div>
         }
       />
@@ -164,6 +196,7 @@ export default function TicketDetailPage() {
       )}
       {notice && <p className="notice notice-success" role="status">{notice}</p>}
       {!editing && mutationError && <p className="notice notice-error" role="alert">{mutationError}</p>}
+      {statusError && <p className="notice notice-error" role="alert">{statusError}</p>}
 
       {session?.user.role === "admin" && (
         <section className="panel assignment-panel" aria-labelledby="assignment-title">
@@ -213,6 +246,7 @@ export default function TicketDetailPage() {
             <div><dt>Kategorija</dt><dd>{formatCategory(data.ticket.category)}</dd></div>
             <div><dt>Ustvarjeno</dt><dd>{formatDateTime(data.ticket.createdAt)}</dd></div>
             <div><dt>Posodobljeno</dt><dd>{formatDateTime(data.ticket.updatedAt)}</dd></div>
+            {data.ticket.resolvedAt && <div><dt>Zaključeno</dt><dd>{formatDateTime(data.ticket.resolvedAt)}</dd></div>}
             <div><dt>Dodelitve</dt><dd>{data.ticket.assignedTechnicianIds.length || "Brez dodelitve"}</dd></div>
           </dl>
         </article>

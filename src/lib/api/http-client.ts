@@ -9,6 +9,7 @@ import type {
   LoginResult,
   PageResult,
   ProblemDetails,
+  StatusChange,
   Ticket,
   TicketCreate,
   TicketEvent,
@@ -123,6 +124,13 @@ export class HttpFieldOpsClient implements FieldOpsClient {
 
   assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {
     return this.request<Assignment>(`/api/tickets/${encodeURIComponent(ticketId)}/assignments`, {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket> {
+    return this.request<Ticket>(`/api/tickets/${encodeURIComponent(ticketId)}/status-changes`, {
       method: "POST",
       body: JSON.stringify(input),
     });

@@ -8,6 +8,7 @@ import type {
   LoginInput,
   LoginResult,
   PageResult,
+  StatusChange,
   Ticket,
   TicketCreate,
   TicketEvent,
@@ -388,6 +389,36 @@ export class MockFieldOpsClient implements FieldOpsClient {
       assignedById: this.currentUser.id,
       assignedAt,
     };
+  }
+
+  async changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket> {
+    await delay();
+    const ticket = tickets.find((item) => item.id === ticketId && !deletedTicketIds.has(item.id));
+    if (!ticket) throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
+    if (this.currentUser?.role !== "technician" || !ticket.assignedTechnicianIds.includes(this.currentUser.id)) {
+      throw new Error("Status lahko spremeni samo dodeljeni tehnik.");
+    }
+    const expectedStatus = ticket.status === "OPEN"
+      ? "IN_PROGRESS"
+      : ticket.status === "IN_PROGRESS"
+        ? "RESOLVED"
+        : null;
+    if (input.status !== expectedStatus) throw new Error("Ta prehod statusa ni dovoljen.");
+
+    const previousStatus = ticket.status;
+    const changedAt = new Date().toISOString();
+    ticket.status = input.status;
+    ticket.updatedAt = changedAt;
+    ticket.resolvedAt = input.status === "RESOLVED" ? changedAt : null;
+    events[ticket.id] = [...(events[ticket.id] ?? []), {
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      actorId: this.currentUser.id,
+      eventType: "STATUS_CHANGED",
+      changes: { status: { old: previousStatus, new: input.status } },
+      createdAt: changedAt,
+    }];
+    return copy(ticket);
   }
 }
 

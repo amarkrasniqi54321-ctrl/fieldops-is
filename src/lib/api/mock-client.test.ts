@@ -80,4 +80,40 @@ describe("MockFieldOpsClient", () => {
       assignmentClient.assignTechnician(ticket.id, { technicianId: technician!.id }),
     ).rejects.toThrow("že dodeljen");
   });
+
+  it("allows only the assigned technician to follow the status sequence", async () => {
+    const workflowClient = new MockFieldOpsClient();
+    await workflowClient.login({ email: "tech@fieldops.local", password: "demo" });
+    const ticket = await workflowClient.createTicket({
+      assetId: mockAssets[0].id,
+      title: "Prijava za statusni potek",
+      description: "Dovolj dolg opis za preverjanje statusnih prehodov.",
+    });
+
+    await workflowClient.login({ email: "admin@fieldops.local", password: "demo" });
+    const technician = (await workflowClient.listTechnicians()).items.find(
+      (item) => item.displayName === "Tim Novak",
+    );
+    expect(technician).toBeDefined();
+    await workflowClient.assignTechnician(ticket.id, { technicianId: technician!.id });
+    await expect(
+      workflowClient.changeTicketStatus(ticket.id, { status: "IN_PROGRESS" }),
+    ).rejects.toThrow("samo dodeljeni tehnik");
+
+    await workflowClient.login({ email: "tech@fieldops.local", password: "demo" });
+    const inProgress = await workflowClient.changeTicketStatus(ticket.id, { status: "IN_PROGRESS" });
+    expect(inProgress.status).toBe("IN_PROGRESS");
+    expect(inProgress.resolvedAt).toBeNull();
+    const resolved = await workflowClient.changeTicketStatus(ticket.id, { status: "RESOLVED" });
+    expect(resolved.status).toBe("RESOLVED");
+    expect(resolved.resolvedAt).not.toBeNull();
+    expect(
+      (await workflowClient.listTicketEvents(ticket.id)).items.filter(
+        (event) => event.eventType === "STATUS_CHANGED",
+      ),
+    ).toHaveLength(2);
+    await expect(
+      workflowClient.changeTicketStatus(ticket.id, { status: "RESOLVED" }),
+    ).rejects.toThrow("ni dovoljen");
+  });
 });

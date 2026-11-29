@@ -7,6 +7,7 @@ import type {
   LoginInput,
   LoginResult,
   PageResult,
+  StatusChange,
   Ticket,
   TicketCreate,
   TicketEvent,
@@ -30,4 +31,5 @@ export interface FieldOpsClient {
   listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>>;
   listTechnicians(): Promise<PageResult<Technician>>;
   assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment>;
+  changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket>;
 }

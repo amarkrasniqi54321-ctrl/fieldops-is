@@ -128,3 +128,45 @@ test("skrbnik dodeli aktivnega tehnika odprti prijavi", async ({ page }, testInf
   await expect(page.getByText("Tehnik dodeljen", { exact: true })).toBeVisible();
   await page.screenshot({ path: `artifacts/fieldops-assignment-${testInfo.project.name}.png`, fullPage: true });
 });
+
+test("dodeljeni tehnik izvede dovoljena statusna prehoda", async ({ page }, testInfo) => {
+  const title = `E2E status ${testInfo.project.name}`;
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: "+ Nova prijava" }).click();
+  await page.getByLabel("Naslov").fill(title);
+  await page.getByLabel("Opis težave").fill("Naprava potrebuje obravnavo in zaključek popravila.");
+  await page.getByRole("button", { name: "Oddaj prijavo" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+
+  await page.getByRole("button", { name: "Odjava" }).click();
+  await page.getByRole("button", { name: /Skrbnik/ }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+  const technicianSelect = page.getByLabel("Tehnik za dodelitev");
+  const timId = await technicianSelect.locator("option", { hasText: "Tim Novak" }).getAttribute("value");
+  expect(timId).not.toBeNull();
+  await technicianSelect.selectOption(timId!);
+  await page.getByRole("button", { name: "Dodeli tehnika" }).click();
+  await expect(page.getByRole("status")).toContainText("Dodelitev je dodana.");
+  await expect(page.getByRole("listitem").filter({ hasText: "Tim Novak" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Začni obravnavo" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Odjava" }).click();
+  await page.getByRole("button", { name: /Tehnik/ }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(title) }).click();
+
+  await page.getByRole("button", { name: "Začni obravnavo" }).click();
+  await expect(page.getByRole("status")).toContainText("Obravnava se je začela.");
+  await expect(page.getByText("V obravnavi", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Zaključi prijavo" }).click();
+  await expect(page.getByRole("status")).toContainText("Prijava je zaključena.");
+  await expect(page.getByText("Rešeno", { exact: true })).toBeVisible();
+  await expect(page.getByText("Zaključeno", { exact: true })).toBeVisible();
+  await expect(page.getByText("Status spremenjen", { exact: true })).toHaveCount(2);
+  await page.screenshot({ path: `artifacts/fieldops-status-${testInfo.project.name}.png`, fullPage: true });
+});

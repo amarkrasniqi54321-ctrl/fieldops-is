@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Na veji `feature/amar-web-shell` je pripravljena spletna lupina z demo prijavo, nadzorno ploščo, Asset/Ticket CRUD, dodelitvijo tehnika in časovnico. Uporablja pogodbeno skladen mock odjemalec, zato še ni dokaz delujočega backenda. Baza, pravi API, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Na veji `feature/amar-web-shell` je pripravljena spletna lupina z demo prijavo, nadzorno ploščo, Asset/Ticket CRUD, dodelitvijo tehnika, statusnima prehodoma in časovnico. Uporablja pogodbeno skladen mock odjemalec, zato še ni dokaz delujočega backenda. Baza, pravi API, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -28,9 +28,9 @@ npm ci
 npm run dev
 ```
 
-Splet je nato na <http://localhost:3000>. Demo računa sta `admin@fieldops.local` in `tech@fieldops.local`; geslo za oba je `demo`. Podatki so lokalni mock podatki iz `src/lib/api/mock-client.ts`. Skrbniški demo podpira Asset CRUD, umik dovoljene prijave in dodelitev aktivnega tehnika, tehniški pa prijavo ter urejanje odprte okvare; spremembe trajajo samo do osvežitve strani.
+Splet je nato na <http://localhost:3000>. Demo računa sta `admin@fieldops.local` in `tech@fieldops.local`; geslo za oba je `demo`. Podatki so lokalni mock podatki iz `src/lib/api/mock-client.ts`. Skrbniški demo podpira Asset CRUD, umik dovoljene prijave in dodelitev aktivnega tehnika, tehniški pa prijavo, urejanje odprte okvare ter kot dodeljeni izvajalec prehoda `OPEN → IN_PROGRESS → RESOLVED`; spremembe trajajo samo do osvežitve strani.
 
-Mock je privzet. Ko bo backend pripravljen, kopiramo `.env.example` v `.env.local`, nastavimo `NEXT_PUBLIC_USE_MOCK_API=false` in po potrebi `NEXT_PUBLIC_API_BASE_URL`. HTTP-odjemalec v `src/lib/api/http-client.ts` že podpira prijavo, opremo, prijave, dogodke, seznam tehnikov in dodelitev po trenutni OpenAPI pogodbi.
+Mock je privzet. Ko bo backend pripravljen, kopiramo `.env.example` v `.env.local`, nastavimo `NEXT_PUBLIC_USE_MOCK_API=false` in po potrebi `NEXT_PUBLIC_API_BASE_URL`. HTTP-odjemalec v `src/lib/api/http-client.ts` že podpira prijavo, opremo, prijave, dogodke, seznam tehnikov, dodelitev in statusne prehode po trenutni OpenAPI pogodbi.
 
 ## Preverjanje
 

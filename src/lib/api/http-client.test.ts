@@ -146,4 +146,31 @@ describe("HttpFieldOpsClient", () => {
     expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/tickets/${assignment.ticketId}/assignments`);
     expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({ technicianId: technician.id });
   });
+
+  it("pošlje statusni prehod po pogodbeni pod-poti", async () => {
+    const ticket = {
+      id: "e6294585-e139-4578-9a0c-a29506cb2731",
+      assetId: "fc6e502f-3a89-414d-9831-667938c897c9",
+      reporterId: "421b50a5-3e84-42f0-889a-2e098ca22a31",
+      title: "Testna prijava",
+      description: "Dovolj dolg opis testne prijave.",
+      priority: "MEDIUM" as const,
+      category: "OTHER" as const,
+      status: "IN_PROGRESS" as const,
+      assignedTechnicianIds: ["421b50a5-3e84-42f0-889a-2e098ca22a31"],
+      createdAt: "2026-11-29T08:00:00.000Z",
+      updatedAt: "2026-11-29T11:00:00.000Z",
+      resolvedAt: null,
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify(ticket), { status: 200 }),
+    );
+    const client = new HttpFieldOpsClient("", fetchMock);
+
+    await client.changeTicketStatus(ticket.id, { status: "IN_PROGRESS" });
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/tickets/${ticket.id}/status-changes`);
+    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ status: "IN_PROGRESS" });
+  });
 });
