@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste. Phase 4 vsebuje strežniški Asset CRUD za M2; prijavni UI, odjava, Asset UI, Ticket CRUD, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste. Phase 4 vsebuje strežniški Asset CRUD za M2, Phase 5 pa osnovni strežniški Ticket CRUD in vidnost za M3–M4. Prijavni UI, odjava, Asset in Ticket UI, dodelitve, prehodi statusov, Android ter AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
 
 ## Sklad
 
@@ -33,9 +33,9 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 - Agent uporablja isti API z uporabnikovim JWT. Model ima samo bralni orodji; pisanje sproži ločeni handler po uporabnikovem kliku z JWT, ticketId, technicianId in confirmed: true. Handler ponovno preveri pravice in stanje.
 - Aplikacijske vedenjske spremembe zahtevajo poslovne enotske in API integracijske teste. Testi LLM so brez zunanjih klicev.
 - Pomembno uporabo UI zabeleži v `docs/ai-usage-log.md`. Ne simuliraj prispevka, commita ali pregleda drugega člana.
-- Ne implementiraj nenačrtovanih funkcij. PR združi in tag ustvari samo ob izrecnem pooblastilu uporabnika ter po pregledu in uspešnem CI; ne uporabljaj force pusha ali prepisovanja prispevkov.
+- Ne implementiraj nenačrtovanih funkcij. Implementacijski PR lahko združiš po pregledu kode, uspešnem CI in izrecnem dovoljenju nosilca področja; formalna potrditev obeh članov ni potrebna, razen če jo zahtevajo pravila predmeta ali zaščita veje. Skupna potrditev ostaja obvezna za arhitekturne odločitve in spremembe skupne pogodbe API. Ne uporabljaj force pusha ali prepisovanja prispevkov in ne pripisuj neobstoječih človeških potrditev.
 - Pred začetkom dela izvedi `git fetch origin --prune --tags`, preveri aktualni `main`, delovno drevo in odprte PR-je. Ne spreminjaj datotek drugega nosilca brez uskladitve.
-- Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, `tests/api/`, `tests/db/`, `compose.yaml` in CI. Amar je nosilec spletnih komponent, `mobile/`, `src/server/ai/` ter odjemalskih in AI testov. Skupne datoteke (`src/app/`, pogodbe in dokumentacija) zahtevajo pregled obeh pri vsebinskem prekrivanju.
+- Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, `tests/api/`, `tests/db/`, `compose.yaml` in CI. Amar je nosilec spletnih komponent, `mobile/`, `src/server/ai/` ter odjemalskih in AI testov. Pri spremembah arhitekture, skupne pogodbe API ali vsebinskem posegu v delo drugega nosilca je potrebna skupna potrditev; običajni implementacijski PR ostane v pristojnosti nosilca področja.
 
 ## Obseg, nosilci in časovnica
 

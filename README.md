@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2. Uporabniški vmesnik, odjava, Ticket CRUD, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 pa osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4. Uporabniški vmesnik, odjava, dodelitve, prehodi statusov, branje zgodovine, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -83,7 +83,7 @@ Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, 
 
 Izvedene strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
 
-Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto: lokalno uporablja skupno omejitev, po preverbi proxy verige pa omejitev na odjemalca. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata seznam, podrobnost, ustvarjanje, delno spremembo in brisanje; obe vlogi bereta, piše samo `admin`. Backend M2 je pripravljen za Amarjevo integracijo, uporabniški vmesnik pa še ni izveden. V 6. tednu sledita Ticket CRUD in splet, v 7. vsebnik, oblak in CI/CD. Javna namestitev še ni na voljo.
+Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so pripravljeni. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto: lokalno uporablja skupno omejitev, po preverbi proxy verige pa omejitev na odjemalca. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata osnovni Ticket CRUD: tehnik ustvari prijavo, admin vidi vse neumaknjene prijave, tehnik pa svoje in dodeljene; lastnik ali admin lahko ureja odprto prijavo, admin pa jo lahko logično umakne, dokler je odprta in brez dodelitev. Vsak sprejet zapis ustvari dogodek v isti transakciji. Branje dogodkov, dodelitve, prehodi statusov in uporabniški vmesnik še niso izvedeni. V 7. tednu sledijo vsebnik, oblak in CI/CD. Javna namestitev še ni na voljo.
 
 ## Dokumentacija
 
@@ -100,4 +100,4 @@ Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabn
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–4, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–5, lastništvo ter naslednji koraki |
