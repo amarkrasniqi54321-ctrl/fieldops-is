@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Na veji Phase 1 so vzpostavljeni Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, testi in CI. Podatkovni model, avtentikacija, CRUD, uporabniški vmesniki, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 dodaja petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Avtentikacija, CRUD, uporabniški vmesniki, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -25,12 +25,14 @@ Potrebujemo Node.js 22, npm 10 in delujoča Docker Engine ter Docker Compose. Po
 
 ```bash
 npm ci
-npm run prisma:generate
 docker compose up -d --wait postgres-dev postgres-test
+npm run prisma:generate
+npx --no-install prisma migrate deploy
+npm run db:seed
 npm run dev
 ```
 
-Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` pa na 5433. Privzete lokalne vrednosti so v `.env.example` in `.env.test.example`; po potrebi ju kopiramo v prezrti datoteki `.env` in `.env.test`. Strežnik uporablja `DATABASE_URL`, zato jo moramo pred zagonom nastaviti ali zagotoviti z `.env`. Dosegljivost aplikacije in baze preverimo na <http://localhost:3000/health>.
+Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` pa na 5433. `.env.example` kopiramo v prezrto `.env` in vpišemo tri različna lokalna seed gesla z najmanj 12 znaki. Seed sprejme samo lokalni `fieldops_dev`, ob ponovitvi pa obstoječih fiksnih demo zapisov ali gesel ne prepisuje. Dosegljivost aplikacije in baze preverimo na <http://localhost:3000/health>.
 
 V PowerShellu lahko razvojno okolje pripravimo tako:
 
@@ -39,6 +41,8 @@ Copy-Item .env.example .env
 Copy-Item .env.test.example .env.test
 docker compose up -d --wait postgres-dev postgres-test
 npm run prisma:generate
+npx --no-install prisma migrate deploy
+npm run db:seed
 npm run dev
 ```
 
@@ -48,7 +52,10 @@ Vsebnike po delu varno ustavimo z `docker compose down`. Ukaz namenoma ne uporab
 
 Ob zagnani testni bazi izvedemo:
 
-```bash
+```powershell
+$env:DATABASE_URL='postgresql://fieldops:fieldops_test@localhost:5433/fieldops_test?schema=public'
+$env:DIRECT_URL=$env:DATABASE_URL
+npx --no-install prisma migrate deploy
 npm run validate
 npm run build
 git diff --check
@@ -74,9 +81,9 @@ Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, 
 
 ## Konfiguracija, zagon in namestitev
 
-Trenutno sta izvedeni strežniški spremenljivki `DATABASE_URL` in `DIRECT_URL`. Načrtovane so še `JWT_SIGNING_KEY`, `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo na strežniku. Android bo uporabljal javni `EXPO_PUBLIC_API_BASE_URL` in JWT v SecureStore; splet bo JWT hranil v pomnilniku.
+Izvedeni sta strežniški spremenljivki `DATABASE_URL` in `DIRECT_URL`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Načrtovane so `JWT_SIGNING_KEY`, `GROQ_API_KEY`, `LLM_MODEL`, `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
 
-V 5. tednu pripravimo model, migracije, seed obeh vlog in avtentikacijo; v 6. CRUD in splet; v 7. vsebnik, oblak in CI/CD. Lokalni `/health` je že izveden, javna namestitev pa še ni na voljo. Android APK in navodila za telefon dodamo v 9. tednu.
+Model, migracija in seed obeh vlog so pripravljeni; avtentikacija ostaja naslednji korak 5. tedna. V 6. tednu sledita CRUD in splet, v 7. vsebnik, oblak in CI/CD. Lokalni `/health` je izveden, javna namestitev pa še ni na voljo.
 
 ## Dokumentacija
 
@@ -92,4 +99,4 @@ V 5. tednu pripravimo model, migracije, seed obeh vlog in avtentikacijo; v 6. CR
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedeni temelj Phase 1, lastništvo in naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Izvedeni Phase 1 in Phase 2, lastništvo ter naslednji koraki |

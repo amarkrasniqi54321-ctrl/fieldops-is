@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. FieldOps podpira prijavo okvare opreme, dodelitev tehnikov in zgodovino. Phase 1 vsebuje Next.js temelj, Prisma povezavo, ločeni lokalni bazi, `GET /health`, teste in CI. Model, avtentikacija, CRUD, spletne funkcije, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Avtentikacija, CRUD, spletne funkcije, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
 
 ## Sklad
 
@@ -17,8 +17,9 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.
 - `tests/`: izvedljivi enotski in integracijski testi; `api-tests/` ostaja načrt širšega preverjanja API.
 - `scripts/validate-docs.mjs`: struktura, lokalne povezave in Mermaid.
-- Namestitev: `npm ci`; bazi: `docker compose up -d --wait postgres-dev postgres-test`; Prisma: `npm run prisma:generate`.
-- Preverjanje: `npm run validate`, `npm run build` in `git diff --check`; razvoj: `npm run dev`.
+- Namestitev: `npm ci`; bazi: `docker compose up -d --wait postgres-dev postgres-test`; Prisma: `npm run prisma:generate` in `npx --no-install prisma migrate deploy`.
+- Lokalni insert-only seed: izpolni prezrto `.env` in zaženi `npm run db:seed`; seed je dovoljen samo za lokalni `fieldops_dev`.
+- Preverjanje uporablja oba URL-ja testne baze: migracija, `npm run validate`, `npm run build` in `git diff --check`; razvoj: `npm run dev`.
 
 ## Pravila izvedbe
 

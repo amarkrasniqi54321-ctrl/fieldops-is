@@ -7,3 +7,115 @@ datasource db {
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
+
+enum Role {
+  admin
+  technician
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum Category {
+  MECHANICAL
+  ELECTRICAL
+  SOFTWARE
+  OTHER
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum TicketEventType {
+  CREATED
+  UPDATED
+  ASSIGNED
+  STATUS_CHANGED
+  DELETED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(254)
+  displayName  String   @db.VarChar(100)
+  passwordHash String
+  role         Role
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  reportedTickets Ticket[]      @relation("TicketReporter")
+  assignments     Assignment[]  @relation("AssignedTechnician")
+  assignmentsMade Assignment[]  @relation("AssignmentAuthor")
+  ticketEvents    TicketEvent[] @relation("EventActor")
+}
+
+model Asset {
+  id            String   @id @default(uuid()) @db.Uuid
+  inventoryCode String   @unique @db.VarChar(40)
+  name          String   @db.VarChar(100)
+  location      String   @db.VarChar(100)
+  description   String   @default("") @db.VarChar(1000)
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+
+  tickets Ticket[]
+}
+
+model Ticket {
+  id          String       @id @default(uuid()) @db.Uuid
+  assetId     String       @db.Uuid
+  reporterId  String       @db.Uuid
+  title       String       @db.VarChar(120)
+  description String       @db.VarChar(2000)
+  priority    Priority     @default(MEDIUM)
+  category    Category     @default(OTHER)
+  status      TicketStatus @default(OPEN)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  resolvedAt  DateTime?    @db.Timestamptz(3)
+  deletedAt   DateTime?    @db.Timestamptz(3)
+
+  asset       Asset         @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  reporter    User          @relation("TicketReporter", fields: [reporterId], references: [id], onDelete: Restrict)
+  assignments Assignment[]
+  events      TicketEvent[]
+
+  @@index([assetId, createdAt])
+  @@index([reporterId, createdAt])
+  @@index([status, createdAt, id])
+}
+
+model Assignment {
+  id           String   @id @default(uuid()) @db.Uuid
+  ticketId     String   @db.Uuid
+  technicianId String   @db.Uuid
+  assignedById String   @db.Uuid
+  assignedAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  ticket     Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  technician User   @relation("AssignedTechnician", fields: [technicianId], references: [id], onDelete: Restrict)
+  assignedBy User   @relation("AssignmentAuthor", fields: [assignedById], references: [id], onDelete: Restrict)
+
+  @@unique([ticketId, technicianId])
+  @@index([technicianId, ticketId])
+}
+
+model TicketEvent {
+  id        String          @id @default(uuid()) @db.Uuid
+  ticketId  String          @db.Uuid
+  actorId   String          @db.Uuid
+  eventType TicketEventType
+  changes   Json            @db.JsonB
+  createdAt DateTime        @default(now()) @db.Timestamptz(3)
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+  actor  User   @relation("EventActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([ticketId, createdAt, id])
+}

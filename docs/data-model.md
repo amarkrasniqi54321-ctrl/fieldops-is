@@ -1,6 +1,6 @@
 # Podatkovni model FieldOps
 
-**Status: načrt; migracije in baza še niso izvedene.** Natanko pet glavnih entitet. Časi so PostgreSQL `timestamptz` v UTC, identifikatorji UUID. Enum ni samostojna entiteta.
+**Status: izvedena Prisma shema, začetna migracija in lokalni seed.** Natanko pet glavnih entitet. Časi so PostgreSQL `timestamptz` v UTC, identifikatorji UUID. Enum ni samostojna entiteta.
 
 ```mermaid
 erDiagram
@@ -72,7 +72,7 @@ erDiagram
 
 Čase nastavi strežnik. Neveljaven vhod vrne 422; enoličnost in konflikt pravil 409. FK uporabljajo `RESTRICT`; ni kaskadnega izbrisa zgodovine. CHECK zagotavlja `resolvedAt IS NOT NULL` natanko pri RESOLVED. Aktivnost/vlogo drugega uporabnika in prehode preveri storitev v transakciji, ne navaden SQL CHECK.
 
-Indeksi: `Ticket(assetId, createdAt)`, `Ticket(reporterId, createdAt)`, `Ticket(status, createdAt, id)`, `Assignment(technicianId, ticketId)` in `TicketEvent(ticketId, createdAt, id)`. Omejitve/indeksi bodo v Prisma migracijah; PostgreSQL-specifičen CHECK po potrebi z SQL migracijo.
+Indeksi: `Ticket(assetId, createdAt)`, `Ticket(reporterId, createdAt)`, `Ticket(status, createdAt, id)`, `Assignment(technicianId, ticketId)` in `TicketEvent(ticketId, createdAt, id)`. Indeksi, tuji ključi in enoličnost so v začetni migraciji; SQL CHECK zahteva `resolvedAt` natanko pri statusu RESOLVED.
 
 ## Povezave
 
@@ -102,7 +102,7 @@ Indeksi: `Ticket(assetId, createdAt)`, `Ticket(reporterId, createdAt)`, `Ticket(
 | M7 | TicketEvent, actorId, changes in stabilni časi |
 | S1–S3 | QR iz Asset.id; LLM enum brez nove tabele; obremenitev iz dodelitev in običajna potrjena dodelitev |
 
-Seed v 5. tednu pripravimo tako, da ga lahko ponovimo brez podvojenih računov in opreme. Vsebuje en admin in dva technician računa, tri naprave ter prijave vseh treh statusov z dodelitvami in dogodki. Uporabimo izmišljene podatke, e-pošte v `.test` in gesla iz lokalnega okolja; preverimo ga na prazni testni bazi.
+Ponovljivi seed vsebuje en admin in dva technician računa, tri naprave ter prijave vseh treh statusov z dodelitvami in dogodki. Uporablja izmišljene podatke, e-pošte v `.test`, fiksne demo UUID in gesla iz lokalnega okolja. Phase 2 zagotavlja samo obstojnost in podatkovne omejitve; normalizacijo vhodov, preverjanje vlog ter dovoljene prehode statusa bodo pozneje uveljavile storitve.
 
 ## Poznejše nadgradnje
 
