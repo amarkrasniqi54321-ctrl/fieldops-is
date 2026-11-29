@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Veja `midterm` združuje prijavni UI, odjavo ter Asset in Ticket UI z backendom; celotni M1–M7 so preverjeni v Microsoft Edge proti izoliranemu lokalnemu PostgreSQL in Docker Compose okolju. Android in AI še nista implementirana. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Backend M1–M7, podatkovni model, testi in Docker so v `main`. Javni backend na <https://fieldops-is.onrender.com/> uporablja Neon. Veja `midterm` združuje backend in Amarjev spletni vmesnik; M1–M7 so bili preverjeni v Microsoft Edge proti izoliranemu lokalnemu PostgreSQL in Docker Compose okolju. Formalni PR #29 ostaja odprt do zagovora. Android, LLM in agent še niso izvedeni. Aktualno stanje je v `docs/development-status.md`.
 
 ## Sklad
 
@@ -10,14 +10,14 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 
 ## Struktura in ukazi
 
-- `src/app/`: Next.js App Router, izvedeni Route Handlers in spletni vmesnik za M1–M7; tehnični `/health` preverja bazo.
-- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija ter izvedene storitve Asset, Ticket, Assignment in TicketEvent.
+- `src/app/`: Next.js App Router, Route Handlers in Amarjev spletni vmesnik.
+- `src/server/`: Lukov strežniški del za konfiguracijo, Prisma, avtentikacijo in poslovna pravila REST.
 - `mobile/`: rezervirano za Expo Android.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.
 - `tests/`: izvedljivi enotski in integracijski testi; `api-tests/` povzema izvedeno pokritost in načrt odjemalskih preverjanj.
 - `scripts/validate-docs.mjs`: struktura, lokalne povezave in Mermaid.
-- `Dockerfile`: večstopenjski Next.js standalone image; `.github/workflows/cd.yml` po uspešnem CI migrira Neon in sproži Render deploy za preverjeni commit `main`.
+- `Dockerfile`: večstopenjski Next.js standalone image; `.github/workflows/cd.yml` izvaja migracijo in sproži Render deploy za preverjeni `main`.
 - `scripts/check-cloud-db.mjs` in `scripts/seed-cloud.mjs`: stroga preverba neposredne Neon povezave in ročna inicializacija prazne demo baze.
 - Namestitev: `npm ci`; bazi: `docker compose up -d --wait postgres-dev postgres-test`; Prisma: `npm run prisma:generate` in `npx --no-install prisma migrate deploy`.
 - Lokalni insert-only seed: izpolni prezrto `.env` in zaženi `npm run db:seed`; seed je dovoljen samo za lokalni `fieldops_dev`.
@@ -33,7 +33,7 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 - Sprememba Ticket/Assignment in TicketEvent sta ena transakcija; ponovno preveri trenutno stanje in uporabi UNIQUE za preprečevanje podvojenih dodelitev. Podrobnosti transakcije so v docs/data-model.md.
 - OpenAPI popravi skupaj z API; shemo spreminjaj samo z migracijami.
 - Skrivnosti so v strežniškem okolju; v logih ni JWT, gesel, API ključev ali celotnih opisov.
-- CD je omogočen za konfigurirana Render in Neon. Ne spreminjaj skrivnosti, deploy hooka, povezav ali ponudnikov brez izrecnega dovoljenja; ADR 0003 ostane `proposed` do skupne potrditve obeh članov.
+- Ne spreminjaj produkcijskih skrivnosti, povezav ali deploy hooka brez izrecne odločitve ekipe. ADR 0003 ostane `proposed` do skupne potrditve.
 - Agent uporablja isti API z uporabnikovim JWT. Model ima samo bralni orodji; pisanje sproži ločeni handler po uporabnikovem kliku z JWT, ticketId, technicianId in confirmed: true. Handler ponovno preveri pravice in stanje.
 - Aplikacijske vedenjske spremembe zahtevajo poslovne enotske in API integracijske teste. Testi LLM so brez zunanjih klicev.
 - Pomembno uporabo UI zabeleži v `docs/ai-usage-log.md`. Ne simuliraj prispevka, commita ali pregleda drugega člana.

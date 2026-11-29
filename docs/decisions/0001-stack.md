@@ -8,7 +8,7 @@
 
 Razvijamo splet in REST API za dve vlogi, relacijsko podatkovno bazo, Android aplikacijo ter pomoč LLM in agenta. Želimo malo infrastrukturnih delov, skupne tipe in validacijo ter strošek 0 EUR znotraj brezplačnih kvot.
 
-## Predlog odločitve
+## Odločitev
 
 Uporabimo Next.js 16, React 19 in TypeScript 5 na Node.js 22 LTS; PostgreSQL 17 s Prisma 6 in Zod 4. Splet in API sta en proces v vsebniku, poslovne storitve so ločene od HTTP in uporabniškega vmesnika. Android zgradimo z Expo SDK 54 in združljivim React Native. Pogodbo REST opišemo z OpenAPI 3.1. GitHub Actions preverja spremembe; ob uvedbi zaklenemo združljive različice.
 

@@ -1,6 +1,6 @@
 # Preverjanje API in odjemalcev
 
-Izvedljivi testi v `tests/` na ločeni bazi `fieldops_test` pokrivajo okolje in `/health`, avtentikacijo, Asset in Ticket CRUD, dodelitve, prehode statusov, zgodovino ter povezani backend tok. Phase 8 dodatno preverja povrnitev vseh petih mutacij, ko PostgreSQL zavrne zapis dogodka. `npm run validate` poleg 35 testov preveri dokumentacijo, OpenAPI, TypeScript in ESLint. Spodaj sta povzeta izvedena pokritost backenda in načrt za še neizvedene odjemalce.
+Izvedljivi testi v `tests/` na ločeni bazi `fieldops_test` pokrivajo okolje in `/health`, avtentikacijo, Asset in Ticket CRUD, dodelitve, prehode statusov, zgodovino ter povezani backend tok. Preverjajo tudi povrnitev sprememb, ko PostgreSQL zavrne zapis dogodka. `npm run validate` preveri še dokumentacijo, OpenAPI, TypeScript in ESLint. Spletni odjemalec ima ločene teste v `src/` in brskalniške scenarije z mockom v `e2e/`; stanje preverjanj je v [pregledu razvoja](../docs/development-status.md).
 
 ## Jedro M1–M7: do vmesnega zagovora v 8. tednu
 
@@ -12,7 +12,7 @@ Luka vodi integracijske teste API na ločeni PostgreSQL bazi. Izvedeni sklopi so
 
 Dodatno testi preverjajo filtriranje pred izračunom total, ostranjevanje, logični umik OPEN brez dodelitev, skrbnikov dostop do ohranjene zgodovine in povrnitev ob napaki dogodka. Dve sočasni dodelitvi istega para ustvarita le eno povezavo in en dogodek. Sočasna ponovitev istega prehoda uspe le enkrat; transakcija preveri aktualno stanje prijave. Phase 8 poveže dejanski Argon2id login in izdani JWT z vsemi izvedenimi handlerji ter z začasno testno CHECK omejitvijo potrdi atomsko povrnitev ustvarjanja, urejanja, dodelitve, zaključka in umika. Metapodatki v osnovi uporabljajo zadnji veljaven zapis, brez klientovega polja version.
 
-Amar vodi teste spletnih potekov obeh vlog: prijava, CRUD, filtriranje, dodelitev, status in zgodovina. Docker, oblak, migracije in preverjanje javnega `/health` pripravimo že v 7. tednu; testi ne smejo uporabljati produkcijske baze.
+Amar vodi teste spletnih potekov obeh vlog: prijava, CRUD, filtriranje, dodelitev, status in zgodovina. Docker, oblak, migracije in javni `/health` so pripravljeni; testi ne smejo uporabljati produkcijske baze.
 
 ## Android, LLM in agent
 

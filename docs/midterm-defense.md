@@ -4,7 +4,7 @@
 
 Obseg: podatkovni model, migracije, demo podatki, REST API, splet M1–M7, strežniška varnost, testi, CI in lokalni Docker. Android, QR, LLM in agent niso pogoj vmesnega zagovora. Vmesni zagovor je pass/fail za vsakega člana; oba morava izpolniti individualni del.
 
-Spodnja matrika povzema preverjanje končne lokalne integracije na veji `midterm`. Formalni PR in njegov CI sta navedena po objavi veje; posamezni predhodni PR-ji sami niso dokaz končne integracije.
+Spodnja matrika povzema preverjanje lokalne integracije na veji `midterm`. Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) ima uspešen [CI](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317854231).
 
 | Kriterij | Dokaz za STRONG | Dejanski rezultat |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Spodnja matrika povzema preverjanje končne lokalne integracije na veji `midterm
 | REST API | Asset in Ticket CRUD, 201 + Location, 200, 204, napake 401/403/404/409/422; validacija, Problem Details, paginacija; [OpenAPI](api/openapi.yaml). | **STRONG:** 52 testov in resnični M1–M7 tok preverijo CRUD, filtre, paginacijo, Problem Details in pričakovane odgovore 401/403/404/409; OpenAPI validator je uspešen. |
 | Web app | Obe vlogi, vseh sedem zgodb M1–M7, nalaganje, prazno stanje, razumljive napake. | **STRONG:** pripravljeni Playwright smoke je v Microsoft Edge brez mock routov uspešno izvedel prijavo obeh vlog in M1–M7 proti lokalnemu API-ju ter PostgreSQL. Odjemalski testi dodatno preverjajo nalaganje, prazna stanja in napake. |
 | Security | Prijava in vloge/lastništvo na strežniku; neposredni API preizkusi 401 in 403; tuja prijava vrne 404; brez skrivnosti v git. | **STRONG:** lokalni tok je preveril obe vlogi, 401, 403, skrivanje tuje prijave z 404 in zavrnitev podvojene dodelitve z 409. Naključna gesla ter JWT niso bili izpisani ali dodani v git. |
-| Tests & CI | Enotski in najmanj 3 integracijski testi, tudi avtorizacija; CI na PR in main zelen. | **STRONG:** `npm run validate` je lokalno in v formalnem PR uspešno izvedel 52 testov v 14 datotekah, vključno z integracijskimi in avtorizacijskimi testi. [CI run 46317574252](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317574252) je zelen. |
+| Tests & CI | Enotski in najmanj 3 integracijski testi, tudi avtorizacija; CI na PR in main zelen. | **STRONG:** `npm run validate` je lokalno in v formalnem PR uspešno izvedel 52 testov v 14 datotekah, vključno z integracijskimi in avtorizacijskimi testi. [CI za aktualni commit](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317854231) je zelen. |
 | Docker | Svež clone; `docker compose up --build` zažene backend in PostgreSQL. | **STRONG:** svež izolirani projekt je zgradil aplikacijski in migracijski image, inicializiral obe bazi, zaključil migracijski vsebnik z exit code 0 ter zagnal zdrav app z odgovorom 200 na `/health`. |
 
 Predhodni dokazili: [backend CI](https://github.com/is-fri-2026/fieldops-is/actions/runs/46305375103), [integracijski CI](https://github.com/is-fri-2026/fieldops-is/actions/runs/46306111054), [oblačni CD](https://github.com/is-fri-2026/fieldops-is/actions/runs/46309888837). Oblak ni nadomestilo lokalnega zagona.
@@ -58,7 +58,7 @@ Invoke-RestMethod "http://127.0.0.1:$env:FIELDOPS_WEB_PORT/health"
 
 Seed uporablja obstoječo poslovno funkcijo `seedDatabase`, preveri obe povezavi in zavrne vse razen točno določene Compose baze. Tri lokalne identitete: `admin@fieldops.test`, `tehnik1@fieldops.test`, `tehnik2@fieldops.test`. Če baza že vsebuje demo zapise, ponovitev seeda ne rotira njihovih gesel.
 
-Po združitvi Amarjevega UI (oziroma v integracijskem worktreeju) uporabimo obstoječo Playwright odvisnost in že nameščeni brskalnik. Če Chromium še ni nameščen, uporabimo `npx --no-install playwright install chromium` ali nastavitev `PLAYWRIGHT_CHANNEL=msedge` za nameščen Edge. Izvedemo resnični brskalniški tok z istim lokalnim okoljem in gesli:
+Na veji `midterm` uporabimo obstoječo Playwright odvisnost in že nameščeni brskalnik. Če Chromium še ni nameščen, uporabimo `npx --no-install playwright install chromium` ali nastavitev `PLAYWRIGHT_CHANNEL=msedge` za nameščen Edge. Izvedemo resnični brskalniški tok z istim lokalnim okoljem in gesli:
 
 ```powershell
 npm ci --no-fund
@@ -104,4 +104,4 @@ Vsak študent mora znati razložiti tudi datoteko iz področja drugega člana. P
 
 ## Rezultati končne integracije
 
-Končna lokalna integracija je bila izvedena 29. novembra 2026 na veji `midterm`. Na svežih izoliranih volumnih so uspeli Docker build, inicializacija PostgreSQL, migracija, seed in `/health`; `npm run validate` je izvedel 52 uspešnih testov v 14 datotekah, produkcijski build ter `git diff --check` pa sta uspela. Playwright je v Microsoft Edge brez mockov uspešno preveril obe vlogi in M1–M7, vključno s CRUD, umikom z ohranjeno zgodovino, dodelitvijo, zaporednima statusnima prehodoma in petimi kronološkimi dogodki. Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) je dodeljen uporabniku `is-professor`, njegov [CI run 46317574252](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317574252) pa je uspešen. Pred zagovorom PR ostane odprt in taga `midterm` ne ustvarimo. Lokalna gesla, JWT in začasni TLS override niso del repozitorija.
+Končna lokalna integracija je bila izvedena 29. novembra 2026 na veji `midterm`. Na svežih izoliranih volumnih so uspeli Docker build, inicializacija PostgreSQL, migracija, seed in `/health`; `npm run validate` je izvedel 52 uspešnih testov v 14 datotekah, produkcijski build ter `git diff --check` pa sta uspela. Playwright je v Microsoft Edge brez mockov uspešno preveril obe vlogi in M1–M7, vključno s CRUD, umikom z ohranjeno zgodovino, dodelitvijo, zaporednima statusnima prehodoma in petimi kronološkimi dogodki. Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) je dodeljen uporabniku `is-professor`, njegov [CI za aktualni commit](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317854231) pa je uspešen. Pred zagovorom PR ostane odprt in taga `midterm` ne ustvarimo. Lokalna gesla, JWT in začasni TLS override niso del repozitorija.

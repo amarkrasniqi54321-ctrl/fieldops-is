@@ -1,6 +1,6 @@
 # Predlog projekta: FieldOps
 
-**Informacijski sistemi, UL FRI, 2026/27 · predlog odobren v PR #12.** Po [profesorjevih povratnih informacijah](https://github.com/is-fri-2026/fieldops-is/issues/14) najprej izvedemo M1–M7. Dokument opisuje načrtovane funkcije; trenutno je izveden samo tehnični temelj Phase 1 z javnim `/health`, stanje pa vodimo v [pregledu razvoja](development-status.md).
+**Informacijski sistemi, UL FRI, 2026/27 · predlog odobren v PR #12.** Po [profesorjevih povratnih informacijah](https://github.com/is-fri-2026/fieldops-is/issues/14) najprej izvedemo M1–M7. Ta dokument opisuje predlog; izvedbo spremljamo v [stanju razvoja](development-status.md).
 
 ## Problem in ciljni uporabniki
 
@@ -161,4 +161,4 @@ Osnovni MVP ne zahteva optimističnega zaklepanja z `version`, podpisanih potrdi
 
 ## Viri
 
-Uporabljeni so [uradna delavnica](https://is-professor.github.io/is-labs/sl/weeks/03-proposal/), [zahteve](https://is-professor.github.io/is-labs/sl/project/requirements/), [rubrika](https://is-professor.github.io/is-labs/sl/project/rubrics/proposal/), [API navodila](https://is-professor.github.io/is-labs/sl/weeks/04-api-design/) in [izvorna predloga](https://github.com/is-fri-2026/is-project-template). Matrika preverbe je v [poročilu](proposal-verification.md); uporaba Codexa v [dnevniku](ai-usage-log.md).
+Uporabljeni so [uradna delavnica](https://is-professor.github.io/is-labs/sl/weeks/03-proposal/), [zahteve](https://is-professor.github.io/is-labs/sl/project/requirements/), [rubrika](https://is-professor.github.io/is-labs/sl/project/rubrics/proposal/), [API navodila](https://is-professor.github.io/is-labs/sl/weeks/04-api-design/) in [izvorna predloga](https://github.com/is-fri-2026/is-project-template). Preverba predloga je v [poročilu](proposal-verification.md), zahtevani zapis uporabe orodij pa v [dnevniku](ai-usage-log.md).

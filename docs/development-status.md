@@ -1,91 +1,23 @@
 # Stanje razvoja FieldOps
 
-## Integracija za vmesni zagovor
+Stanje 29. novembra 2026. Predlog je sprejet, ADR 0001 pa potrjen v [Issue #15](https://github.com/is-fri-2026/fieldops-is/issues/15). Formalna integracija za vmesni zagovor je v [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29); ta ostane odprt do zagovora.
 
-Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
+| Področje | Stanje |
+|---|---|
+| Backend M1–M7 | V `main`: prijava in preverjanje uporabnika, Asset in Ticket CRUD, pravice obeh vlog, dodelitve, prehodi `OPEN` → `IN_PROGRESS` → `RESOLVED` ter zgodovina dogodkov. Spremembe prijav in dogodki se zapisujejo transakcijsko. |
+| Spletni vmesnik | Na veji `midterm`: prijava, odjava, oprema, prijave, dodelitve, statusi in časovnica. Privzeto uporablja pravi API na istem izvoru; mock se vklopi samo z `NEXT_PUBLIC_USE_MOCK_API=true`. |
+| Lokalna integracija | Po [preverjanju PR #29](midterm-defense.md) so na sveži izolirani PostgreSQL bazi uspeli migracija, seed in Playwright tok M1–M7 v Microsoft Edge brez mockov. |
+| Oblak | Backend teče na [Renderju](https://fieldops-is.onrender.com/) z bazo Neon. Ročni [CD zagon](https://github.com/is-fri-2026/fieldops-is/actions/runs/46309888837) je izvedel migracijo in sprožil namestitev; javne API poti so bile preverjene. Spletni vmesnik iz veje `midterm` še ni nameščen. |
+| Android, LLM, agent | Še niso izvedeni. |
 
-Phase 1–9 so združene v `main`. Phase 10 je dodal javno namestitev, integracijska veja pa Amarjev spletni vmesnik za M1–M7. Splet privzeto uporablja dejanski `/api` na istem izvoru; `NEXT_PUBLIC_USE_MOCK_API=true` je namenjen samo izoliranim odjemalskim testom. Dodani so prijava in odjava, pregledi opreme in prijav, ustvarjanje in urejanje, administratorsko dodeljevanje, statusna prehoda ter časovnica. Strežniške pravice in transakcije ostajajo v backendu. Poleg tega je izvedeno:
+## Preverjanje
 
-- Next.js App Router s strogim TypeScriptom in ESLintom;
-- validacija strežniškega `DATABASE_URL` z Zod;
-- Prisma 6 shema za User, Asset, Ticket, Assignment in TicketEvent;
-- začetna migracija z indeksi, tujimi ključi, enoličnostjo dodelitev in CHECK za `resolvedAt`;
-- ponovljiv insert-only seed z lokalnimi gesli in fiksnimi demo UUID;
-- ločena PostgreSQL 17 vsebnika `fieldops_dev` in `fieldops_test`;
-- javni `GET /health`, ki preveri bazo z `SELECT 1`;
-- saniran odgovor `application/problem+json` s statusom 503 ob nedosegljivi bazi;
-- enotski in integracijski testi ter GitHub Actions s PostgreSQL storitvijo.
+[CI za PR #29](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317854231) je uspešno izvedel dokumentacijske in aplikacijske validatorje, 52 testov s PostgreSQL, produkcijski build ter Docker smoke test. Lokalni Playwright preizkus s pravo bazo je opisan v [pripravi za zagovor](midterm-defense.md). Na Amarjevem računalniku ni Dockerja, zato je ta lokalni preizkus izvedel Luka; Amar mora znati potek sam razložiti in ga pred zagovorom prehoditi skupaj z njim.
 
-- `POST /api/auth/login` z Argon2id preverjanjem, JWT veljavnosti 30 minut in javnim uporabniškim DTO;
-- `GET /api/auth/me` s preverjanjem podpisa ter aktualne aktivnosti in vloge v bazi;
-- generične napake 400/401/403/422/429, omejitev telesa 16 KiB in prijavni limiter v pomnilniku;
-- varna skupna lokalna omejitev brez zaupanja poljubnemu `X-Forwarded-For`;
-- integracijski auth testi na ločeni testni bazi.
+## Naslednji koraki
 
-- pet strežniških operacij Asset CRUD na `/api/assets` in `/api/assets/{assetId}`;
-- branje za obe vlogi ter ustvarjanje, sprememba in brisanje samo za `admin`;
-- strogi DTO, normalizacija inventarne oznake, največ 16 KiB JSON in preverjena paginacija;
-- preslikava konfliktov UNIQUE/FK ter manjkajočih zapisov v 409/404;
-- enoten parser zahtev brez spremembe auth vedenja in izolirani integracijski testi Asset CRUD.
+1. Pregledati formalni PR #29 in oba predhodna PR-ja #26 ter #28. Obsežne splošne datoteke `.agents/skills/neon*` iz PR #28 preveriti glede potrebnosti za projekt.
+2. Pred zagovorom oba člana pokažeta M1–M7, pravice, zgodovino, teste in lokalni Docker zagon. PR #29 ostane odprt; tag `midterm` nastane po uspešnem zagovoru.
+3. Po vmesnem zagovoru nadaljevati z Androidom in QR, nato z LLM in agentom po [načrtu](proposal.md).
 
-- `GET` in `POST /api/tickets` ter `GET`, `PATCH` in `DELETE /api/tickets/{ticketId}`;
-- strogi Ticket DTO, paginacija ter filtra po statusu in opremi;
-- vidnost vseh neumaknjenih prijav za `admin` ter lastnih in dodeljenih prijav za `technician`;
-- ustvarjanje prijave za tehnika, urejanje odprte prijave za njenega avtorja ali administratorja in logični umik odprte nedodeljene prijave za administratorja;
-- zaklep vrstice in ponovna preverba uporabnika ter stanja znotraj transakcije;
-- atomski dogodki CREATED, UPDATED in DELETED ter integracijski testi Ticket CRUD.
-
-- `GET /api/technicians` za administratorjev seznam aktivnih tehnikov z obremenitvijo;
-- `POST /api/tickets/{ticketId}/assignments` za administratorsko dodelitev tehnika;
-- preverjanje aktivne vloge kandidata, stanja prijave in podvojenih dodelitev;
-- skupni zaklep vrstice Ticket ter ponovna preverba administratorja znotraj transakcije;
-- atomski zapis dodelitve in dogodka ASSIGNED ter integracijski testi dodeljevanja.
-
-- `POST /api/tickets/{ticketId}/status-changes` za prehoda `OPEN` → `IN_PROGRESS` → `RESOLVED`;
-- dovoljenje samo aktivnemu dodeljenemu tehniku ter zavrnitev ponovljenih ali nedovoljenih prehodov;
-- zaklep vrstice, ponovna preverba stanja in atomski zapis statusa, `resolvedAt` ter dogodka STATUS_CHANGED;
-- `GET /api/tickets/{ticketId}/events` s paginacijo in kronološkim vrstnim redom za administratorja ter dovoljene tehnike;
-- integracijski testi prehodov, sočasnih zahtev, pravic in zgodovine.
-
-- povezan integracijski tok z dejanskim Argon2id loginom, JWT in vsemi izvedenimi backend handlerji;
-- preverjanje Asset in Ticket toka od ustvarjanja do zaključka, zgodovine, obremenitve in konflikta tujega ključa;
-- testna PostgreSQL CHECK napaka pri zapisu dogodka ter preverjanje povrnitve ustvarjanja, urejanja, dodelitve, zaključka in umika;
-- odstranitev začasne omejitve in vseh Phase 8 fixture podatkov po testu.
-
-- večstopenjski Dockerfile z Node.js 22, Next.js standalone izhodom ter runtime podporo za Prisma in Argon2id;
-- opcijski BuildKit CA secret za varno lokalno gradnjo za TLS-prestrezajočim proxyjem brez izklopa preverjanja certifikatov;
-- lokalni Docker build in dejanski HTTP preizkus `GET /health`, `POST /api/auth/login` ter `GET /api/auth/me` proti razvojni PostgreSQL;
-- CI Docker build in smoke test proti izključno testni PostgreSQL;
-- stroga skripta za preverjanje neposredne Neon povezave in varovana ročna inicializacija prazne demo baze;
-- CD workflow, ki lahko po uspešnem CI aktualnega `main` izvede migracijo in sproži točno preverjeni Render deploy;
-- predlagani ADR 0003 za dostavo, migracije in omejitve brezplačnih storitev.
-
-Phase 10 je dodal in dejansko preveril:
-
-- Neon projekt z vejo `production`, namensko bazo `fieldops`, aktualno začetno migracijo in enkratno inicializacijo treh demo uporabnikov, treh sredstev ter treh prijav;
-- Render Docker Web Service na <https://fieldops-is.onrender.com> s pooled aplikacijsko povezavo in javnim `GET /health`;
-- GitHub secrets `NEON_DIRECT_URL` in `RENDER_DEPLOY_HOOK` ter omogočeno spremenljivko `FIELDOPS_DEPLOY_ENABLED`, preverjene samo po prisotnosti oziroma stanju brez izpisa vrednosti;
-- ročno sprožen [CD run](https://github.com/is-fri-2026/fieldops-is/actions/runs/46309888837) za `main` commit `46dc6fe`, ki je uspešno izvedel `prisma migrate deploy` in Renderju predal zahtevo za ta commit;
-- javno prijavo vlog `admin` in `technician`, `/api/auth/me`, tri sredstva, tri administratorske prijave in dve tehniku vidni prijavi;
-- zavrnitev zahteve brez JWT z 401 ter tehnikovega pisanja opreme s 403;
-- prijavno omejitev z odgovorom 429 in glavo `Retry-After`; spreminjanje ponarejenega `X-Forwarded-For` omejitve ni obšlo, zato brez dokumentirane ingress verige ohranjamo varno skupno vedro in ne povečujemo `AUTH_TRUST_PROXY_HOPS`;
-- rotacijo treh močnih demo gesel; shranjena so samo v lokalni, z Windows DPAPI zaščiteni datoteki zunaj repozitorija in niso bila izpisana v dokumentacijo ali dnevnike.
-
-Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Veja `midterm` združuje spletne odjemalske tokove M1–M7 z backendom. Na praznem izoliranem Compose projektu so uspeli migracija, insert-only seed, healthcheck in dejanski Playwright preizkus v Microsoft Edge brez mockov; preverjene so bile obe vlogi, M1–M7 ter pričakovane zavrnitve 401, 403, 404 in 409. Android, QR, LLM in agent še niso izvedeni. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
-
-## Lastništvo in sodelovanje
-
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni; odprta ostajata skupna potrditev ADR 0003 ter spremljanje omejitev brezplačnih okolij.
-
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Na tej veji je spletni vmesnik za M1–M7 dodan in dejansko preverjen z lokalnim API-jem ter PostgreSQL; odprta ostajata pregled formalnega vmesnega PR in individualni zagovor obeh članov.
-
-Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
-
-## Sledenje
-
-- [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14): profesorjeve usmeritve.
-- [Issue #15](https://github.com/is-fri-2026/fieldops-is/issues/15): dokumentacija in potrjene arhitekturne odločitve.
-- [Issue #16](https://github.com/is-fri-2026/fieldops-is/issues/16): poenostavitev osnovnega sistema.
-- [Issue #17](https://github.com/is-fri-2026/fieldops-is/issues/17): časovnica in mejniki.
-
-Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) povezuje oba izvedbena PR-ja in je dodeljen uporabniku `is-professor`; [CI run 46317574252](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317574252) je zelen. Lokalna končna integracija potrjuje 52 testov, produkcijski build, Docker Compose ter dejanski brskalniški tok M1–M7. Ločeni javni HTTP preizkus Phase 10 potrjuje opisane backend poti; Android, QR, LLM in agent še niso izvedeni. PR pred uspešnim zagovorom ostane odprt in taga `midterm` ne ustvarimo.
+Luka vodi podatkovni model, backend, varnost, API teste, Docker in oblak. Amar vodi splet, Android, LLM, agenta in odjemalske teste. Arhitekturo, integracijo, dokumentacijo, pregled kode in zagovor opravita skupaj. ADR 0002 in ADR 0003 sta še predlagana do skupne potrditve.

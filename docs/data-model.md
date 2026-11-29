@@ -102,7 +102,7 @@ Indeksi: `Ticket(assetId, createdAt)`, `Ticket(reporterId, createdAt)`, `Ticket(
 | M7 | TicketEvent, actorId, changes in stabilni časi |
 | S1–S3 | QR iz Asset.id; LLM enum brez nove tabele; obremenitev iz dodelitev in običajna potrjena dodelitev |
 
-Ponovljivi seed vsebuje en admin in dva technician računa, tri naprave ter prijave vseh treh statusov z dodelitvami in dogodki. Uporablja izmišljene podatke, e-pošte v `.test`, fiksne demo UUID in gesla iz lokalnega okolja. Phase 2 zagotavlja samo obstojnost in podatkovne omejitve; normalizacijo vhodov, preverjanje vlog ter dovoljene prehode statusa bodo pozneje uveljavile storitve.
+Ponovljivi seed vsebuje en admin in dva technician računa, tri naprave ter prijave vseh treh statusov z dodelitvami in dogodki. Uporablja izmišljene podatke, e-pošte v `.test`, fiksne demo UUID in gesla iz lokalnega okolja. Strežniške storitve preverjajo vhodne podatke in vloge ter dovoljujejo samo predvidene prehode statusa.
 
 ## Poznejše nadgradnje
 
