@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Integracijska veja dodaja prijavni UI, odjavo ter Asset in Ticket UI; brskalniški tok s pravim lokalnim API-jem in PostgreSQL je treba preveriti na končni integrirani veji. Android in AI še nista implementirana. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Veja `midterm` združuje prijavni UI, odjavo ter Asset in Ticket UI z backendom; celotni M1–M7 so preverjeni v Microsoft Edge proti izoliranemu lokalnemu PostgreSQL in Docker Compose okolju. Android in AI še nista implementirana. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
 
 ## Sklad
 
@@ -10,8 +10,8 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 
 ## Struktura in ukazi
 
-- `src/app/`: Next.js App Router in Route Handlers; tehnični `/health` je izveden, Amar pa je nosilec prihodnjega spletnega vmesnika.
-- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija, izvedena storitev Asset in prihodnje poslovne storitve REST.
+- `src/app/`: Next.js App Router, izvedeni Route Handlers in spletni vmesnik za M1–M7; tehnični `/health` preverja bazo.
+- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija ter izvedene storitve Asset, Ticket, Assignment in TicketEvent.
 - `mobile/`: rezervirano za Expo Android.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.

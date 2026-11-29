@@ -1,3 +1,8 @@
+# Local-only development and midterm demonstration. Render uses Dockerfile directly.
+x-local-database: &local-database
+  DATABASE_URL: postgresql://fieldops:fieldops_dev@postgres-dev:5432/fieldops_dev?schema=public
+  DIRECT_URL: postgresql://fieldops:fieldops_dev@postgres-dev:5432/fieldops_dev?schema=public
+
 services:
   postgres-dev:
     image: postgres:17-alpine
@@ -6,7 +11,7 @@ services:
       POSTGRES_USER: fieldops
       POSTGRES_PASSWORD: fieldops_dev
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${FIELDOPS_DEV_DB_PORT:-5432}:5432"
     volumes:
       - postgres-dev-data:/var/lib/postgresql/data
     healthcheck:
@@ -14,6 +19,7 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+      start_period: 180s
 
   postgres-test:
     image: postgres:17-alpine
@@ -22,7 +28,7 @@ services:
       POSTGRES_USER: fieldops
       POSTGRES_PASSWORD: fieldops_test
     ports:
-      - "5433:5432"
+      - "127.0.0.1:${FIELDOPS_TEST_DB_PORT:-5433}:5432"
     volumes:
       - postgres-test-data:/var/lib/postgresql/data
     healthcheck:
@@ -30,6 +36,50 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+      start_period: 180s
+
+  migrate:
+    # The existing build stage contains Prisma CLI and migration files.
+    build:
+      context: .
+      target: build
+    user: node
+    environment: *local-database
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+    command: ["./node_modules/.bin/prisma", "migrate", "deploy"]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      <<: *local-database
+      PORT: "3000"
+      AUTH_TRUST_PROXY_HOPS: "0"
+    depends_on:
+      postgres-dev:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${FIELDOPS_WEB_PORT:-3000}:3000"
+    # Generate a local-only signing key in memory on every container start.
+    # No key is committed or read from the cloud environment. Sessions expire on restart.
+    command:
+      - sh
+      - -ec
+      - |
+        export JWT_SIGNING_KEY="$$(node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))')"
+        exec node server.js
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(async r=>{process.exit(r.ok&&(await r.json()).status==='ok'?0:1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
 
 volumes:
   postgres-dev-data:

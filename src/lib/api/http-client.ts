@@ -49,7 +49,7 @@ export class HttpFieldOpsClient implements FieldOpsClient {
 
   constructor(
     baseUrl = "",
-    private readonly fetchImplementation: FetchImplementation = fetch,
+    private readonly fetchImplementation: FetchImplementation = (input, init) => fetch(input, init),
   ) {
     this.baseUrl = trimTrailingSlash(baseUrl);
   }

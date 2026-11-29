@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FieldOpsApiError, HttpFieldOpsClient } from "./http-client";
 import type { LoginResult, PageResult, Asset } from "./types";
 
@@ -12,6 +12,21 @@ const session: LoginResult = {
 const emptyAssets: PageResult<Asset> = { items: [], total: 0, page: 1, pageSize: 20 };
 
 describe("HttpFieldOpsClient", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("privzetega brskalniškega fetch ne kliče kot metodo API odjemalca", async () => {
+    const browserFetch = vi.fn(function (this: unknown) {
+      if (this instanceof HttpFieldOpsClient) throw new TypeError("Illegal invocation");
+      return Promise.resolve(new Response(JSON.stringify(emptyAssets), { status: 200 }));
+    });
+    vi.stubGlobal("fetch", browserFetch);
+    const client = new HttpFieldOpsClient();
+
+    await expect(client.listAssets()).resolves.toEqual(emptyAssets);
+  });
+
   it("shrani prijavni žeton samo v pomnilnik in ga pošlje pri zaščitenem klicu", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

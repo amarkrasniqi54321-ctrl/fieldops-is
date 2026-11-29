@@ -13,15 +13,15 @@ Repozitorij: <https://github.com/is-fri-2026/fieldops-is>.
 
 Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba sodelujeva pri arhitekturi, integraciji, dokumentaciji, pregledovanju kode in zagovoru. Ob tedenskem pregledu primerjava obremenitev in po potrebi prerazporediva naloge.
 
-## Spletni vmesnik na integracijski veji
+## Spletni vmesnik in vmesna integracija
 
-Veja `feature/amar-main-integration` povezuje spletni vmesnik z izvedenim API. Privzeto uporablja pravi API na istem izvoru. Lokalni `.env` potrebuje podatkovno bazo, JWT ključ in seed gesla, kot je opisano spodaj. Za ločene Playwright teste se mock vklopi z `NEXT_PUBLIC_USE_MOCK_API=true`; aplikacija v tem načinu pokaže demo računa. V pravem načinu se prijavimo s seed računom, na primer `admin@fieldops.test` ali `tehnik1@fieldops.test`, in geslom, nastavljenim v `.env`. Seje so trenutno v pomnilniku zavihka; po osvežitvi strani se je treba prijaviti znova.
+Veja `midterm` povezuje spletni vmesnik z izvedenim API. Privzeto uporablja pravi API na istem izvoru. Lokalni `.env` potrebuje podatkovno bazo, JWT ključ in seed gesla, kot je opisano spodaj. Za ločene Playwright teste se mock vklopi z `NEXT_PUBLIC_USE_MOCK_API=true`; aplikacija v tem načinu pokaže demo računa. V pravem načinu se prijavimo s seed računom, na primer `admin@fieldops.test` ali `tehnik1@fieldops.test`, in geslom, nastavljenim v `.env`. Seje so trenutno v pomnilniku zavihka; po osvežitvi strani se je treba prijaviti znova.
 
-`npm run test:e2e` zažene odjemalske scenarije z mockom. `npm run validate` zahteva testno PostgreSQL bazo. Lokalno preverjanje je izvedlo TypeScript, ESLint, produkcijski build, 23 enotskih testov in 7 namiznih Playwright scenarijev; CI na PR #26 je uspešno izvedel 51 testov s PostgreSQL. Brskalniški potek s pravim API-jem in bazo še ni preverjen.
+`npm run test:e2e` zažene odjemalske scenarije z mockom. `npm run validate` zahteva testno PostgreSQL bazo. Končna lokalna integracija je uspešno izvedla 52 testov s PostgreSQL in produkcijski build. Ločen Playwright smoke test v Microsoft Edge je brez mockov prek lokalnega Docker Compose okolja preveril obe vlogi in celoten tok M1–M7.
 
-## Stanje projekta na main pred integracijo
+## Stanje integracije za vmesni zagovor
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1–8 izvajajo temelj, petentitetni model, avtentikacijo, Asset in Ticket API, dodeljevanje, prehode statusov, zgodovino ter povezane integracijske teste. Phase 9 je dodal produkcijski Docker image in nadzorovan CD. V Phase 10 smo povezali Neon in Render, izvedli migracijo ter demo inicializacijo in javni backend preverili na <https://fieldops-is.onrender.com>. Uporabniški vmesnik, odjava, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1–8 izvajajo temelj, petentitetni model, avtentikacijo, Asset in Ticket API, dodeljevanje, prehode statusov, zgodovino ter povezane integracijske teste. Phase 9 je dodal produkcijski Docker image in nadzorovan CD. V Phase 10 smo povezali Neon in Render, izvedli migracijo ter demo inicializacijo in javni backend preverili na <https://fieldops-is.onrender.com>. Veja `midterm` dodaja uporabniški vmesnik in odjavo ter je lokalno preverjena za M1–M7; Android, QR, LLM in agent še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -53,6 +53,8 @@ npm run dev
 ```
 
 Vsebnike po delu varno ustavimo z `docker compose down`. Ukaz namenoma ne uporablja `-v`, zato razvojni podatki ostanejo v lokalnih volumnih.
+
+Za ponovljiv vmesni zagon celotnega lokalnega sklada uporabimo `docker compose up --build`: Compose zažene obe bazi, na prazni razvojni bazi izvede migracije in nato zažene zdrav aplikacijski vsebnik. Demo seed, izolirani brskalniški preizkus in varno čiščenje so opisani v [navodilih za vmesni zagovor](docs/midterm-defense.md).
 
 ## Produkcijski Docker image
 

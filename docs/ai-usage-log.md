@@ -37,6 +37,8 @@
 
 | 2026-11-29 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex | Pregledati PR #26 glede razumljivosti kode in trditev v besedilu; popraviti prikaz napake pri nalaganju opreme ter odstraniti neutemeljeno trditev »100 %« na prijavni strani. | Spremenjena sta samo Amarjeva zaslona. TypeScript, ESLint in 16 odjemalskih testov so uspeli; polni brskalniški tok s pravo bazo ostaja za preizkus po objavi. Dnevnik uporabe AI ostaja nespremenjeno resničen. |
 
+| 2026-11-29 | Luka Sveti (@luka1222424) | Codex, Docker Compose, Playwright in GitHub CLI | Integrirati pripravljeni arhiv za vmesni zagovor, uskladiti odprta backend in spletna PR-ja ter preveriti M1–M7 v resničnem lokalnem okolju. | Codex je pripravljene datoteke prenesel brez ponovne generacije in obe zgodovini združil na ločeni veji `midterm`, ne v `main`. Svež izolirani Compose je razkril prekratek začetni healthcheck PostgreSQL in nepravilno vezavo brskalniškega `fetch`; popravljena sta bila samo ta konkretna problema, za `fetch` pa je dodan regresijski test. Migracija, seed, health, 52 testov, build in dejanski Edge tok M1–M7 so uspeli brez mockov. To ni človeški pregled, uspešen zagovor ali dovoljenje za merge formalnega PR-ja oziroma tag. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov
