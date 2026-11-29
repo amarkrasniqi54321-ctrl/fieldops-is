@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.test.example
 appsettings.*.local.json
 secrets.json
 local.properties
@@ -13,12 +14,14 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# Generated documentation tooling and planned application output
+# Generated documentation tooling and application output
 node_modules/
 .next/
 dist/
+out/
 coverage/
 __pycache__/
 .expo/
 *.log
+*.tsbuildinfo
 artifacts/

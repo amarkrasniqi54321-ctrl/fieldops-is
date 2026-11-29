@@ -1,6 +1,6 @@
 # Predlog projekta: FieldOps
 
-**Informacijski sistemi, UL FRI, 2026/27 · predlog odobren v PR #12.** Po [profesorjevih povratnih informacijah](https://github.com/is-fri-2026/fieldops-is/issues/14) najprej izvedemo M1–M7. Dokument opisuje načrtovane funkcije; aplikacija še ni implementirana.
+**Informacijski sistemi, UL FRI, 2026/27 · predlog odobren v PR #12.** Po [profesorjevih povratnih informacijah](https://github.com/is-fri-2026/fieldops-is/issues/14) najprej izvedemo M1–M7. Dokument opisuje načrtovane funkcije; trenutno je izveden samo tehnični temelj Phase 1 z javnim `/health`, stanje pa vodimo v [pregledu razvoja](development-status.md).
 
 ## Problem in ciljni uporabniki
 

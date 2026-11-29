@@ -1,6 +1,6 @@
 # Načrt preverjanja API in odjemalcev
 
-Izvedljivi testi aplikacije še ne obstajajo. Trenutni `npm run validate` preveri dokumentacijo in pogodbo OpenAPI.
+Izvedljivi testi v `tests/` trenutno pokrivajo validacijo okolja, poizvedbo `SELECT 1` ter odgovora 200/503 javnega `/health` z ločeno testno bazo. `npm run validate` poleg njih preveri dokumentacijo, OpenAPI, TypeScript in ESLint. Spodaj je načrt dodatnih testov za še neizvedene zgodbe M1–M7 in poznejše odjemalce.
 
 ## Jedro M1–M7: do vmesnega zagovora v 8. tednu
 

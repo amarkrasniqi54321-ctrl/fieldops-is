@@ -1,0 +1,36 @@
+services:
+  postgres-dev:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fieldops_dev
+      POSTGRES_USER: fieldops
+      POSTGRES_PASSWORD: fieldops_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fieldops -d fieldops_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  postgres-test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: fieldops_test
+      POSTGRES_USER: fieldops
+      POSTGRES_PASSWORD: fieldops_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-test-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fieldops -d fieldops_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-dev-data:
+  postgres-test-data:

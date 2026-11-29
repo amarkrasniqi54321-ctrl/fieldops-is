@@ -13,6 +13,7 @@
 |---|---|---|---|---|
 | 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Pregled PR #12, Issue #14 in celotnega repozitorija; uskladitev slovenskega besedila, razdelitve dela, osnovnega modela/API, agentove potrditve, časovnice in Issues; preverba uradnih brezplačnih kvot. | Codex opravi tehnično samopreverbo s pogodbenimi validatorji in pregledom razlik. To ni nov človeški pregled drugega člana ali dokaz delovanja aplikacije. Status ADR ostane proposed brez potrditve obeh članov. |
 | 2026-11-28 | Luka Sveti (@luka1222424) | Codex in GitHub CLI | Po zaključenih potrditvenih merilih v Issue #15 uskladiti aktivne reference na Render, Neon in Groq ter ADR 0001 označiti kot accepted. | Preverjena so bila označena merila v Issue #15; ločenih komentarjev članov ni bilo. Codex je spremenil dokumentacijo in preveril njen diff, ne pa delovanja še neimplementiranih storitev. |
+| 2026-11-28 | Luka Sveti (@luka1222424) | Codex, GitHub CLI in lokalna razvojna orodja | Združiti potrjeni predlog, označiti merge commit in začeti Phase 1: Next.js temelj, dve lokalni bazi, Prisma, `GET /health`, testi in CI. | Uporabnik je naročil izvedbo. RED/GREEN teste, obe povezavi `SELECT 1`, odgovora 200/503, validacijo in build je izvedel Codex; to ni človeški pregled drugega člana niti dokaz še neizvedenih funkcij M1–M7. |
 
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 

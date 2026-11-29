@@ -2,22 +2,23 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. FieldOps podpira prijavo okvare opreme, dodelitev tehnikov in zgodovino. Trenutno obstajata dokumentacija in njeno preverjanje; aplikacija še ni implementirana. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. FieldOps podpira prijavo okvare opreme, dodelitev tehnikov in zgodovino. Phase 1 vsebuje Next.js temelj, Prisma povezavo, ločeni lokalni bazi, `GET /health`, teste in CI. Model, avtentikacija, CRUD, spletne funkcije, Android in AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
 
 ## Sklad
 
-Načrtovane različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4, Expo SDK 54 z njegovim združljivim React Native. Točne različice in testni ogrodji Vitest/Playwright se zaklenejo ob implementaciji. LLM: Groq API prek strežniškega adapterja; model iz konfiguracije se ponovno preveri pred implementacijo. Trenutne točne različice dokumentacijskih orodij so v `package.json` in `package-lock.json`.
+Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4, Expo SDK 54 z njegovim združljivim React Native. Točne trenutno nameščene različice, vključno z Vitest in ESLint, so v `package.json` in `package-lock.json`. LLM: Groq API prek strežniškega adapterja; model iz konfiguracije se ponovno preveri pred implementacijo.
 
 ## Struktura in ukazi
 
-- `src/`: rezervirano za splet, Route Handlers, storitve in dostop do podatkov.
+- `src/app/`: Next.js App Router in Route Handlers; tehnični `/health` je izveden, Amar pa je nosilec prihodnjega spletnega vmesnika.
+- `src/server/`: Lukov strežniški del; konfiguracija, Prisma, poslovne storitve, REST in pozneje avtentikacija.
 - `mobile/`: rezervirano za Expo Android.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.
-- `api-tests/`: načrt preverjanja API; izvedljivi testi še ne obstajajo.
+- `tests/`: izvedljivi enotski in integracijski testi; `api-tests/` ostaja načrt širšega preverjanja API.
 - `scripts/validate-docs.mjs`: struktura, lokalne povezave in Mermaid.
-- Namestitev orodij: `npm ci`; preverjanje: `npm run validate`.
-- Zagon/testi aplikacije: še niso na voljo; ne uporabljaj izmišljenih ukazov.
+- Namestitev: `npm ci`; bazi: `docker compose up -d --wait postgres-dev postgres-test`; Prisma: `npm run prisma:generate`.
+- Preverjanje: `npm run validate`, `npm run build` in `git diff --check`; razvoj: `npm run dev`.
 
 ## Pravila izvedbe
 
@@ -32,6 +33,8 @@ Načrtovane različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, Post
 - Aplikacijske vedenjske spremembe zahtevajo poslovne enotske in API integracijske teste. Testi LLM so brez zunanjih klicev.
 - Pomembno uporabo UI zabeleži v `docs/ai-usage-log.md`. Ne simuliraj prispevka, commita ali pregleda drugega člana.
 - Ne implementiraj nenačrtovanih funkcij. PR združi in tag ustvari samo ob izrecnem pooblastilu uporabnika ter po pregledu in uspešnem CI; ne uporabljaj force pusha ali prepisovanja prispevkov.
+- Pred začetkom dela izvedi `git fetch origin --prune --tags`, preveri aktualni `main`, delovno drevo in odprte PR-je. Ne spreminjaj datotek drugega nosilca brez uskladitve.
+- Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, `tests/api/`, `tests/db/`, `compose.yaml` in CI. Amar je nosilec spletnih komponent, `mobile/`, `src/server/ai/` ter odjemalskih in AI testov. Skupne datoteke (`src/app/`, pogodbe in dokumentacija) zahtevajo pregled obeh pri vsebinskem prekrivanju.
 
 ## Obseg, nosilci in časovnica
 
