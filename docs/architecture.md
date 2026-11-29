@@ -48,11 +48,11 @@ REST je design-first; [OpenAPI](api/openapi.yaml) določa DTO. Izvedeni so `/hea
 ## Avtentikacija in avtorizacija
 
 - Seed računi, brez registracije/ponastavitve gesel. Argon2id za gesla. Prijava vrne podpisan JWT (sub, iat, exp, iss, aud), 30 minut; strežnik določi algoritem/ključ. Brez refresh žetona; ob poteku ponovna prijava.
-- Splet shrani JWT samo v pomnilnik, Android v Expo SecureStore. Odjava ga odstrani; izdan JWT ostane veljaven do poteka. Vsaka zahteva preveri aktualni User.active in role v bazi, zato deaktivacija učinkuje takoj.
+- Splet shrani JWT samo v pomnilnik; načrtovani Android ga bo hranil v Expo SecureStore. Odjava ga odstrani; izdan JWT ostane veljaven do poteka. Vsaka zahteva preveri aktualni User.active in role v bazi, zato deaktivacija učinkuje takoj.
 - Strežnik ne zaupa vlogi, reporterId, statusu ali actorId iz objekta. JWT preveri kriptografsko in po issuer/audience/exp; vhodni DTO imajo `additionalProperties: false`. Tuja podrobnost vrne 404; prepovedana operacija 403; brez prijave 401.
 - Admin upravlja opremo/dodelitve, bere vse in ureja odprte prijave. Technician prijavlja, bere lastne/dodeljene in ureja lastne odprte. Status spremeni samo dodeljeni tehnik; [matrika](proposal.md).
 - JWT v Authorization headerju, ne v URL. Splet/API isti origin; razvojni origin na točni allowlisti, brez `*` s poverilnicami. Android ima isto avtentikacijo; CORS ni meja avtorizacije. Ni samodejno priloženih auth cookies.
-- Prijava sprejme JSON do 16 KiB in uporablja generične napake brez stack trace ali SQL. Omejitev petih poskusov na minuto je v pomnilniku ene instance. Brez preverjene proxy verige uporablja skupni ključ; pred javno namestitvijo preverimo Render ingress in ponarejen `X-Forwarded-For`, nato nastavimo `AUTH_TRUST_PROXY_HOPS`. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
+- Prijava sprejme JSON do 16 KiB in uporablja generične napake brez stack trace ali SQL. Omejitev petih poskusov na minuto je v pomnilniku ene instance. Lokalno in na Renderju je `AUTH_TRUST_PROXY_HOPS=0`, zato vse zahteve delijo isto omejitev in ponarejen `X-Forwarded-For` ne omogoči obvoda. Omejitev po odjemalcu bi zahtevala preverjeno proxy verigo. Transakcije s ponovnim preverjanjem stanja in UNIQUE varujejo poslovno integriteto; parametrizirane poizvedbe prek Prisma.
 
 ## Funkciji UI
 

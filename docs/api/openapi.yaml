@@ -3,7 +3,7 @@ info:
   title: FieldOps REST API
   version: 0.1.0
   description: |
-    Pogodba FieldOps; izvedeni so GET /health, POST /api/auth/login, GET /api/auth/me, osnovni CRUD za Asset in Ticket, seznam in dodelitev tehnikov, prehodi statusov ter branje dogodkov. UI in druge operacije so še načrtovani.
+    Pogodba FieldOps; izvedeni so GET /health, POST /api/auth/login, GET /api/auth/me, osnovni CRUD za Asset in Ticket, seznam in dodelitev tehnikov, prehodi statusov ter branje dogodkov. Android in AI operacije so še načrtovane.
     Dve vlogi: admin in technician.
     JWT 30 minut; pri vsaki zahtevi se preverita aktualna aktivnost in vloga v bazi.
     Neznana polja DTO so zavrnjena. Napačen JSON je 400, neveljavna shema 422,
@@ -57,8 +57,8 @@ paths:
       description: |
         Generičen 401 ne razkrije obstoja računa; telo je omejeno na 16 KiB in refresh toka ni.
         Omejitev je pet poskusov na minuto na odjemalca samo v preverjenem proxy okolju.
-        Lokalno velja varna skupna omejitev. Pred javno namestitvijo preverimo dejansko Render ingress verigo,
-        tudi s ponarejenim X-Forwarded-For, in šele nato nastavimo točno število zaupanja vrednih hopov.
+        Lokalno in na Renderju je AUTH_TRUST_PROXY_HOPS=0, zato vse zahteve delijo isto omejitev.
+        Odjemalčevemu X-Forwarded-For ne zaupamo; omejitev po odjemalcu zahteva prej preverjeno proxy verigo.
         Omejitev je v pomnilniku ene instance, ni porazdeljena in se ob ponovnem zagonu ponastavi.
       security: []
       requestBody:
