@@ -15,7 +15,7 @@ Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba
 
 ## Stanje projekta
 
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 pa dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7. Uporabniški vmesnik, odjava, Android in AI še niso implementirani.
+Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7, Phase 8 pa povezan integracijski tok backenda in preverjanje transakcijske povrnitve. Uporabniški vmesnik, odjava, Android in AI še niso implementirani.
 
 Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
 
@@ -100,4 +100,4 @@ Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabn
 | [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–7, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–8, lastništvo ter naslednji koraki |
