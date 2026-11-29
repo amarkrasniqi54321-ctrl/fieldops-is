@@ -5,7 +5,9 @@ const browserChannel = process.env.PLAYWRIGHT_CHANNEL;
 export default defineConfig({
   testDir: "./tests/e2e",
   outputDir: "artifacts/playwright",
-  fullyParallel: true,
+  fullyParallel: false,
+  workers: 2,
+  timeout: 45_000,
   reporter: "list",
   use: {
     baseURL: "http://127.0.0.1:3000",

@@ -8,8 +8,10 @@ import type {
   PageResult,
   ProblemDetails,
   Ticket,
+  TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketUpdate,
 } from "./types";
 
 type FetchImplementation = typeof fetch;
@@ -87,8 +89,23 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<PageResult<Ticket>>(`/api/tickets?${query.toString()}`);
   }
 
+  createTicket(input: TicketCreate): Promise<Ticket> {
+    return this.request<Ticket>("/api/tickets", { method: "POST", body: JSON.stringify(input) });
+  }
+
   getTicket(ticketId: string): Promise<Ticket> {
     return this.request<Ticket>(`/api/tickets/${encodeURIComponent(ticketId)}`);
+  }
+
+  updateTicket(ticketId: string, input: TicketUpdate): Promise<Ticket> {
+    return this.request<Ticket>(`/api/tickets/${encodeURIComponent(ticketId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    });
+  }
+
+  deleteTicket(ticketId: string): Promise<void> {
+    return this.request<void>(`/api/tickets/${encodeURIComponent(ticketId)}`, { method: "DELETE" });
   }
 
   listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {

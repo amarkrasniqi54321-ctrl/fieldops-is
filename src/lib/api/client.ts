@@ -6,8 +6,10 @@ import type {
   LoginResult,
   PageResult,
   Ticket,
+  TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketUpdate,
 } from "./types";
 
 export interface FieldOpsClient {
@@ -18,6 +20,9 @@ export interface FieldOpsClient {
   updateAsset(assetId: string, input: AssetUpdate): Promise<Asset>;
   deleteAsset(assetId: string): Promise<void>;
   listTickets(filters?: TicketFilters): Promise<PageResult<Ticket>>;
+  createTicket(input: TicketCreate): Promise<Ticket>;
   getTicket(ticketId: string): Promise<Ticket>;
+  updateTicket(ticketId: string, input: TicketUpdate): Promise<Ticket>;
+  deleteTicket(ticketId: string): Promise<void>;
   listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>>;
 }

@@ -65,3 +65,38 @@ test("tehnik ne vidi skrbniških kontrol opreme", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Uredi" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Izbriši" })).toHaveCount(0);
 });
+
+test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, testInfo) => {
+  const title = `E2E okvara ${testInfo.project.name}`;
+  const updatedTitle = `${title} posodobljena`;
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: "+ Nova prijava" }).click();
+
+  await page.getByRole("button", { name: "Oddaj prijavo" }).click();
+  await expect(page.getByText("Naslov mora imeti vsaj 3 znake.")).toBeVisible();
+  await page.getByLabel("Naslov").fill(title);
+  await page.getByLabel("Opis težave").fill("Naprava se med delovanjem nepričakovano ustavi.");
+  await page.getByLabel("Prioriteta").selectOption("HIGH");
+  await page.getByLabel("Kategorija").selectOption("ELECTRICAL");
+  await page.screenshot({ path: `artifacts/fieldops-ticket-form-${testInfo.project.name}.png`, fullPage: true });
+  await page.getByRole("button", { name: "Oddaj prijavo" }).click();
+
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await page.getByRole("button", { name: "Uredi prijavo" }).click();
+  await page.getByLabel("Naslov").fill(updatedTitle);
+  await page.getByRole("button", { name: "Shrani prijavo" }).click();
+  await expect(page.getByRole("heading", { name: updatedTitle })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("posodobljena");
+
+  await page.getByRole("button", { name: "Odjava" }).click();
+  await page.getByRole("button", { name: /Skrbnik/ }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: new RegExp(updatedTitle) }).click();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Umakni prijavo" }).click();
+  await expect(page.getByRole("heading", { name: "Prijave okvar" })).toBeVisible();
+  await expect(page.getByText(updatedTitle)).toHaveCount(0);
+});

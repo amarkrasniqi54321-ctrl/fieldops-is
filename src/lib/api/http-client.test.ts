@@ -89,4 +89,34 @@ describe("HttpFieldOpsClient", () => {
     expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/assets/${asset.id}`);
     expect(fetchMock.mock.calls[1]?.[1]?.method).toBe("DELETE");
   });
+
+  it("pošlje Ticket create in delete brez reporterId ali statusa v vhodu", async () => {
+    const ticket = {
+      id: "e6294585-e139-4578-9a0c-a29506cb2731",
+      assetId: "fc6e502f-3a89-414d-9831-667938c897c9",
+      reporterId: "421b50a5-3e84-42f0-889a-2e098ca22a31",
+      title: "Testna prijava",
+      description: "Dovolj dolg opis testne prijave.",
+      priority: "MEDIUM" as const,
+      category: "OTHER" as const,
+      status: "OPEN" as const,
+      assignedTechnicianIds: [],
+      createdAt: "2026-11-29T08:00:00.000Z",
+      updatedAt: "2026-11-29T08:00:00.000Z",
+      resolvedAt: null,
+    };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(ticket), { status: 201 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    const client = new HttpFieldOpsClient("", fetchMock);
+
+    await client.createTicket({ assetId: ticket.assetId, title: ticket.title, description: ticket.description });
+    await client.deleteTicket(ticket.id);
+
+    const createBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+    expect(createBody).not.toHaveProperty("reporterId");
+    expect(createBody).not.toHaveProperty("status");
+    expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/tickets/${ticket.id}`);
+  });
 });

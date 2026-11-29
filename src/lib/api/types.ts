@@ -56,6 +56,21 @@ export interface Ticket {
   resolvedAt: string | null;
 }
 
+export interface TicketCreate {
+  assetId: string;
+  title: string;
+  description: string;
+  priority?: Priority;
+  category?: Category;
+}
+
+export interface TicketUpdate {
+  title?: string;
+  description?: string;
+  priority?: Priority;
+  category?: Category;
+}
+
 export type TicketEventType =
   | "CREATED"
   | "UPDATED"

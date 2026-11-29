@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MockFieldOpsClient } from "./mock-client";
+import { MockFieldOpsClient, mockAssets } from "./mock-client";
 
 describe("MockFieldOpsClient", () => {
   const client = new MockFieldOpsClient();
@@ -37,5 +37,25 @@ describe("MockFieldOpsClient", () => {
 
     await client.deleteAsset(created.id);
     await expect(client.deleteAsset(created.id)).rejects.toThrow("Naprava ne obstaja.");
+  });
+
+  it("creates, updates and logically deletes a ticket with events", async () => {
+    const ticketClient = new MockFieldOpsClient();
+    await ticketClient.login({ email: "tech@fieldops.local", password: "demo" });
+    const created = await ticketClient.createTicket({
+      assetId: mockAssets[0].id,
+      title: "Testna prijava",
+      description: "Dovolj dolg opis za preverjanje prijave.",
+    });
+    expect(created.status).toBe("OPEN");
+    expect((await ticketClient.listTicketEvents(created.id)).items[0]?.eventType).toBe("CREATED");
+
+    const updated = await ticketClient.updateTicket(created.id, { title: "Posodobljena testna prijava" });
+    expect(updated.title).toBe("Posodobljena testna prijava");
+    expect((await ticketClient.listTicketEvents(created.id)).items.at(-1)?.eventType).toBe("UPDATED");
+
+    await ticketClient.login({ email: "admin@fieldops.local", password: "demo" });
+    await ticketClient.deleteTicket(created.id);
+    await expect(ticketClient.getTicket(created.id)).rejects.toThrow("Prijava ne obstaja");
   });
 });

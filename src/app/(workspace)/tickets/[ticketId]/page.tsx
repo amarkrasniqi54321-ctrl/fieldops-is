@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeading } from "@/components/page-heading";
+import { useAuth } from "@/components/auth-provider";
 import { ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
+import { TicketForm, type TicketFormValues } from "@/components/ticket-form";
 import { fieldOpsClient, type Asset, type Ticket, type TicketEvent } from "@/lib/api";
 import { formatCategory, formatDateTime, formatEvent } from "@/lib/format";
 
@@ -16,9 +18,15 @@ interface TicketDetailData {
 }
 
 export default function TicketDetailPage() {
+  const { session } = useAuth();
   const params = useParams<{ ticketId: string }>();
+  const router = useRouter();
   const [data, setData] = useState<TicketDetailData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [mutationError, setMutationError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -47,6 +55,43 @@ export default function TicketDetailPage() {
   }
   if (!data) return <LoadingState label="Nalagam podrobnosti prijave …" />;
 
+  const mayEdit = data.ticket.status === "OPEN" && (
+    session?.user.role === "admin" || session?.user.id === data.ticket.reporterId
+  );
+  const mayDelete = session?.user.role === "admin" && data.ticket.status === "OPEN" && data.ticket.assignedTechnicianIds.length === 0;
+
+  const saveTicket = async (values: TicketFormValues) => {
+    setSubmitting(true);
+    setMutationError(null);
+    try {
+      const ticket = await fieldOpsClient.updateTicket(data.ticket.id, {
+        title: values.title,
+        description: values.description,
+        priority: values.priority,
+        category: values.category,
+      });
+      const eventResult = await fieldOpsClient.listTicketEvents(ticket.id);
+      setData((current) => current ? { ...current, ticket, events: eventResult.items } : current);
+      setEditing(false);
+      setNotice("Prijava je posodobljena.");
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : "Shranjevanje ni uspelo.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const deleteTicket = async () => {
+    if (!window.confirm("Umaknem to prijavo?")) return;
+    setMutationError(null);
+    try {
+      await fieldOpsClient.deleteTicket(data.ticket.id);
+      router.push("/tickets");
+    } catch (cause) {
+      setMutationError(cause instanceof Error ? cause.message : "Umik ni uspel.");
+    }
+  };
+
   return (
     <>
       <Link className="back-link" href="/tickets">← Nazaj na prijave</Link>
@@ -54,8 +99,29 @@ export default function TicketDetailPage() {
         eyebrow={data.asset?.inventoryCode}
         title={data.ticket.title}
         description={`${data.asset?.name ?? "Neznana naprava"} · ${data.asset?.location ?? "Lokacija ni znana"}`}
-        action={<div className="heading-badges"><PriorityBadge priority={data.ticket.priority} /><StatusBadge status={data.ticket.status} /></div>}
+        action={
+          <div className="heading-action-cluster">
+            <div className="heading-badges"><PriorityBadge priority={data.ticket.priority} /><StatusBadge status={data.ticket.status} /></div>
+            {mayEdit && <button className="secondary-button" type="button" onClick={() => { setEditing(true); setNotice(null); }}>Uredi prijavo</button>}
+            {mayDelete && <button className="secondary-button danger-text" type="button" onClick={deleteTicket}>Umakni prijavo</button>}
+          </div>
+        }
       />
+
+      {editing && (
+        <section className="panel entity-editor">
+          <TicketForm
+            assets={data.asset ? [data.asset] : []}
+            ticket={data.ticket}
+            submitting={submitting}
+            error={mutationError}
+            onCancel={() => { setEditing(false); setMutationError(null); }}
+            onSubmit={saveTicket}
+          />
+        </section>
+      )}
+      {notice && <p className="notice notice-success" role="status">{notice}</p>}
+      {!editing && mutationError && <p className="notice notice-error" role="alert">{mutationError}</p>}
 
       <section className="detail-grid">
         <article className="panel detail-copy">

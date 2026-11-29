@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PageHeading } from "@/components/page-heading";
+import { useAuth } from "@/components/auth-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
 import { fieldOpsClient, type Asset, type Ticket, type TicketStatus } from "@/lib/api";
@@ -16,6 +17,7 @@ const filters: Array<{ value: "ALL" | TicketStatus; label: string }> = [
 ];
 
 export default function TicketsPage() {
+  const { session } = useAuth();
   const [tickets, setTickets] = useState<Ticket[] | null>(null);
   const [assets, setAssets] = useState<Asset[]>([]);
   const [status, setStatus] = useState<"ALL" | TicketStatus>("ALL");
@@ -61,9 +63,7 @@ export default function TicketsPage() {
         title="Prijave okvar"
         description="Preglej stanje, prioriteto in odgovornost za vsako prijavo."
         action={
-          <button className="primary-button" type="button" disabled title="Obrazec sledi v naslednjem PR-ju">
-            + Nova prijava
-          </button>
+          session?.user.role === "technician" ? <Link className="primary-button" href="/tickets/new">+ Nova prijava</Link> : undefined
         }
       />
 

@@ -7,8 +7,11 @@ import type {
   LoginResult,
   PageResult,
   Ticket,
+  TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketUpdate,
+  UserSummary,
 } from "./types";
 
 const ADMIN_ID = "f159a116-9697-4441-b5f5-587dbf783aa6";
@@ -118,6 +121,8 @@ const events: Record<string, TicketEvent[]> = {
   ],
 };
 
+const deletedTicketIds = new Set<string>();
+
 const delay = (milliseconds = 180) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
@@ -131,6 +136,8 @@ const page = <T>(items: T[]): PageResult<T> => ({
 const copy = <T>(value: T): T => structuredClone(value);
 
 export class MockFieldOpsClient implements FieldOpsClient {
+  private currentUser: UserSummary | null = null;
+
   async login(input: LoginInput): Promise<LoginResult> {
     await delay();
     const normalizedEmail = input.email.trim().toLowerCase();
@@ -141,20 +148,23 @@ export class MockFieldOpsClient implements FieldOpsClient {
       throw new Error("Napačen e-poštni naslov ali geslo.");
     }
 
+    const user: UserSummary = {
+      id: isAdmin ? ADMIN_ID : TECHNICIAN_ID,
+      displayName: isAdmin ? "Ana Kovač" : "Tim Novak",
+      role: isAdmin ? "admin" : "technician",
+    };
+    this.currentUser = user;
+
     return {
       accessToken: `mock-${isAdmin ? "admin" : "technician"}-token`,
       tokenType: "Bearer",
       expiresIn: 1800,
-      user: {
-        id: isAdmin ? ADMIN_ID : TECHNICIAN_ID,
-        displayName: isAdmin ? "Ana Kovač" : "Tim Novak",
-        role: isAdmin ? "admin" : "technician",
-      },
+      user,
     };
   }
 
   logout(): void {
-    // Demo seja se hrani samo v AuthProviderju; mock nima strežniške seje.
+    this.currentUser = null;
   }
 
   async listAssets(): Promise<PageResult<Asset>> {
@@ -216,19 +226,104 @@ export class MockFieldOpsClient implements FieldOpsClient {
     await delay();
     const filtered = tickets.filter(
       (ticket) =>
+        !deletedTicketIds.has(ticket.id) &&
         (!filters.status || ticket.status === filters.status) &&
         (!filters.assetId || ticket.assetId === filters.assetId),
     );
     return page(filtered.map(copy));
   }
 
+  async createTicket(input: TicketCreate): Promise<Ticket> {
+    await delay();
+    if (this.currentUser?.role !== "technician") throw new Error("Samo tehnik lahko prijavi okvaro.");
+    if (!assets.some((asset) => asset.id === input.assetId)) throw new Error("Izbrana naprava ne obstaja.");
+    const now = new Date().toISOString();
+    const ticket: Ticket = {
+      id: crypto.randomUUID(),
+      assetId: input.assetId,
+      reporterId: this.currentUser.id,
+      title: input.title.trim(),
+      description: input.description.trim(),
+      priority: input.priority ?? "MEDIUM",
+      category: input.category ?? "OTHER",
+      status: "OPEN",
+      assignedTechnicianIds: [],
+      createdAt: now,
+      updatedAt: now,
+      resolvedAt: null,
+    };
+    tickets.unshift(ticket);
+    events[ticket.id] = [{
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      actorId: this.currentUser.id,
+      eventType: "CREATED",
+      changes: {},
+      createdAt: now,
+    }];
+    return copy(ticket);
+  }
+
   async getTicket(ticketId: string): Promise<Ticket> {
     await delay();
-    const ticket = tickets.find((item) => item.id === ticketId);
+    const ticket = tickets.find((item) => item.id === ticketId && !deletedTicketIds.has(item.id));
     if (!ticket) {
       throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
     }
     return copy(ticket);
+  }
+
+  async updateTicket(ticketId: string, input: TicketUpdate): Promise<Ticket> {
+    await delay();
+    const ticket = tickets.find((item) => item.id === ticketId && !deletedTicketIds.has(item.id));
+    if (!ticket) throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
+    if (ticket.status !== "OPEN") throw new Error("Urejati je mogoče samo odprto prijavo.");
+    const mayEdit = this.currentUser?.role === "admin" || this.currentUser?.id === ticket.reporterId;
+    if (!mayEdit) throw new Error("Za urejanje te prijave nimaš dovoljenja.");
+
+    const changes: TicketEvent["changes"] = {};
+    const setChange = (field: "title" | "description" | "priority" | "category", next: string | undefined) => {
+      if (next === undefined) return;
+      const normalized = field === "title" || field === "description" ? next.trim() : next;
+      if (ticket[field] !== normalized) {
+        changes[field] = { old: ticket[field], new: normalized };
+        Object.assign(ticket, { [field]: normalized });
+      }
+    };
+    setChange("title", input.title);
+    setChange("description", input.description);
+    setChange("priority", input.priority);
+    setChange("category", input.category);
+    ticket.updatedAt = new Date().toISOString();
+    events[ticket.id] = [...(events[ticket.id] ?? []), {
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      actorId: this.currentUser?.id ?? TECHNICIAN_ID,
+      eventType: "UPDATED",
+      changes,
+      createdAt: ticket.updatedAt,
+    }];
+    return copy(ticket);
+  }
+
+  async deleteTicket(ticketId: string): Promise<void> {
+    await delay();
+    const ticket = tickets.find((item) => item.id === ticketId && !deletedTicketIds.has(item.id));
+    if (!ticket) throw new Error("Prijava ne obstaja ali do nje nimaš dostopa.");
+    if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko umakne prijavo.");
+    if (ticket.status !== "OPEN" || ticket.assignedTechnicianIds.length > 0) {
+      throw new Error("Umakniti je mogoče samo odprto prijavo brez dodelitev.");
+    }
+    deletedTicketIds.add(ticket.id);
+    const now = new Date().toISOString();
+    events[ticket.id] = [...(events[ticket.id] ?? []), {
+      id: crypto.randomUUID(),
+      ticketId: ticket.id,
+      actorId: this.currentUser.id,
+      eventType: "DELETED",
+      changes: { deletedAt: { old: null, new: now } },
+      createdAt: now,
+    }];
   }
 
   async listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
