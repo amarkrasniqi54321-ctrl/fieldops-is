@@ -1,5 +1,13 @@
 # Stanje razvoja FieldOps
 
+## Integracijska veja Amarjevega spletnega vmesnika (29. 11. 2026)
+
+Veja `feature/amar-main-integration` združuje Lukov backend M1–M7 iz `main` z Amarjevim spletnim vmesnikom. Splet zdaj privzeto uporablja dejanski `/api` na istem izvoru; `NEXT_PUBLIC_USE_MOCK_API=true` je namenjen samo izoliranim odjemalskim testom. Prijavni obrazec v pravem načinu ne ponuja demo gesel. Dodani so prijava in odjava, pregledi opreme in prijav, ustvarjanje in urejanje, administratorsko dodeljevanje, statusna prehoda ter časovnica. Strežniške pravice in transakcije ostajajo v Lukovem backendu.
+
+Lokalno so uspeli TypeScript, ESLint, produkcijski build, 23 enotskih testov in 7 namiznih Playwright scenarijev z mockom. Osem PostgreSQL integracijskih testnih datotek ni bilo mogoče zagnati, ker na tem računalniku ni Dockerja ali testne baze; zato dejanski brskalniški tok z bazo še ni potrjen. CI na PR zažene integracijske teste s PostgreSQL. Android, AI in javna namestitev še niso izvedeni.
+
+Spodnji zapis Phase 8 opisuje stanje `main` pred tem integracijskim PR.
+
 ## Phase 8: integracijsko preverjanje backenda
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
@@ -58,7 +66,7 @@ Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 s
 
 Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Po izvedenem življenjskem ciklu prijave so njegove naslednje naloge Docker, namestitev in širše integracijsko preverjanje.
 
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegove naslednje naloge so prijavni vmesnik, odjava in integracija Asset UI z izvedenim API.
+Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Na tej veji je spletni vmesnik za M1–M7 dodan; naslednje preverjanje je dejanski brskalniški tok z bazo ter pregled integracijskega PR.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 

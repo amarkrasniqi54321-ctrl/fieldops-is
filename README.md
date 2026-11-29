@@ -13,7 +13,13 @@ Repozitorij: <https://github.com/is-fri-2026/fieldops-is>.
 
 Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba sodelujeva pri arhitekturi, integraciji, dokumentaciji, pregledovanju kode in zagovoru. Ob tedenskem pregledu primerjava obremenitev in po potrebi prerazporediva naloge.
 
-## Stanje projekta
+## Spletni vmesnik na integracijski veji
+
+Veja `feature/amar-main-integration` povezuje spletni vmesnik z izvedenim API. Privzeto uporablja pravi API na istem izvoru. Lokalni `.env` potrebuje podatkovno bazo, JWT ključ in seed gesla, kot je opisano spodaj. Za ločene Playwright teste se mock vklopi z `NEXT_PUBLIC_USE_MOCK_API=true`; aplikacija v tem načinu pokaže demo računa. V pravem načinu se prijavimo s seed računom, na primer `admin@fieldops.test` ali `tehnik1@fieldops.test`, in geslom, nastavljenim v `.env`. Seje so trenutno v pomnilniku zavihka; po osvežitvi strani se je treba prijaviti znova.
+
+`npm run test:e2e` zažene odjemalske scenarije z mockom. `npm run validate` zahteva testno PostgreSQL bazo. Lokalno preverjanje te veje je izvedlo TypeScript, ESLint, produkcijski build, 23 enotskih testov in 7 namiznih Playwright scenarijev; testi z dejansko bazo čakajo CI na PR.
+
+## Stanje projekta na main pred integracijo
 
 Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1 je vzpostavil Next.js, Prisma, ločeni lokalni bazi PostgreSQL, javni `GET /health`, teste in CI. Phase 2 je dodal petentitetni podatkovni model, začetno migracijo in ponovljiv lokalni seed. Phase 3 izvaja strežniški del M1: prijavo z JWT in preverjanje trenutnega uporabnika. Phase 4 dodaja strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in pravila vidnosti za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 dovoljene prehode statusov in branje zgodovine za M3 ter M6–M7, Phase 8 pa povezan integracijski tok backenda in preverjanje transakcijske povrnitve. Uporabniški vmesnik, odjava, Android in AI še niso implementirani.
 
