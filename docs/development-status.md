@@ -1,10 +1,10 @@
 # Stanje razvoja FieldOps
 
-## Phase 5: osnovni strežniški Ticket CRUD
+## Phase 6: strežniško dodeljevanje tehnikov
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
-Phase 1–4 so združene v `main`. Na veji `feature/backend-tickets` je poleg njihovega temelja izvedeno:
+Phase 1–5 so združene v `main`. Na veji `feature/backend-assignments` je poleg njihovega temelja izvedeno:
 
 - Next.js App Router s strogim TypeScriptom in ESLintom;
 - validacija strežniškega `DATABASE_URL` z Zod;
@@ -35,11 +35,17 @@ Phase 1–4 so združene v `main`. Na veji `feature/backend-tickets` je poleg nj
 - zaklep vrstice in ponovna preverba uporabnika ter stanja znotraj transakcije;
 - atomski dogodki CREATED, UPDATED in DELETED ter integracijski testi Ticket CRUD.
 
-Phase 4 izvaja backend M2, Phase 5 pa backend CRUD in vidnost za M3–M4. Uporabniški vmesniki zato še niso končani od začetka do konca. Branje dogodkov za M3, dodelitve, prehodi statusov in preostali tokovi M1–M7 še niso izvedeni; enako velja za Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
+- `GET /api/technicians` za administratorjev seznam aktivnih tehnikov z obremenitvijo;
+- `POST /api/tickets/{ticketId}/assignments` za administratorsko dodelitev tehnika;
+- preverjanje aktivne vloge kandidata, stanja prijave in podvojenih dodelitev;
+- skupni zaklep vrstice Ticket ter ponovna preverba administratorja znotraj transakcije;
+- atomski zapis dodelitve in dogodka ASSIGNED ter integracijski testi dodeljevanja.
+
+Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 pa strežniško dodeljevanje za M5. Uporabniški vmesniki zato še niso končani od začetka do konca. Branje dogodkov za M3, prehodi statusov in preostali tokovi M1–M7 še niso izvedeni; enako velja za Android, QR, LLM in agenta. ADR 0002 ostaja predlagan do potrditve obeh članov. Zunanji Render, Neon in Groq niso bili fizično preverjeni; proxy veriga zato še ni potrjena in `AUTH_TRUST_PROXY_HOPS` ostaja 0.
 
 ## Lastništvo in sodelovanje
 
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegove naslednje naloge so dodelitve, prehodi statusov in branje zgodovine v poznejših fazah.
+Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml` in CI. Njegove naslednje naloge so prehodi statusov in branje zgodovine v poznejših fazah.
 
 Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Njegove naslednje naloge so prijavni vmesnik, odjava in integracija Asset UI z izvedenim API.
 
