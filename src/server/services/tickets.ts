@@ -23,13 +23,13 @@ export class TicketError extends Error {
   constructor(public readonly status: 404 | 409, message: string) { super(message); }
 }
 const notFound = () => new TicketError(404, "Ticket not found.");
-const ticketSelect = {
+export const ticketSelect = {
   id: true, assetId: true, reporterId: true, title: true, description: true,
   priority: true, category: true, status: true, createdAt: true, updatedAt: true, resolvedAt: true,
   assignments: { select: { technicianId: true }, orderBy: { technicianId: "asc" } },
 } satisfies Prisma.TicketSelect;
 type TicketRow = Prisma.TicketGetPayload<{ select: typeof ticketSelect }>;
-function toDto({ assignments, ...ticket }: TicketRow) {
+export function toDto({ assignments, ...ticket }: TicketRow) {
   return { ...ticket, assignedTechnicianIds: assignments.map((a) => a.technicianId) };
 }
 function visibleWhere(actor: UserSummary): Prisma.TicketWhereInput {

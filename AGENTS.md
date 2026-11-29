@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste. Phase 4 vsebuje strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in vidnost za M3–M4, Phase 6 pa strežniško dodeljevanje tehnikov za M5. Prijavni UI, odjava, Asset in Ticket UI, prehodi statusov, Android ter AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1 vsebuje Next.js temelj, lokalni bazi, `GET /health`, teste in CI. Phase 2 vsebuje petentitetno Prisma shemo, začetno migracijo, lokalni seed in DB teste. Phase 3 vsebuje strežniško prijavo z JWT, preverjanje trenutnega uporabnika in API teste. Phase 4 vsebuje strežniški Asset CRUD za M2, Phase 5 osnovni strežniški Ticket CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje tehnikov za M5, Phase 7 pa strežniška prehoda statusov in branje zgodovine za M3 ter M6–M7. Prijavni UI, odjava, Asset in Ticket UI, Android ter AI še niso implementirani. Ne izmišljaj človeških pregledov, imen, javnih URL-jev ali rezultatov testov.
 
 ## Sklad
 
