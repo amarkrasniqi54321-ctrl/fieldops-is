@@ -88,4 +88,4 @@ Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dok
 - [Issue #16](https://github.com/is-fri-2026/fieldops-is/issues/16): poenostavitev osnovnega sistema.
 - [Issue #17](https://github.com/is-fri-2026/fieldops-is/issues/17): časovnica in mejniki.
 
-Aktualni rezultati avtomatskih preverjanj so vidni v [GitHub Actions](https://github.com/is-fri-2026/fieldops-is/actions). Lokalna končna integracija potrjuje 52 testov, produkcijski build, Docker Compose ter dejanski brskalniški tok M1–M7. Ločeni javni HTTP preizkus Phase 10 potrjuje opisane backend poti; Android, QR, LLM in agent še niso izvedeni.
+Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) povezuje oba izvedbena PR-ja in je dodeljen uporabniku `is-professor`; [CI run 46317574252](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317574252) je zelen. Lokalna končna integracija potrjuje 52 testov, produkcijski build, Docker Compose ter dejanski brskalniški tok M1–M7. Ločeni javni HTTP preizkus Phase 10 potrjuje opisane backend poti; Android, QR, LLM in agent še niso izvedeni. PR pred uspešnim zagovorom ostane odprt in taga `midterm` ne ustvarimo.
