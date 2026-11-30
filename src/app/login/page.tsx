@@ -44,21 +44,17 @@ export default function LoginPage() {
       <section className="login-story" aria-label="Predstavitev sistema">
         <BrandMark />
         <div className="story-copy">
-          <p className="eyebrow light">Vzdrževanje brez ugibanja</p>
-          <h1>Od prijavljene okvare do jasne rešitve.</h1>
-          <p>FieldOps poveže opremo, odgovorne tehnike in časovnico dela, da nobena prijava ne izgine med sporočili.</p>
+          <p className="eyebrow light">Oprema · prijave · obravnava</p>
+          <h1>Vsaka okvara ima svoj potek.</h1>
+          <p>Prijave, dodelitve in zgodovina dela z opremo na enem mestu.</p>
         </div>
-        <div className="story-metrics" aria-label="Prednosti sistema">
-          <div><strong>1</strong><span>skupna evidenca</span></div>
-          <div><strong>3</strong><span>jasni statusi</span></div>
-          <div><strong>2</strong><span>uporabniški vlogi</span></div>
-        </div>
+        <p className="story-footer">FieldOps / delovni prostor</p>
       </section>
 
       <section className="login-panel">
         <div className="login-card">
           <div className="login-heading">
-            <p className="eyebrow">Dobrodošli nazaj</p>
+            <p className="eyebrow">Delovni prostor</p>
             <h2>Prijava v FieldOps</h2>
             <p>{useMockApi ? "Za razvoj izberi demo račun." : "Prijavi se s svojim uporabniškim računom."}</p>
           </div>

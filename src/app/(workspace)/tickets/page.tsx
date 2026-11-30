@@ -7,7 +7,6 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
 import { fieldOpsClient, type Asset, type Ticket, type TicketStatus } from "@/lib/api";
-import { formatCategory, formatDateTime } from "@/lib/format";
 
 const filters: Array<{ value: "ALL" | TicketStatus; label: string }> = [
   { value: "ALL", label: "Vse" },
@@ -61,7 +60,7 @@ export default function TicketsPage() {
       <PageHeading
         eyebrow="Delovni seznam"
         title="Prijave okvar"
-        description="Preglej stanje, prioriteto in odgovornost za vsako prijavo."
+        description="Spremljaj prijave in njihovo stanje."
         action={
           session?.user.role === "technician" ? <Link className="primary-button" href="/tickets/new">+ Nova prijava</Link> : undefined
         }
@@ -97,7 +96,7 @@ export default function TicketsPage() {
       ) : (
         <section className="ticket-table" aria-label="Prijave okvar">
           <div className="ticket-table-head" aria-hidden="true">
-            <span>Prijava</span><span>Naprava</span><span>Prioriteta</span><span>Status</span><span>Posodobljeno</span>
+            <span>Prijava</span><span>Naprava</span><span>Prioriteta</span><span>Status</span>
           </div>
           {filtered.map((ticket) => {
             const asset = assets.find((item) => item.id === ticket.assetId);
@@ -105,12 +104,10 @@ export default function TicketsPage() {
               <Link className="ticket-table-row" href={`/tickets/${ticket.id}`} key={ticket.id}>
                 <span className="table-title">
                   <strong>{ticket.title}</strong>
-                  <small>{formatCategory(ticket.category)}</small>
                 </span>
                 <span><strong>{asset?.name ?? "Neznana naprava"}</strong><small>{asset?.inventoryCode}</small></span>
                 <span><PriorityBadge priority={ticket.priority} /></span>
                 <span><StatusBadge status={ticket.status} /></span>
-                <time>{formatDateTime(ticket.updatedAt)}</time>
               </Link>
             );
           })}

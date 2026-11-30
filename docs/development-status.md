@@ -73,6 +73,12 @@ Phase 10 je dodal in dejansko preveril:
 
 Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Veja `midterm` združuje spletne odjemalske tokove M1–M7 z backendom. Na praznem izoliranem Compose projektu so uspeli migracija, insert-only seed, healthcheck in dejanski Playwright preizkus v Microsoft Edge brez mockov; preverjene so bile obe vlogi, M1–M7 ter pričakovane zavrnitve 401, 403, 404 in 409. Android, QR, LLM in agent še niso izvedeni. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
 
+## Amarjev spletni vmesnik
+
+Veja `feature/amar-figma-ui` izhaja iz `midterm`. Prijava, pregled, evidenca opreme, seznam prijav, obrazci in podrobnosti uporabljajo zeleno zasnovo iz Figma Make prototipa. Pregled prikazuje naslednjo dejansko dodeljeno oziroma nedodeljeno prijavo; oprema ne prikazuje več statusa, ki ga podatkovni model nima. Obstoječi API klici in pravice ostajajo enaki.
+
+Lokalno so uspeli TypeScript, ESLint, produkcijski build, 15 odjemalskih testov in 14 Playwright tokov z mock odjemalcem na namiznem in mobilnem zaslonu. Preverjeno je tudi, da pregled in podrobnosti na mobilnem zaslonu ne povzročijo vodoravnega drsenja. Spremembe vmesnika še niso preverjene z javnim API-jem ali objavljene na Renderju.
+
 ## Lastništvo in sodelovanje
 
 Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni; odprta ostajata skupna potrditev ADR 0003 ter spremljanje omejitev brezplačnih okolij.

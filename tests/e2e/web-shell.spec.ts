@@ -4,19 +4,25 @@ test("demo uporabnik pregleda prijavo in njeno časovnico", async ({ page }, tes
   await page.goto("/login");
 
   await expect(page.getByRole("heading", { name: "Prijava v FieldOps" })).toBeVisible();
+  await page.screenshot({ path: `artifacts/fieldops-login-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: /Skrbnik/ }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pozdravljen");
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pozdravljeni");
+  await expect(page.getByRole("heading", { name: "Dodeli tehnika" })).toBeVisible();
+  await expect(page.getByText("Krmilnik ne zazna ničelne točke").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `artifacts/fieldops-dashboard-${testInfo.project.name}.png`, fullPage: true });
 
   await page.getByRole("link", { name: "Prijave", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Prijave okvar" })).toBeVisible();
+  await page.screenshot({ path: `artifacts/fieldops-tickets-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("link", { name: /Močne vibracije pri visokih obratih/ }).click();
 
   await expect(page.getByRole("heading", { name: "Močne vibracije pri visokih obratih" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Časovnica/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 
 test("napačno geslo prikaže razumljivo napako", async ({ page }) => {

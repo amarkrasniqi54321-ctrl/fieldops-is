@@ -82,7 +82,7 @@ export default function AssetsPage() {
       <PageHeading
         eyebrow="Evidenca"
         title="Oprema"
-        description="Naprave, na katere se navezujejo prijave okvar."
+        description="Naprave in njihove lokacije."
         action={
           session?.user.role === "admin" ? (
             <button className="primary-button" type="button" onClick={() => { setEditing("new"); setMutationError(null); }}>
@@ -123,25 +123,20 @@ export default function AssetsPage() {
       {filtered.length === 0 ? (
         <EmptyState title="Ni zadetkov" description="Spremeni iskalni niz in poskusi znova." />
       ) : (
-        <section className="asset-grid" aria-label="Seznam opreme">
+        <section className="asset-list panel" aria-label="Seznam opreme">
           {filtered.map((asset) => (
-            <article className="asset-card" key={asset.id}>
-              <div className="asset-card-top">
+            <article className="asset-row" key={asset.id}>
+              <div className="asset-identity">
                 <span className="asset-code">{asset.inventoryCode}</span>
-                <span className="asset-health"><span className="dot dot-live" /> Aktivna</span>
+                <h2>{asset.name}</h2>
               </div>
-              <div className="asset-illustration" aria-hidden="true">◇</div>
-              <h2>{asset.name}</h2>
-              <p>{asset.description}</p>
-              <footer>
-                <span><small>Lokacija</small><strong>{asset.location}</strong></span>
-                {session?.user.role === "admin" && (
-                  <span className="card-actions">
-                    <button className="text-button" type="button" onClick={() => { setEditing(asset); setMutationError(null); }}>Uredi</button>
-                    <button className="text-button danger-text" type="button" onClick={() => deleteAsset(asset)}>Izbriši</button>
-                  </span>
-                )}
-              </footer>
+              <p className="asset-location"><span>Lokacija</span>{asset.location}</p>
+              {session?.user.role === "admin" && (
+                <div className="card-actions">
+                  <button className="text-button" type="button" onClick={() => { setEditing(asset); setMutationError(null); }}>Uredi</button>
+                  <button className="text-button danger-text" type="button" onClick={() => deleteAsset(asset)}>Izbriši</button>
+                </div>
+              )}
             </article>
           ))}
         </section>
