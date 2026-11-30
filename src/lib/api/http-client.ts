@@ -67,8 +67,9 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     this.accessToken = null;
   }
 
-  listAssets(): Promise<PageResult<Asset>> {
-    return this.request<PageResult<Asset>>("/api/assets?page=1&pageSize=20");
+  listAssets(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Asset>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
+    return this.request<PageResult<Asset>>(`/api/assets?${query.toString()}`);
   }
 
   createAsset(input: AssetCreate): Promise<Asset> {
@@ -112,14 +113,16 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<void>(`/api/tickets/${encodeURIComponent(ticketId)}`, { method: "DELETE" });
   }
 
-  listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
+  listTicketEvents(ticketId: string, filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<TicketEvent>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
     return this.request<PageResult<TicketEvent>>(
-      `/api/tickets/${encodeURIComponent(ticketId)}/events?page=1&pageSize=20`,
+      `/api/tickets/${encodeURIComponent(ticketId)}/events?${query.toString()}`,
     );
   }
 
-  listTechnicians(): Promise<PageResult<Technician>> {
-    return this.request<PageResult<Technician>>("/api/technicians?page=1&pageSize=20");
+  listTechnicians(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Technician>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
+    return this.request<PageResult<Technician>>(`/api/technicians?${query.toString()}`);
   }
 
   assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {

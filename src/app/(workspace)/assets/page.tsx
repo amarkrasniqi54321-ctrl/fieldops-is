@@ -6,6 +6,7 @@ import { AssetForm } from "@/components/asset-form";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-panel";
 import { useAuth } from "@/components/auth-provider";
 import { fieldOpsClient, type Asset, type AssetCreate } from "@/lib/api";
+import { loadAllPages } from "@/lib/api/load-all-pages";
 
 export default function AssetsPage() {
   const { session } = useAuth();
@@ -19,9 +20,8 @@ export default function AssetsPage() {
 
   useEffect(() => {
     let active = true;
-    fieldOpsClient
-      .listAssets()
-      .then((result) => active && setAssets(result.items))
+    loadAllPages((page) => fieldOpsClient.listAssets({ page, pageSize: 100 }))
+      .then((items) => active && setAssets(items))
       .catch((cause) => active && setError(cause instanceof Error ? cause.message : "Nepričakovana napaka."));
     return () => {
       active = false;
@@ -80,9 +80,9 @@ export default function AssetsPage() {
   return (
     <>
       <PageHeading
-        eyebrow="Evidenca"
+        eyebrow="Evidenca opreme"
         title="Oprema"
-        description="Naprave in njihove lokacije."
+        description="Pregled naprav in njihovih lokacij."
         action={
           session?.user.role === "admin" ? (
             <button className="primary-button" type="button" onClick={() => { setEditing("new"); setMutationError(null); }}>
@@ -109,7 +109,7 @@ export default function AssetsPage() {
       <div className="toolbar">
         <label className="search-field">
           <span className="sr-only">Išči opremo</span>
-          <span aria-hidden="true">⌕</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
           <input
             type="search"
             placeholder="Išči po oznaki, imenu ali lokaciji"
@@ -124,13 +124,14 @@ export default function AssetsPage() {
         <EmptyState title="Ni zadetkov" description="Spremeni iskalni niz in poskusi znova." />
       ) : (
         <section className="asset-list panel" aria-label="Seznam opreme">
+          <div className="asset-list-head" aria-hidden="true"><span>OZNAKA IN NAPRAVA</span><span>LOKACIJA</span><span>DEJANJA</span></div>
           {filtered.map((asset) => (
             <article className="asset-row" key={asset.id}>
               <div className="asset-identity">
-                <span className="asset-code">{asset.inventoryCode}</span>
-                <h2>{asset.name}</h2>
+                <span className="asset-list-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10l3 5-3 5H7L4 9l3-5Z"/><path d="M9 14v6m6-6v6M7 20h10"/></svg></span>
+                <span><span className="asset-code">{asset.inventoryCode}</span><h2>{asset.name}</h2></span>
               </div>
-              <p className="asset-location"><span>Lokacija</span>{asset.location}</p>
+              <p className="asset-location">{asset.location}</p>
               {session?.user.role === "admin" && (
                 <div className="card-actions">
                   <button className="text-button" type="button" onClick={() => { setEditing(asset); setMutationError(null); }}>Uredi</button>

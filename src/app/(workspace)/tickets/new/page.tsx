@@ -8,6 +8,7 @@ import { PageHeading } from "@/components/page-heading";
 import { ErrorState, LoadingState } from "@/components/state-panel";
 import { TicketForm, type TicketFormValues } from "@/components/ticket-form";
 import { fieldOpsClient, type Asset } from "@/lib/api";
+import { loadAllPages } from "@/lib/api/load-all-pages";
 
 export default function NewTicketPage() {
   const { session } = useAuth();
@@ -18,8 +19,8 @@ export default function NewTicketPage() {
 
   useEffect(() => {
     let active = true;
-    fieldOpsClient.listAssets()
-      .then((result) => active && setAssets(result.items))
+    loadAllPages((page) => fieldOpsClient.listAssets({ page, pageSize: 100 }))
+      .then((items) => active && setAssets(items))
       .catch((cause) => active && setError(cause instanceof Error ? cause.message : "Nalaganje ni uspelo."));
     return () => { active = false; };
   }, []);

@@ -75,9 +75,9 @@ Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 s
 
 ## Amarjev spletni vmesnik
 
-Veja `feature/amar-figma-ui` izhaja iz `midterm`. Prijava, pregled, evidenca opreme, seznam prijav, obrazci in podrobnosti uporabljajo zeleno zasnovo iz Figma Make prototipa. Pregled prikazuje naslednjo dejansko dodeljeno oziroma nedodeljeno prijavo; oprema ne prikazuje več statusa, ki ga podatkovni model nima. Obstoječi API klici in pravice ostajajo enaki.
+Veja `feature/amar-figma-ui` izhaja iz `midterm`. Spletni zasloni uporabljajo postavitev in barve iz izvoza Figma Make: prijavo, navigacijo, pregled, opremo, prijave, obrazce in podrobnosti. Preneseni so samo potrebni elementi v obstoječi Next.js aplikaciji; vzorčni podatki in projektne datoteke Figma Make niso del implementacije. Pregled prikazuje dejanske vsote in aktivne prijave, seznami pa preberejo vse strani obstoječega API-ja. Pravila dostopa in strežniški tokovi se niso spremenili.
 
-Lokalno so uspeli TypeScript, ESLint, produkcijski build, 15 odjemalskih testov in 14 Playwright tokov z mock odjemalcem na namiznem in mobilnem zaslonu. Preverjeno je tudi, da pregled in podrobnosti na mobilnem zaslonu ne povzročijo vodoravnega drsenja. Spremembe vmesnika še niso preverjene z javnim API-jem ali objavljene na Renderju.
+Lokalno so uspeli TypeScript, ESLint, produkcijski build, 18 odjemalskih testov in 14 Playwright tokov z mock odjemalcem na namiznem in mobilnem zaslonu. Celoten Vitest nabor vključuje PostgreSQL integracijske teste; ti tukaj nimajo `DATABASE_URL` in jih preverja CI. Novi vmesnik še ni preverjen na javni namestitvi ali objavljen na Renderju.
 
 ## Lastništvo in sodelovanje
 
