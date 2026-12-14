@@ -2,6 +2,7 @@
 
 - **Status:** proposed
 - **Odločevalca:** Luka Sveti in Amar Krasniqi
+- **Potrditvi:** Amar Krasniqi je odločitev potrdil 14. 12. 2026; Lukova potrditev še čaka.
 
 ## Odločitev
 
