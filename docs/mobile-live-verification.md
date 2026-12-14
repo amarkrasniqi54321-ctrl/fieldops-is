@@ -26,3 +26,17 @@ Preverjena veja: `feature/amar-mobile-s1` na `main` `90dbbcc`. Cilj zahtev je bi
 | [CI za PR #32](https://github.com/is-fri-2026/fieldops-is/actions/runs/49317994877) | PASS | Dokumentacija, aplikacija in PostgreSQL integracijski preizkusi so na preverjenem commitu uspeli. |
 
 Regresija: `npm run typecheck` PASS; `npm test` PASS (9 lokalnih testov, 2 živa privzeto preskočena); Android export PASS; bralni živi test je dodatno uspel z neposrednim HTTPS; živi preizkus `FIELDOPS_LIVE=1 FIELDOPS_LIVE_WRITES=1` PASS (2 testa, en namenski zapis). Ročni Android preizkus je ustvaril še eno prijavo `ab842002-ce5d-4dc8-91f6-addb82280417` in jo zaključil. Pisalnega testa ne ponavljamo brez razloga, ker zaključenih zapisov API ne briše. Zgodba S1 je funkcionalno preverjena v Android emulatorju proti javnemu API-ju; fizična naprava in dejanski izpad med pisanjem nista bila preizkušena.
+
+## Regresija po Lukovem pregledu PR #32
+
+Ta razdelek velja za commit `69775cb`. Zgornja tabela opisuje ročne preizkuse prejšnje različice aplikacije; po teh popravkih jih nismo prikazali kot ponovljene.
+
+| Preverjanje | Status | Dejanski izid |
+| --- | --- | --- |
+| Pozni odgovor in 401 prejšnje seje | PASS | Generacije zahtev v kodi preprečijo spremembo nove seje; regresijska testa simulirata pozni 401 in stare podatke po preklopu seje. Odjava izprazni sezname, trenutno napravo, prijavo in polja obrazca. |
+| Novi UUID in QR | PASS | Novo iskanje pred GET odstrani staro napravo. Rezultat se uporabi samo za aktualno zahtevo in sejo; gumb za prijavo okvare zahteva uspešno najdeni aktualni UUID. Testi preverijo zastareli odgovor in dvojni zajem QR. |
+| Časovna omejitev med branjem odgovora | PASS | Test z zadržanim `response.json()` potrdi 90-sekundni timeout tudi po prejetih HTTP glavah; pisanje dobi oznako negotovega izida, branje pa ne. |
+| Ponovni poskus po negotovem pisanju | PASS | Pisalni gumbi ostanejo blokirani do uspešnega GET prijave ali osvežitve seznama. Odjemalec zahteve ne pošlje samodejno še enkrat. Ročni izpad sredi pisanja ni bil sprožen. |
+| Lokalna regresija in Android export | PASS | `mobile`: TypeScript, 14 lokalnih testov; 2 živa testa sta privzeto preskočena. Android export se je uspešno zgradil. Dokumentacija in OpenAPI sta uspešno preverjena. |
+| [CI commita `69775cb`](https://github.com/is-fri-2026/fieldops-is/actions/runs/49388141982) | PASS | Mobilni job je izvedel `npm ci`, preverbo tipov in teste. Skupni job je uspešno izvedel validacijo, PostgreSQL teste, build in Docker smoke test. |
+| Ponovni ročni preizkus novih tekmovalnih primerov v emulatorju | BLOCKED | Po popravku ni bil ponovljen; avtomatizirani testi in export ne dokazujejo vedenja med dejanskim hitrim preklopom računov ali dvojnim zajemom kamere. Pred merge je potreben še Lukov ponovni pregled kode in spremembe CI. |

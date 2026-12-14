@@ -4,7 +4,7 @@
 
 Luka je potrdil izbiro Expo SDK 54 in React Native v ADR 0004 ter pred združitvijo zahteval izolacijo sej, zaščito QR iskanja, časovno omejitev do konca odgovora in mobilne CI preverbe. Mobilni odjemalec zdaj uporablja generacije sej in zahtev, zato pozni odgovor ali 401 stare seje ne spremeni nove. Odjava odstrani tudi prikazano napravo, prijavo, sezname in vnosni obrazec. Novo iskanje UUID takoj skrije prejšnjo napravo; stale GET je prezrt, ponovni zajem iste QR kode pa zaklenjen.
 
-Časovna omejitev velja skozi branje telesa odgovora. Po negotovem pisalnem izidu je ponovni poskus blokiran do osvežitve dejanskega seznama ali prijave. V CI je pripravljen ločen mobilni job za `npm ci`, TypeScript in avtomatizirane lokalne teste; živi testi se ne zaženejo privzeto. Lukov pregled te spremembe CI in ponovni pregled PR #32 sta še potrebna pred združitvijo. Ročni emulator preizkus teh novih robnih primerov še ni ponovljen.
+Časovna omejitev velja skozi branje telesa odgovora. Po negotovem pisalnem izidu je ponovni poskus blokiran do osvežitve dejanskega seznama ali prijave. [CI za commit `69775cb`](https://github.com/is-fri-2026/fieldops-is/actions/runs/49388141982) je uspešno izvedel ločeni mobilni job (`npm ci`, TypeScript, lokalni testi) in skupno validacijo s PostgreSQL ter Dockerjem; živi testi se ne zaženejo privzeto. Lukov pregled spremembe CI in ponovni pregled PR #32 sta še potrebna pred združitvijo. Ročni emulator preizkus teh novih robnih primerov še ni ponovljen; statusi so v [poročilu](mobile-live-verification.md).
 
 ## 9. teden: Android odjemalec (veja `feature/amar-mobile-s1`)
 
