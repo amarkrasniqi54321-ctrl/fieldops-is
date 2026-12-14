@@ -48,3 +48,9 @@ Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Da
 Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi klici LLM in fizični Android preizkus niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
+
+## Razvoj S2, 14. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni testi in GitHub CLI | Priprava spletnega obrazca za pregled, uporabo ali zavrnitev LLM predloga ter HTTP odjemalca po obstoječem OpenAPI. | Sprememba je na ločeni veji iz PR #31. Preverjeni so zahtevki, validacija odgovora in stanja obrazca z lokalnimi testi. Strežniška pot in živ Groq klic še nista izvedena; ni trditve o pregledu drugega člana. |
