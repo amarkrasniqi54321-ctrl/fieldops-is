@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
@@ -58,14 +58,14 @@ function MobileApp() {
   const api = new FieldOpsApi(token || undefined);
 
   function setCurrentAsset(next: Asset | null) { currentAssetRef.current = next; setAsset(next); }
-  function clearWorkspace() {
+  const clearWorkspace = useCallback(() => {
     refreshGeneration.current.begin(); assetGeneration.current.begin(); ticketGeneration.current.begin(); writeInFlight.current = false;
     setAssets([]); setTickets([]); setTechnicians([]);
-    setCurrentAsset(null); setTicket(null); setAssetId('');
+    currentAssetRef.current = null; setAsset(null); setTicket(null); setAssetId('');
     setTitle(''); setDescription(''); setPriority('MEDIUM'); setCategory('OTHER');
     setScanLocked(false); scanLock.current.reset(); setAssetLoading(false);
     setUncertainAction(false); setScreen('home');
-  }
+  }, []);
 
   async function expire(generation: number) {
     if (!sessionGeneration.current.isCurrent(generation)) return;
@@ -112,7 +112,7 @@ function MobileApp() {
       } finally { if (active && sessionGeneration.current.isCurrent(generation)) setBooting(false); }
     })();
     return () => { active = false; };
-  }, []);
+  }, [clearWorkspace]);
 
   async function login() {
     if (busy) return;
