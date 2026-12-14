@@ -2,7 +2,7 @@
 
 ## Projekt in trenutna faza
 
-Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Veja `midterm` združuje prijavni UI, odjavo ter Asset in Ticket UI z backendom; celotni M1–M7 so preverjeni v Microsoft Edge proti izoliranemu lokalnemu PostgreSQL in Docker Compose okolju. Android in AI še nista implementirana. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
+Predlog pri IS, UL FRI 2026/27. Phase 1–8 vsebujejo Next.js in Prisma temelj, petentitetni model, strežniško prijavo, Asset in Ticket API, dodelitve, prehode statusov, zgodovino ter povezane teste. Phase 9 vsebuje produkcijski Docker image in nadzorovan CD. Phase 10 je dodal Neon bazo, omogočen CD ter javno, ročno preverjeno namestitev na <https://fieldops-is.onrender.com>. Veja `midterm` je bila združena v `main`; M1–M7 so preverjeni proti PostgreSQL in REST API-ju. Android odjemalec je v PR #32 in čaka na ponovni pregled pred združitvijo. Ne izmišljaj človeških pregledov, imen ali rezultatov testov.
 
 ## Sklad
 
@@ -12,7 +12,7 @@ Glavne različice: Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQ
 
 - `src/app/`: Next.js App Router, izvedeni Route Handlers in spletni vmesnik za M1–M7; tehnični `/health` preverja bazo.
 - `src/server/`: Lukov strežniški del; konfiguracija, Prisma, avtentikacija ter izvedene storitve Asset, Ticket, Assignment in TicketEvent.
-- `mobile/`: rezervirano za Expo Android.
+- `mobile/`: Expo Android odjemalec in njegovi testi.
 - `docs/`: predlog; `docs/api/openapi.yaml` je pogodba API.
 - `docs/backlog.json`: kanonične zgodbe in dejanske povezave na GitHub.
 - `tests/`: izvedljivi enotski in integracijski testi; `api-tests/` povzema izvedeno pokritost in načrt odjemalskih preverjanj.
