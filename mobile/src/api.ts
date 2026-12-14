@@ -1,5 +1,6 @@
 export type User = { id: string; displayName: string; role: 'admin' | 'technician' };
 export type Asset = { id: string; inventoryCode: string; name: string; location: string; description: string };
+export type Technician = { id: string; displayName: string; activeTicketCount: number };
 export type Ticket = {
   id: string; assetId: string; reporterId: string; title: string; description: string;
   priority: 'LOW' | 'MEDIUM' | 'HIGH'; category: 'MECHANICAL' | 'ELECTRICAL' | 'SOFTWARE' | 'OTHER';
@@ -21,9 +22,12 @@ export class FieldOpsApi {
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 90_000);
     try {
       response = await this.fetcher(`${this.baseUrl}${path}`, {
         ...init,
+        signal: controller.signal,
         headers: {
           Accept: 'application/json',
           ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
@@ -31,10 +35,11 @@ export class FieldOpsApi {
         },
       });
     } catch {
-      throw new ApiError(init?.method && init.method !== 'GET'
-        ? 'Povezava je prekinjena. Preveri seznam pred ponovnim pošiljanjem.'
-        : 'Ni povezave s strežnikom. Preveri internetno povezavo.', undefined, Boolean(init?.method && init.method !== 'GET'));
-    }
+      const writing = Boolean(init?.method && init.method !== 'GET');
+      throw new ApiError(controller.signal.aborted
+        ? writing ? 'Strežnik se ni odzval. Pred ponovnim pošiljanjem preveri trenutno stanje.' : 'Strežnik se ni odzval. Poskusi znova.'
+        : writing ? 'Povezava je prekinjena. Preveri seznam pred ponovnim pošiljanjem.' : 'Ni povezave s strežnikom. Preveri internetno povezavo.', undefined, writing);
+    } finally { clearTimeout(timer); }
     if (!response.ok) {
       let problem: Problem | undefined;
       try { problem = await response.json() as Problem; } catch { /* Response may be empty. */ }
@@ -57,6 +62,8 @@ export class FieldOpsApi {
   assets(page = 1) { return this.request<Page<Asset>>(`/api/assets?page=${page}&pageSize=100`); }
   asset(id: string) { return this.request<Asset>(`/api/assets/${encodeURIComponent(id)}`); }
   tickets(page = 1) { return this.request<Page<Ticket>>(`/api/tickets?page=${page}&pageSize=100`); }
+  ticket(id: string) { return this.request<Ticket>(`/api/tickets/${encodeURIComponent(id)}`); }
+  technicians(page = 1) { return this.request<Page<Technician>>(`/api/technicians?page=${page}&pageSize=100`); }
   private async all<T>(read: (page: number) => Promise<Page<T>>): Promise<T[]> {
     const first = await read(1);
     const items = [...first.items];
@@ -69,6 +76,7 @@ export class FieldOpsApi {
   }
   allAssets() { return this.all(page => this.assets(page)); }
   allTickets() { return this.all(page => this.tickets(page)); }
+  allTechnicians() { return this.all(page => this.technicians(page)); }
   createTicket(input: { assetId: string; title: string; description: string; priority: Ticket['priority']; category: Ticket['category'] }) {
     return this.request<Ticket>('/api/tickets', { method: 'POST', body: JSON.stringify(input) });
   }
@@ -77,6 +85,9 @@ export class FieldOpsApi {
   }
   changeStatus(id: string, status: 'IN_PROGRESS' | 'RESOLVED') {
     return this.request<Ticket>(`/api/tickets/${encodeURIComponent(id)}/status-changes`, { method: 'POST', body: JSON.stringify({ status }) });
+  }
+  assignTechnician(id: string, technicianId: string) {
+    return this.request<{ id: string }>(`/api/tickets/${encodeURIComponent(id)}/assignments`, { method: 'POST', body: JSON.stringify({ technicianId }) });
   }
 }
 

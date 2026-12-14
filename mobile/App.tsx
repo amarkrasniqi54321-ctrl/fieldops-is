@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, Text
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ApiError, Asset, FieldOpsApi, qrAssetId, Ticket, User } from './src/api';
+import { ApiError, Asset, FieldOpsApi, qrAssetId, Technician, Ticket, User } from './src/api';
 import { session } from './src/session';
 
 const c = { green: '#123d2e', accent: '#206d51', pale: '#eaf3ed', ink: '#1b2923', muted: '#64746b', line: '#dce6df', white: '#fff', red: '#a53b32' };
@@ -34,6 +34,7 @@ function MobileApp() {
   const [password, setPassword] = useState('');
   const [assets, setAssets] = useState<Asset[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [technicians, setTechnicians] = useState<Technician[]>([]);
   const [screen, setScreen] = useState<Screen>('home');
   const [asset, setAsset] = useState<Asset | null>(null);
   const [ticket, setTicket] = useState<Ticket | null>(null);
@@ -48,17 +49,17 @@ function MobileApp() {
   const api = new FieldOpsApi(token || undefined);
 
   async function expire() {
-    await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setScreen('home');
+    await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setTechnicians([]); setEmail(''); setPassword(''); setScreen('home');
     setError('Prijava je potekla. Prijavi se znova.');
   }
   function showError(reason: unknown) {
     if (reason instanceof ApiError && reason.status === 401) { void expire(); return; }
     setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
   }
-  async function refresh(activeToken: string) {
+  async function refresh(activeToken: string, role: User['role']) {
     const client = new FieldOpsApi(activeToken);
-    const [allAssets, allTickets] = await Promise.all([client.allAssets(), client.allTickets()]);
-    setAssets(allAssets); setTickets(allTickets);
+    const [allAssets, allTickets, allTechnicians] = await Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]);
+    setAssets(allAssets); setTickets(allTickets); setTechnicians(allTechnicians);
   }
   useEffect(() => {
     let active = true;
@@ -70,7 +71,7 @@ function MobileApp() {
         const profile = await client.me();
         if (!active) return;
         setToken(saved); setUser(profile);
-        await refresh(saved);
+        await refresh(saved, profile.role);
       } catch (reason) {
         if (reason instanceof ApiError && reason.status === 401) {
           await session.clear();
@@ -87,19 +88,19 @@ function MobileApp() {
     try {
       const result = await new FieldOpsApi().login(email, password);
       await session.save(result.accessToken);
-      setToken(result.accessToken); setUser(result.user); setPassword('');
-      await refresh(result.accessToken);
+      setToken(result.accessToken); setUser(result.user); setEmail(''); setPassword('');
+      await refresh(result.accessToken, result.user.role);
     } catch (reason) {
       if (reason instanceof ApiError && reason.status === 401) setError('Napačen e-poštni naslov ali geslo.');
       else showError(reason);
     }
     finally { setBusy(false); }
   }
-  async function logout() { await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setScreen('home'); setError(''); }
+  async function logout() { await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setTechnicians([]); setEmail(''); setPassword(''); setScreen('home'); setError(''); }
   async function reload() {
     if (!token) return;
     setBusy(true); setError('');
-    try { await refresh(token); } catch (reason) { showError(reason); }
+    try { await refresh(token, user!.role); } catch (reason) { showError(reason); }
     finally { setBusy(false); }
   }
   async function openAsset(input: string) {
@@ -138,6 +139,24 @@ function MobileApp() {
     catch (reason) { if (reason instanceof ApiError && reason.uncertain) setUncertainAction(true); showError(reason); }
     finally { setBusy(false); }
   }
+  async function reloadTicket() {
+    if (!ticket) return;
+    setBusy(true); setError('');
+    try { const updated = await api.ticket(ticket.id); setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); setUncertainAction(false); }
+    catch (reason) { showError(reason); }
+    finally { setBusy(false); }
+  }
+  async function assignTechnician(technicianId: string) {
+    if (!ticket) return;
+    setBusy(true); setError('');
+    try {
+      await api.assignTechnician(ticket.id, technicianId);
+      setUncertainAction(true);
+      const updated = await api.ticket(ticket.id);
+      setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); setUncertainAction(false);
+    } catch (reason) { if (reason instanceof ApiError && (reason.uncertain || reason.status === 409)) setUncertainAction(true); showError(reason); }
+    finally { setBusy(false); }
+  }
   const canEdit = ticket?.status === 'OPEN' && (user?.role === 'admin' || ticket.reporterId === user?.id);
   const canAdvance = user?.role === 'technician' && ticket?.assignedTechnicianIds.includes(user.id);
 
@@ -172,9 +191,15 @@ function MobileApp() {
       </>}
       {screen === 'ticket' && ticket && <><Text style={s.eyebrow}>PRIJAVA</Text><Text style={s.hero}>{ticket.title}</Text><Text style={s.pill}>{statusNames[ticket.status]}</Text>
         <Text style={s.body}>{ticket.description}</Text><Text style={s.muted}>Prednost: {priorityNames[ticket.priority]} · Kategorija: {categoryNames[ticket.category]}</Text>
+        {ticket.assignedTechnicianIds.length > 0 && <Text style={s.muted}>Dodeljeni: {ticket.assignedTechnicianIds.map(id => technicians.find(item => item.id === id)?.displayName || (id === user.id ? user.displayName : id)).join(', ')}</Text>}
         <View style={s.actions}>{canEdit && <Button label="Uredi prijavo" outline onPress={() => editTicket(ticket)} />}
           {canAdvance && ticket.status === 'OPEN' && <Button label="Začni obravnavo" onPress={() => Alert.alert('Začni obravnavo?', 'Status se spremeni v V obravnavi.', [{ text: 'Prekliči' }, { text: 'Potrdi', onPress: () => void advanceStatus('IN_PROGRESS') }])} disabled={busy || uncertainAction} />}
-          {canAdvance && ticket.status === 'IN_PROGRESS' && <Button label="Zaključi prijavo" onPress={() => Alert.alert('Zaključi prijavo?', 'Status se spremeni v Zaključena.', [{ text: 'Prekliči' }, { text: 'Potrdi', onPress: () => void advanceStatus('RESOLVED') }])} disabled={busy || uncertainAction} />}</View>
+          {canAdvance && ticket.status === 'IN_PROGRESS' && <Button label="Zaključi prijavo" onPress={() => Alert.alert('Zaključi prijavo?', 'Status se spremeni v Zaključena.', [{ text: 'Prekliči' }, { text: 'Potrdi', onPress: () => void advanceStatus('RESOLVED') }])} disabled={busy || uncertainAction} />}
+          <Button label="Osveži prijavo" outline onPress={() => void reloadTicket()} disabled={busy} /></View>
+        {user.role === 'admin' && ticket.status !== 'RESOLVED' && <View style={s.actions}><Text style={s.sectionTitle}>Dodeli tehnika</Text>
+          {technicians.filter(item => !ticket.assignedTechnicianIds.includes(item.id)).map(item => <Button key={item.id} label={`${item.displayName} · ${item.activeTicketCount} aktivnih`} outline disabled={busy || uncertainAction} onPress={() => Alert.alert('Dodeli tehnika?', item.displayName, [{ text: 'Prekliči' }, { text: 'Dodeli', onPress: () => void assignTechnician(item.id) }])} />)}
+          {technicians.length > 0 && technicians.every(item => ticket.assignedTechnicianIds.includes(item.id)) && <Text style={s.muted}>Vsi tehniki so že dodeljeni.</Text>}
+        </View>}
       </>}
       {screen === 'form' && <><Text style={s.eyebrow}>PRIJAVA OKVARE</Text><Text style={s.hero}>{ticket ? 'Uredi prijavo' : 'Nova prijava'}</Text>
         <Field label="Naslov" value={title} onChange={setTitle} /><Field label="Opis" value={description} onChange={setDescription} multiline />

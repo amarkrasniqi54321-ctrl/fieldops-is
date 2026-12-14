@@ -42,4 +42,31 @@ describe('FieldOps API', () => {
     const items = await new FieldOpsApi('token', 'https://fieldops.test', fetcher).allTickets();
     expect(items.map(item => item.id)).toEqual(['one', 'two']);
   });
+  it('prebere tehnike in pošlje skrbniško dodelitev po pogodbi API', async () => {
+    const fetcher = vi.fn(async () => response({ items: [], total: 0, page: 1, pageSize: 100 })) as unknown as typeof fetch;
+    const api = new FieldOpsApi('jwt', 'https://fieldops.test', fetcher);
+    await api.allTechnicians();
+    await api.assignTechnician(id, id);
+    expect(fetcher).toHaveBeenNthCalledWith(1, 'https://fieldops.test/api/technicians?page=1&pageSize=100', expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer jwt' }) }));
+    expect(fetcher).toHaveBeenNthCalledWith(2, `https://fieldops.test/api/tickets/${id}/assignments`, expect.objectContaining({ method: 'POST', body: JSON.stringify({ technicianId: id }) }));
+  });
+  it('osveži posamezno prijavo z JWT', async () => {
+    const fetcher = vi.fn(async () => response({ id })) as unknown as typeof fetch;
+    await new FieldOpsApi('jwt', 'https://fieldops.test', fetcher).ticket(id);
+    expect(fetcher).toHaveBeenCalledWith(`https://fieldops.test/api/tickets/${id}`, expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer jwt' }) }));
+  });
+  it('omeji čakanje na počasen strežnik in pri POST ohrani negotov izid', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn((_url: string, init?: RequestInit) => new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+      })) as unknown as typeof fetch;
+      const api = new FieldOpsApi('jwt', 'https://fieldops.test', fetcher);
+      const read = expect(api.assets()).rejects.toMatchObject({ uncertain: false });
+      const write = expect(api.changeStatus(id, 'IN_PROGRESS')).rejects.toMatchObject({ uncertain: true });
+      await vi.advanceTimersByTimeAsync(90_000);
+      await Promise.all([read, write]);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
 });

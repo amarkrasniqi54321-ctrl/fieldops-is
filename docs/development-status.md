@@ -2,9 +2,9 @@
 
 ## 9. teden: Android odjemalec (veja `feature/amar-mobile-s1`)
 
-Po združitvi vmesnega PR #29 v `main` je Amar v `mobile/` dodal Expo SDK 54 aplikacijo. Uporablja objavljeni REST API, prijavo in preverjanje JWT, SecureStore, sezname opreme in dovoljenih prijav, QR branje UUID z ročnim vnosom, ustvarjanje in urejanje prijav ter statusna prehoda dodeljenega tehnika. Ob napakah pokaže sporočilo; ob 401 odstrani žeton. Po negotovem omrežnem izidu pisanja zahteve samodejno ne ponovi.
+Po združitvi vmesnega PR #29 v `main` je Amar v `mobile/` dodal Expo SDK 54 aplikacijo. Uporablja objavljeni REST API, prijavo in preverjanje JWT, SecureStore, sezname opreme in dovoljenih prijav, QR branje UUID z ročnim vnosom, ustvarjanje in urejanje prijav, skrbniško dodeljevanje tehnika ter statusna prehoda dodeljenega tehnika. Ob napakah pokaže sporočilo; ob 401 odstrani žeton. Po negotovem omrežnem izidu pisanja zahteve samodejno ne ponovi in omogoči osvežitev trenutne prijave. Ob odjavi izbriše tudi vnosni polji prijave.
 
-Lokalno so uspeli TypeScript, šest testov API/QR in Android Metro export. Javni `/health` je vrnil `{"status":"ok"}`. Fizični Android preizkus kamere, SecureStore in celotnega toka s prijavo še ni izveden; zgodba M8 ostaja odprta. Predlog mobilne odločitve je v ADR 0004 in zahteva pregled obeh članov. Podrobnosti zagona so v [mobile/README.md](../mobile/README.md).
+Na Android emulatorju so se v aplikacijo uspešno prijavili skrbnik in oba tehnika. Seja se je po ponovnem zagonu emulatorja obnovila; odjava je vrnila prijavni obrazec. Živi integracijski preizkus mobilnega API-odjemalca je proti javnemu Render API-ju preveril JWT, vloge, vidnost, zavrnitve pravic, namensko dodelitev in potek `OPEN → IN_PROGRESS → RESOLVED`. Uspeli so TypeScript, devet lokalnih testov, dva živa testa in Android export. Dodana je 90-sekundna omejitev čakanja za omrežne zahteve. Dejanski zajem QR s kamero, hladen zagon Renderja in celoten ročni pregled vseh zaslonov ostajajo odprti; zato zgodba M8 še ni zaključena. Natančni statusi in omejitve so v [poročilu](mobile-live-verification.md). ADR 0004 ostaja predlog do pregleda obeh članov. Podrobnosti zagona so v [mobile/README.md](../mobile/README.md).
 
 ## Vmesni zagovor (stanje ob pripravi PR #29)
 
