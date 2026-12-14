@@ -2,7 +2,7 @@
 
 ## 10. teden: predlog prijave z LLM (veja `feature/amar-llm-s2-core`)
 
-Amar je v `src/server/ai/` pripravil adapter za enkraten predlog `{ title, priority, category }` iz opisa okvare. Uporablja strogi JSON schema način, Zod validacijo, 15-sekundni timeout in omejitev izhodnih žetonov. Ločeni omejevalnik dopušča pet zahtev na minuto na uporabnika. Deset primerov za eval je pripravljenih, dejanski klic Groqa pa še ni bil izveden. Enotski testi uporabljajo ponarejenega ponudnika in ne zapisujejo Ticket. Lukov Route Handler, avtentikacija, dnevnik porabe ter API integracijski testi so zahtevani v [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Podrobnosti so v [opisu funkcije](llm-ticket-suggestions.md). Zgodba S2 še ni zaključena.
+Amar je v `src/server/ai/` pripravil adapter za enkraten predlog `{ title, priority, category }` iz opisa okvare. Uporablja strogi JSON schema način, Zod validacijo, 15-sekundni timeout tudi med branjem odgovora in omejitev izhodnih žetonov. Ločeni omejevalnik dopušča pet zahtev na minuto na uporabnika. Deset primerov za eval je pripravljenih, dejanski klic Groqa pa še ni bil izveden. Uspelo je 13 lokalnih testov s ponarejenim ponudnikom; živi eval ostaja preskočen brez zasebnega ključa. Lukov Route Handler, avtentikacija, dnevnik porabe ter API integracijski testi so zahtevani v [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Podrobnosti so v [opisu funkcije](llm-ticket-suggestions.md). Zgodba S2 še ni zaključena.
 
 ## Integracija za vmesni zagovor
 
