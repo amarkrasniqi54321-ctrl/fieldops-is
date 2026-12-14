@@ -39,6 +39,8 @@
 
 | 2026-11-29 | Luka Sveti (@luka1222424) | Codex, Docker Compose, Playwright in GitHub CLI | Integrirati pripravljeni arhiv za vmesni zagovor, uskladiti odprta backend in spletna PR-ja ter preveriti M1–M7 v resničnem lokalnem okolju. | Codex je pripravljene datoteke prenesel brez ponovne generacije in obe zgodovini združil na ločeni veji `midterm`, ne v `main`. Svež izolirani Compose je razkril prekratek začetni healthcheck PostgreSQL in nepravilno vezavo brskalniškega `fetch`; popravljena sta bila samo ta konkretna problema, za `fetch` pa je dodan regresijski test. Migracija, seed, health, 52 testov, build, dejanski Edge tok M1–M7 in CI formalnega PR #29 so uspeli brez mockov. To ni človeški pregled, uspešen zagovor ali dovoljenje za merge formalnega PR-ja oziroma tag. |
 
+| 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Pripraviti strežniški adapter za predlog prijave, omejevalnik, enotske teste in eval primere za zgodbo S2. | Brez resničnega klica Groqa je bilo preverjenih 11 testov adapterja in en test omejevalnika; eval je privzeto preskočen. Za Lukov Route Handler je odprt Issue #33. Končni uporabniški tok še ni izveden. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov

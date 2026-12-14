@@ -1,5 +1,9 @@
 # Stanje razvoja FieldOps
 
+## 10. teden: predlog prijave z LLM (veja `feature/amar-llm-s2-core`)
+
+Amar je v `src/server/ai/` pripravil adapter za enkraten predlog `{ title, priority, category }` iz opisa okvare. Uporablja strogi JSON schema način, Zod validacijo, 15-sekundni timeout in omejitev izhodnih žetonov. Ločeni omejevalnik dopušča pet zahtev na minuto na uporabnika. Deset primerov za eval je pripravljenih, dejanski klic Groqa pa še ni bil izveden. Enotski testi uporabljajo ponarejenega ponudnika in ne zapisujejo Ticket. Lukov Route Handler, avtentikacija, dnevnik porabe ter API integracijski testi so zahtevani v [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Podrobnosti so v [opisu funkcije](llm-ticket-suggestions.md). Zgodba S2 še ni zaključena.
+
 ## Integracija za vmesni zagovor
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
