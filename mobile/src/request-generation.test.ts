@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RequestGeneration, ScanLock } from './request-generation';
+import { currentResult, RequestGeneration, ScanLock } from './request-generation';
 
 const pending = <T>() => {
   let resolve!: (value: T) => void;
@@ -11,41 +11,47 @@ const pending = <T>() => {
 describe('generacije zahtev', () => {
   it('ne sprejme starega 401 po začetku nove seje', async () => {
     const sessions = new RequestGeneration();
-    const old = sessions.begin();
+    const requests = new RequestGeneration();
+    const oldSession = sessions.begin();
+    const request = requests.begin();
     const response = pending<void>();
-    let expired = false;
-    const completion = response.promise.catch(() => { if (sessions.isCurrent(old)) expired = true; });
-    const current = sessions.begin();
+    const completion = currentResult(sessions, oldSession, requests, request, () => response.promise);
+    sessions.begin();
     response.reject(new Error('401'));
-    await completion;
-    expect(sessions.isCurrent(current)).toBe(true);
-    expect(expired).toBe(false);
+    await expect(completion).resolves.toEqual({ current: false });
   });
 
   it('ne prepiše seznama novega uporabnika s počasnim odzivom stare seje', async () => {
     const sessions = new RequestGeneration();
-    const old = sessions.begin();
+    const requests = new RequestGeneration();
+    const oldSession = sessions.begin();
+    const request = requests.begin();
     const response = pending<string[]>();
-    let visible = ['oprema novega uporabnika'];
-    const completion = response.promise.then(items => { if (sessions.isCurrent(old)) visible = items; });
+    const completion = currentResult(sessions, oldSession, requests, request, () => response.promise);
     sessions.begin();
     response.resolve(['oprema starega uporabnika']);
-    await completion;
-    expect(visible).toEqual(['oprema novega uporabnika']);
+    await expect(completion).resolves.toEqual({ current: false });
   });
 
   it('ne sprejme stare naprave po novi QR poizvedbi', async () => {
+    const sessions = new RequestGeneration();
     const requests = new RequestGeneration();
     const old = requests.begin();
     const slow = pending<string>();
-    let shown: string | null = null;
-    const completion = slow.promise.then(value => { if (requests.isCurrent(old)) shown = value; });
+    const completion = currentResult(sessions, sessions.capture(), requests, old, () => slow.promise);
     const latest = requests.begin();
-    shown = null;
+    const current = await currentResult(sessions, sessions.capture(), requests, latest, async () => 'nova naprava');
     slow.resolve('prejšnja naprava');
-    await completion;
-    expect(requests.isCurrent(latest)).toBe(true);
-    expect(shown).toBeNull();
+    await expect(completion).resolves.toEqual({ current: false });
+    expect(current).toEqual({ current: true, value: 'nova naprava' });
+  });
+
+  it('napako aktualne zahteve prepusti prijavnemu zaslonu', async () => {
+    const sessions = new RequestGeneration();
+    const requests = new RequestGeneration();
+    await expect(currentResult(sessions, sessions.capture(), requests, requests.begin(), async () => {
+      throw new Error('401');
+    })).rejects.toThrow('401');
   });
 
   it('isti posnetek QR obdela samo enkrat do novega odprtja skenerja', () => {

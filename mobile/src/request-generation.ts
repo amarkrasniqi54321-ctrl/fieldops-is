@@ -6,6 +6,23 @@ export class RequestGeneration {
   isCurrent(value: number) { return this.value === value; }
 }
 
+export async function currentResult<T>(
+  session: RequestGeneration,
+  sessionId: number,
+  request: RequestGeneration,
+  requestId: number,
+  load: () => Promise<T>,
+): Promise<{ current: true; value: T } | { current: false }> {
+  const isCurrent = () => session.isCurrent(sessionId) && request.isCurrent(requestId);
+  try {
+    const value = await load();
+    return isCurrent() ? { current: true, value } : { current: false };
+  } catch (reason) {
+    if (!isCurrent()) return { current: false };
+    throw reason;
+  }
+}
+
 export class ScanLock {
   private locked = false;
 

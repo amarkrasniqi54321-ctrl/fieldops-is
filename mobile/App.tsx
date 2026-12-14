@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, Asset, FieldOpsApi, qrAssetId, Technician, Ticket, User } from './src/api';
 import { session } from './src/session';
-import { RequestGeneration, ScanLock } from './src/request-generation';
+import { currentResult, RequestGeneration, ScanLock } from './src/request-generation';
 
 const c = { green: '#123d2e', accent: '#206d51', pale: '#eaf3ed', ink: '#1b2923', muted: '#64746b', line: '#dce6df', white: '#fff', red: '#a53b32' };
 type Screen = 'home' | 'asset' | 'ticket' | 'form' | 'scan';
@@ -84,14 +84,10 @@ function MobileApp() {
   async function refresh(activeToken: string, role: User['role'], generation: number) {
     const request = refreshGeneration.current.begin();
     const client = new FieldOpsApi(activeToken);
-    let allAssets: Asset[], allTickets: Ticket[], allTechnicians: Technician[];
-    try {
-      [allAssets, allTickets, allTechnicians] = await Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]);
-    } catch (reason) {
-      if (!sessionGeneration.current.isCurrent(generation) || !refreshGeneration.current.isCurrent(request)) return false;
-      throw reason;
-    }
-    if (!sessionGeneration.current.isCurrent(generation) || !refreshGeneration.current.isCurrent(request)) return false;
+    const result = await currentResult(sessionGeneration.current, generation, refreshGeneration.current, request,
+      () => Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]));
+    if (!result.current) return false;
+    const [allAssets, allTickets, allTechnicians] = result.value;
     setAssets(allAssets); setTickets(allTickets); setTechnicians(allTechnicians);
     return true;
   }
@@ -168,10 +164,11 @@ function MobileApp() {
     if (!id) { setError('QR mora vsebovati UUID naprave. Vnesi ga ročno ali poskusi znova.'); return; }
     setAssetLoading(true);
     try {
-      const found = await new FieldOpsApi(token || undefined).asset(id);
-      if (sessionGeneration.current.isCurrent(generation) && assetGeneration.current.isCurrent(request)) setCurrentAsset(found);
+      const result = await currentResult(sessionGeneration.current, generation, assetGeneration.current, request,
+        () => new FieldOpsApi(token || undefined).asset(id));
+      if (result.current) setCurrentAsset(result.value);
     } catch (reason) {
-      if (assetGeneration.current.isCurrent(request)) showError(reason, generation);
+      showError(reason, generation);
     } finally {
       if (sessionGeneration.current.isCurrent(generation) && assetGeneration.current.isCurrent(request)) setAssetLoading(false);
     }

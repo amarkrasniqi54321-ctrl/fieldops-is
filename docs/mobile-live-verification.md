@@ -29,7 +29,7 @@ Regresija: `npm run typecheck` PASS; `npm test` PASS (9 lokalnih testov, 2 živa
 
 ## Regresija po Lukovem pregledu PR #32
 
-Ta razdelek velja za commit `69775cb`. Zgornja tabela opisuje ročne preizkuse prejšnje različice aplikacije; po teh popravkih jih nismo prikazali kot ponovljene.
+Ta razdelek velja za popravke po Lukovem pregledu. Zgornja tabela opisuje ročne preizkuse prejšnje različice aplikacije; po teh popravkih jih nismo prikazali kot ponovljene.
 
 | Preverjanje | Status | Dejanski izid |
 | --- | --- | --- |
@@ -37,6 +37,6 @@ Ta razdelek velja za commit `69775cb`. Zgornja tabela opisuje ročne preizkuse p
 | Novi UUID in QR | PASS | Novo iskanje pred GET odstrani staro napravo. Rezultat se uporabi samo za aktualno zahtevo in sejo; gumb za prijavo okvare zahteva uspešno najdeni aktualni UUID. Testi preverijo zastareli odgovor in dvojni zajem QR. |
 | Časovna omejitev med branjem odgovora | PASS | Test z zadržanim `response.json()` potrdi 90-sekundni timeout tudi po prejetih HTTP glavah; pisanje dobi oznako negotovega izida, branje pa ne. |
 | Ponovni poskus po negotovem pisanju | PASS | Pisalni gumbi ostanejo blokirani do uspešnega GET prijave ali osvežitve seznama. Odjemalec zahteve ne pošlje samodejno še enkrat. Ročni izpad sredi pisanja ni bil sprožen. |
-| Lokalna regresija in Android export | PASS | `mobile`: TypeScript, 14 lokalnih testov; 2 živa testa sta privzeto preskočena. Android export se je uspešno zgradil. Dokumentacija in OpenAPI sta uspešno preverjena. |
+| Lokalna regresija in Android export | PASS | `mobile`: TypeScript, 15 lokalnih testov; 2 živa testa sta privzeto preskočena. Android export se je uspešno zgradil. Dokumentacija in OpenAPI sta uspešno preverjena. |
 | [CI commita `69775cb`](https://github.com/is-fri-2026/fieldops-is/actions/runs/49388141982) | PASS | Mobilni job je izvedel `npm ci`, preverbo tipov in teste. Skupni job je uspešno izvedel validacijo, PostgreSQL teste, build in Docker smoke test. |
 | Ponovni ročni preizkus novih tekmovalnih primerov v emulatorju | BLOCKED | Po popravku ni bil ponovljen; avtomatizirani testi in export ne dokazujejo vedenja med dejanskim hitrim preklopom računov ali dvojnim zajemom kamere. Pred merge je potreben še Lukov ponovni pregled kode in spremembe CI. |
