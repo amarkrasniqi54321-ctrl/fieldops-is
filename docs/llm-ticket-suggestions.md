@@ -1,6 +1,6 @@
 # Predlog prijave iz opisa okvare
 
-Zgodba [S2](https://github.com/is-fri-2026/fieldops-is/issues/9) uporablja obstoječo pogodbo `POST /api/ai/ticket-suggestions`. Strežniški adapter je v `src/server/ai/ticket-suggestions.ts`. Iz opisa vrne samo naslov, prioriteto in kategorijo; prijave ne shrani. Uporabnik predlog pregleda in ga lahko spremeni ali zavrže.
+Zgodba [S2](https://github.com/is-fri-2026/fieldops-is/issues/9) uporablja obstoječo pogodbo `POST /api/ai/ticket-suggestions`. Strežniški adapter je v `src/server/ai/ticket-suggestions.ts`. Iz opisa vrne samo naslov, prioriteto in kategorijo; prijave ne shrani. Ko bo povezan še obrazec, bo uporabnik predlog lahko pregledal, spremenil ali zavrgel.
 
 Adapter sprejme opis dolžine 10–2000 znakov. Groqu pošlje samo opis, sistemsko navodilo in JSON shemo. Zahteva strog strukturiran izhod, največ 400 izhodnih žetonov in ima 15-sekundno omejitev. Po odgovoru preveri zaključek generiranja, JSON, dolžino naslova in dovoljene enum vrednosti z Zod. Neveljaven, odrezan ali zavrnjen odgovor vrne nadzorovano napako za ročni vnos. Model nima orodij za branje ali pisanje v sistem.
 
