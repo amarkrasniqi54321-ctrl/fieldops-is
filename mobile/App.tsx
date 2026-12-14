@@ -84,7 +84,13 @@ function MobileApp() {
   async function refresh(activeToken: string, role: User['role'], generation: number) {
     const request = refreshGeneration.current.begin();
     const client = new FieldOpsApi(activeToken);
-    const [allAssets, allTickets, allTechnicians] = await Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]);
+    let allAssets: Asset[], allTickets: Ticket[], allTechnicians: Technician[];
+    try {
+      [allAssets, allTickets, allTechnicians] = await Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]);
+    } catch (reason) {
+      if (!sessionGeneration.current.isCurrent(generation) || !refreshGeneration.current.isCurrent(request)) return false;
+      throw reason;
+    }
     if (!sessionGeneration.current.isCurrent(generation) || !refreshGeneration.current.isCurrent(request)) return false;
     setAssets(allAssets); setTickets(allTickets); setTechnicians(allTechnicians);
     return true;
@@ -145,12 +151,14 @@ function MobileApp() {
     if (!token || !user) return false;
     const generation = sessionGeneration.current.capture();
     setBusy(true); setError('');
+    const loading = refresh(token, user.role, generation);
+    const request = refreshGeneration.current.capture();
     try {
-      const loaded = await refresh(token, user.role, generation);
+      const loaded = await loading;
       if (loaded) setUncertainAction(false);
       return loaded;
-    } catch (reason) { showError(reason, generation); return false; }
-    finally { if (sessionGeneration.current.isCurrent(generation)) setBusy(false); }
+    } catch (reason) { if (refreshGeneration.current.isCurrent(request)) showError(reason, generation); return false; }
+    finally { if (sessionGeneration.current.isCurrent(generation) && refreshGeneration.current.isCurrent(request)) setBusy(false); }
   }
   async function openAsset(input: string) {
     const request = assetGeneration.current.begin();
