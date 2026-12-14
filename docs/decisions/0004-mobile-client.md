@@ -1,8 +1,8 @@
 # 0004. Mobilni odjemalec
 
-- **Status:** proposed
+- **Status:** accepted
 - **Odločevalca:** Luka Sveti in Amar Krasniqi
-- **Potrditvi:** Amar Krasniqi je odločitev potrdil 14. 12. 2026; Lukova potrditev še čaka.
+- **Potrditvi:** Amar Krasniqi in Luka Sveti sta odločitev potrdila 14. 12. 2026.
 
 ## Odločitev
 

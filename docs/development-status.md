@@ -1,5 +1,11 @@
 # Stanje razvoja FieldOps
 
+## Popravki po pregledu mobilnega PR #32 (14. december 2026)
+
+Luka je potrdil izbiro Expo SDK 54 in React Native v ADR 0004 ter pred združitvijo zahteval izolacijo sej, zaščito QR iskanja, časovno omejitev do konca odgovora in mobilne CI preverbe. Mobilni odjemalec zdaj uporablja generacije sej in zahtev, zato pozni odgovor ali 401 stare seje ne spremeni nove. Odjava odstrani tudi prikazano napravo, prijavo, sezname in vnosni obrazec. Novo iskanje UUID takoj skrije prejšnjo napravo; stale GET je prezrt, ponovni zajem iste QR kode pa zaklenjen.
+
+Časovna omejitev velja skozi branje telesa odgovora. Po negotovem pisalnem izidu je ponovni poskus blokiran do osvežitve dejanskega seznama ali prijave. V CI je pripravljen ločen mobilni job za `npm ci`, TypeScript in avtomatizirane lokalne teste; živi testi se ne zaženejo privzeto. Lukov pregled te spremembe CI in ponovni pregled PR #32 sta še potrebna pred združitvijo. Ročni emulator preizkus teh novih robnih primerov še ni ponovljen.
+
 ## 9. teden: Android odjemalec (veja `feature/amar-mobile-s1`)
 
 Po združitvi vmesnega PR #29 v `main` je Amar v `mobile/` dodal Expo SDK 54 aplikacijo. Uporablja objavljeni REST API, prijavo in preverjanje JWT, SecureStore, sezname opreme in dovoljenih prijav, QR branje UUID z ročnim vnosom, ustvarjanje in urejanje prijav, skrbniško dodeljevanje tehnika ter statusna prehoda dodeljenega tehnika. Ob napakah pokaže sporočilo; ob 401 odstrani žeton. Po negotovem omrežnem izidu pisanja zahteve samodejno ne ponovi in omogoči osvežitev trenutne prijave. Ob odjavi izbriše tudi vnosni polji prijave.

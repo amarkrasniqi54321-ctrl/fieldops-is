@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, Asset, FieldOpsApi, qrAssetId, Technician, Ticket, User } from './src/api';
 import { session } from './src/session';
+import { RequestGeneration, ScanLock } from './src/request-generation';
 
 const c = { green: '#123d2e', accent: '#206d51', pale: '#eaf3ed', ink: '#1b2923', muted: '#64746b', line: '#dce6df', white: '#fff', red: '#a53b32' };
 type Screen = 'home' | 'asset' | 'ticket' | 'form' | 'scan';
@@ -45,117 +46,244 @@ function MobileApp() {
   const [category, setCategory] = useState<Ticket['category']>('OTHER');
   const [scanLocked, setScanLocked] = useState(false);
   const [uncertainAction, setUncertainAction] = useState(false);
+  const [assetLoading, setAssetLoading] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
+  const sessionGeneration = useRef(new RequestGeneration());
+  const refreshGeneration = useRef(new RequestGeneration());
+  const assetGeneration = useRef(new RequestGeneration());
+  const ticketGeneration = useRef(new RequestGeneration());
+  const writeInFlight = useRef(false);
+  const currentAssetRef = useRef<Asset | null>(null);
+  const scanLock = useRef(new ScanLock());
   const api = new FieldOpsApi(token || undefined);
 
-  async function expire() {
-    await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setTechnicians([]); setEmail(''); setPassword(''); setScreen('home');
-    setError('Prijava je potekla. Prijavi se znova.');
+  function setCurrentAsset(next: Asset | null) { currentAssetRef.current = next; setAsset(next); }
+  function clearWorkspace() {
+    refreshGeneration.current.begin(); assetGeneration.current.begin(); ticketGeneration.current.begin(); writeInFlight.current = false;
+    setAssets([]); setTickets([]); setTechnicians([]);
+    setCurrentAsset(null); setTicket(null); setAssetId('');
+    setTitle(''); setDescription(''); setPriority('MEDIUM'); setCategory('OTHER');
+    setScanLocked(false); scanLock.current.reset(); setAssetLoading(false);
+    setUncertainAction(false); setScreen('home');
   }
-  function showError(reason: unknown) {
-    if (reason instanceof ApiError && reason.status === 401) { void expire(); return; }
+
+  async function expire(generation: number) {
+    if (!sessionGeneration.current.isCurrent(generation)) return;
+    const next = sessionGeneration.current.begin();
+    clearWorkspace(); setToken(null); setUser(null); setEmail(''); setPassword(''); setBusy(true);
+    setError('Prijava je potekla. Prijavi se znova.');
+    try { await session.clear(); }
+    catch { if (sessionGeneration.current.isCurrent(next)) setError('Prijava je potekla, žetona pa ni bilo mogoče odstraniti. Poskusi odjavo znova.'); }
+    finally { if (sessionGeneration.current.isCurrent(next)) setBusy(false); }
+  }
+  function showError(reason: unknown, generation: number) {
+    if (!sessionGeneration.current.isCurrent(generation)) return;
+    if (reason instanceof ApiError && reason.status === 401) { void expire(generation); return; }
     setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
   }
-  async function refresh(activeToken: string, role: User['role']) {
+  async function refresh(activeToken: string, role: User['role'], generation: number) {
+    const request = refreshGeneration.current.begin();
     const client = new FieldOpsApi(activeToken);
     const [allAssets, allTickets, allTechnicians] = await Promise.all([client.allAssets(), client.allTickets(), role === 'admin' ? client.allTechnicians() : Promise.resolve([])]);
+    if (!sessionGeneration.current.isCurrent(generation) || !refreshGeneration.current.isCurrent(request)) return false;
     setAssets(allAssets); setTickets(allTickets); setTechnicians(allTechnicians);
+    return true;
   }
   useEffect(() => {
     let active = true;
+    const generation = sessionGeneration.current.capture();
     (async () => {
       try {
         const saved = await session.read();
-        if (!saved) return;
+        if (!saved || !active || !sessionGeneration.current.isCurrent(generation)) return;
         const client = new FieldOpsApi(saved);
         const profile = await client.me();
-        if (!active) return;
+        if (!active || !sessionGeneration.current.isCurrent(generation)) return;
         setToken(saved); setUser(profile);
-        await refresh(saved, profile.role);
+        await refresh(saved, profile.role, generation);
       } catch (reason) {
+        if (!active || !sessionGeneration.current.isCurrent(generation)) return;
         if (reason instanceof ApiError && reason.status === 401) {
           await session.clear();
-          if (active) setError('Prijava je potekla. Prijavi se znova.');
-        } else if (active) setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
-      } finally { if (active) setBooting(false); }
+          if (active && sessionGeneration.current.isCurrent(generation)) {
+            clearWorkspace(); setToken(null); setUser(null); setError('Prijava je potekla. Prijavi se znova.');
+          }
+        } else setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
+      } finally { if (active && sessionGeneration.current.isCurrent(generation)) setBooting(false); }
     })();
     return () => { active = false; };
   }, []);
 
   async function login() {
+    if (busy) return;
     if (!email.trim() || !password) { setError('Vnesi e-poštni naslov in geslo.'); return; }
+    const generation = sessionGeneration.current.begin();
+    clearWorkspace();
     setBusy(true); setError('');
     try {
       const result = await new FieldOpsApi().login(email, password);
+      if (!sessionGeneration.current.isCurrent(generation)) return;
       await session.save(result.accessToken);
+      if (!sessionGeneration.current.isCurrent(generation)) return;
       setToken(result.accessToken); setUser(result.user); setEmail(''); setPassword('');
-      await refresh(result.accessToken, result.user.role);
+      await refresh(result.accessToken, result.user.role, generation);
     } catch (reason) {
+      if (!sessionGeneration.current.isCurrent(generation)) return;
       if (reason instanceof ApiError && reason.status === 401) setError('Napačen e-poštni naslov ali geslo.');
-      else showError(reason);
+      else showError(reason, generation);
     }
-    finally { setBusy(false); }
+    finally { if (sessionGeneration.current.isCurrent(generation)) setBusy(false); }
   }
-  async function logout() { await session.clear(); setToken(null); setUser(null); setAssets([]); setTickets([]); setTechnicians([]); setEmail(''); setPassword(''); setScreen('home'); setError(''); }
-  async function reload() {
-    if (!token) return;
+  async function logout() {
+    const generation = sessionGeneration.current.begin();
+    clearWorkspace(); setToken(null); setUser(null); setEmail(''); setPassword(''); setError(''); setBusy(true);
+    try { await session.clear(); }
+    catch { if (sessionGeneration.current.isCurrent(generation)) setError('Žetona ni bilo mogoče odstraniti. Poskusi odjavo znova.'); }
+    finally { if (sessionGeneration.current.isCurrent(generation)) setBusy(false); }
+  }
+  async function reload(): Promise<boolean> {
+    if (!token || !user) return false;
+    const generation = sessionGeneration.current.capture();
     setBusy(true); setError('');
-    try { await refresh(token, user!.role); } catch (reason) { showError(reason); }
-    finally { setBusy(false); }
+    try {
+      const loaded = await refresh(token, user.role, generation);
+      if (loaded) setUncertainAction(false);
+      return loaded;
+    } catch (reason) { showError(reason, generation); return false; }
+    finally { if (sessionGeneration.current.isCurrent(generation)) setBusy(false); }
   }
   async function openAsset(input: string) {
+    const request = assetGeneration.current.begin();
+    const generation = sessionGeneration.current.capture();
     const id = qrAssetId(input);
-    if (!id) { setAsset(null); setError('QR mora vsebovati UUID naprave. Vnesi ga ročno ali poskusi znova.'); setScreen('asset'); return; }
-    setBusy(true); setError(''); setAssetId(id); setScreen('asset');
-    try { setAsset(await api.asset(id)); }
-    catch (reason) { setAsset(null); showError(reason); }
-    finally { setBusy(false); }
+    setCurrentAsset(null); setAssetLoading(false); setAssetId(id || input.trim()); setScreen('asset'); setError('');
+    if (!id) { setError('QR mora vsebovati UUID naprave. Vnesi ga ročno ali poskusi znova.'); return; }
+    setAssetLoading(true);
+    try {
+      const found = await new FieldOpsApi(token || undefined).asset(id);
+      if (sessionGeneration.current.isCurrent(generation) && assetGeneration.current.isCurrent(request)) setCurrentAsset(found);
+    } catch (reason) {
+      if (assetGeneration.current.isCurrent(request)) showError(reason, generation);
+    } finally {
+      if (sessionGeneration.current.isCurrent(generation) && assetGeneration.current.isCurrent(request)) setAssetLoading(false);
+    }
+  }
+  function changeAssetId(value: string) {
+    assetGeneration.current.begin(); setCurrentAsset(null); setAssetLoading(false); setAssetId(value); setError('');
+  }
+  function openScanner() {
+    assetGeneration.current.begin(); setCurrentAsset(null); scanLock.current.reset(); setScanLocked(false); setError(''); setScreen('scan');
+  }
+  function goHome() {
+    if (writeInFlight.current) setUncertainAction(true);
+    writeInFlight.current = false;
+    assetGeneration.current.begin(); ticketGeneration.current.begin(); setAssetLoading(false); setBusy(false); setError(''); setScreen('home');
   }
   function newTicket(selectedAsset: Asset) {
-    setTicket(null); setAsset(selectedAsset); setAssetId(selectedAsset.id);
-    setTitle(''); setDescription(''); setPriority('MEDIUM'); setCategory('OTHER'); setError(''); setUncertainAction(false); setScreen('form');
+    if (currentAssetRef.current?.id !== selectedAsset.id || assetLoading) return;
+    ticketGeneration.current.begin(); setTicket(null); setAssetId(selectedAsset.id);
+    setTitle(''); setDescription(''); setPriority('MEDIUM'); setCategory('OTHER'); setError(''); setScreen('form');
   }
   function editTicket(selected: Ticket) {
+    ticketGeneration.current.begin();
     setTicket(selected); setAssetId(selected.assetId); setTitle(selected.title); setDescription(selected.description);
-    setPriority(selected.priority); setCategory(selected.category); setError(''); setUncertainAction(false); setScreen('form');
+    setPriority(selected.priority); setCategory(selected.category); setError(''); setScreen('form');
   }
   async function saveTicket() {
+    if (busy || uncertainAction) return;
     if (title.trim().length < 3 || title.trim().length > 120 || description.trim().length < 10 || description.trim().length > 2000) {
       setError('Naslov naj ima 3–120 znakov, opis pa 10–2000 znakov.'); return;
     }
+    const generation = sessionGeneration.current.capture();
+    const request = ticketGeneration.current.begin();
+    writeInFlight.current = true;
     setBusy(true); setError('');
     try {
       const saved = ticket
         ? await api.updateTicket(ticket.id, { title: title.trim(), description: description.trim(), priority, category })
         : await api.createTicket({ assetId, title: title.trim(), description: description.trim(), priority, category });
-      setTicket(saved); setTickets(current => [saved, ...current.filter(item => item.id !== saved.id)]); setScreen('ticket');
-    } catch (reason) { if (reason instanceof ApiError && reason.uncertain) setUncertainAction(true); showError(reason); }
-    finally { setBusy(false); }
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) {
+        setTicket(saved); setTickets(current => [saved, ...current.filter(item => item.id !== saved.id)]); setScreen('ticket');
+      }
+    } catch (reason) {
+      if (ticketGeneration.current.isCurrent(request)) {
+        if (reason instanceof ApiError && reason.uncertain) setUncertainAction(true);
+        showError(reason, generation);
+      }
+    } finally {
+      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
+    }
   }
   async function advanceStatus(next: 'IN_PROGRESS' | 'RESOLVED') {
-    if (!ticket) return;
+    if (!ticket || busy || uncertainAction) return;
+    const generation = sessionGeneration.current.capture();
+    const request = ticketGeneration.current.begin();
+    writeInFlight.current = true;
     setBusy(true); setError('');
-    try { const updated = await api.changeStatus(ticket.id, next); setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); }
-    catch (reason) { if (reason instanceof ApiError && reason.uncertain) setUncertainAction(true); showError(reason); }
-    finally { setBusy(false); }
+    try {
+      const updated = await api.changeStatus(ticket.id, next);
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) {
+        setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item));
+      }
+    } catch (reason) {
+      if (ticketGeneration.current.isCurrent(request)) {
+        if (reason instanceof ApiError && reason.uncertain) setUncertainAction(true);
+        showError(reason, generation);
+      }
+    } finally {
+      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
+    }
   }
-  async function reloadTicket() {
-    if (!ticket) return;
+  async function reloadTicket(): Promise<boolean> {
+    if (!ticket) return false;
+    const generation = sessionGeneration.current.capture();
+    const request = ticketGeneration.current.begin();
     setBusy(true); setError('');
-    try { const updated = await api.ticket(ticket.id); setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); setUncertainAction(false); }
-    catch (reason) { showError(reason); }
-    finally { setBusy(false); }
+    try {
+      const updated = await api.ticket(ticket.id);
+      if (!sessionGeneration.current.isCurrent(generation) || !ticketGeneration.current.isCurrent(request)) return false;
+      setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item));
+      if (screen === 'form') {
+        setTitle(updated.title); setDescription(updated.description); setPriority(updated.priority); setCategory(updated.category);
+      }
+      setUncertainAction(false);
+      return true;
+    } catch (reason) { if (ticketGeneration.current.isCurrent(request)) showError(reason, generation); return false; }
+    finally { if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false); }
   }
   async function assignTechnician(technicianId: string) {
-    if (!ticket) return;
+    if (!ticket || busy || uncertainAction) return;
+    const generation = sessionGeneration.current.capture();
+    const request = ticketGeneration.current.begin();
+    writeInFlight.current = true;
     setBusy(true); setError('');
     try {
       await api.assignTechnician(ticket.id, technicianId);
+      if (!sessionGeneration.current.isCurrent(generation) || !ticketGeneration.current.isCurrent(request)) return;
       setUncertainAction(true);
       const updated = await api.ticket(ticket.id);
-      setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); setUncertainAction(false);
-    } catch (reason) { if (reason instanceof ApiError && (reason.uncertain || reason.status === 409)) setUncertainAction(true); showError(reason); }
-    finally { setBusy(false); }
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) {
+        setTicket(updated); setTickets(current => current.map(item => item.id === updated.id ? updated : item)); setUncertainAction(false);
+      }
+    } catch (reason) {
+      if (ticketGeneration.current.isCurrent(request)) {
+        if (reason instanceof ApiError && (reason.uncertain || reason.status === 409)) setUncertainAction(true);
+        showError(reason, generation);
+      }
+    } finally {
+      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
+    }
+  }
+  async function reconcileForm() {
+    if (!uncertainAction || busy) return;
+    const loaded = ticket ? await reloadTicket() : await reload();
+    if (loaded && !ticket) {
+      setScreen('home');
+      setError('Seznam je osvežen. Pred novo oddajo preveri, ali je bila prijava že ustvarjena.');
+    }
   }
   const canEdit = ticket?.status === 'OPEN' && (user?.role === 'admin' || ticket.reporterId === user?.id);
   const canAdvance = user?.role === 'technician' && ticket?.assignedTechnicianIds.includes(user.id);
@@ -172,21 +300,22 @@ function MobileApp() {
 
   return <SafeAreaView style={s.root}><StatusBar style="dark" /><View style={s.header}><View><Text style={s.brand}>FieldOps</Text><Text style={s.muted}>{user.displayName}</Text></View><Pressable onPress={() => void logout()}><Text style={s.link}>Odjava</Text></Pressable></View>
     <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      {screen !== 'home' && <Pressable onPress={() => { setError(''); setUncertainAction(false); setScreen('home'); }}><Text style={s.back}>← Nazaj na pregled</Text></Pressable>}
+      {screen !== 'home' && <Pressable onPress={goHome}><Text style={s.back}>← Nazaj na pregled</Text></Pressable>}
       {error ? <Text style={s.error}>{error}</Text> : null}
-      {busy && <ActivityIndicator color={c.accent} style={s.spinner} />}
+      {(busy || assetLoading) && <ActivityIndicator color={c.accent} style={s.spinner} />}
       {screen === 'home' && <><Text style={s.eyebrow}>DELOVNI PROSTOR</Text><Text style={s.hero}>Pregled</Text>
-        <View style={s.actions}><Button label="Skeniraj QR" onPress={() => { setScanLocked(false); setError(''); setScreen('scan'); }} /><Button label="Vnesi UUID" outline onPress={() => { setAsset(null); setAssetId(''); setError(''); setScreen('asset'); }} /></View>
+        {uncertainAction && <Text style={s.error}>Izid zadnjega zapisa ni znan. Osveži seznam ali prijavo, preden poskusiš znova.</Text>}
+        <View style={s.actions}><Button label="Skeniraj QR" onPress={openScanner} /><Button label="Vnesi UUID" outline onPress={() => { assetGeneration.current.begin(); setCurrentAsset(null); setAssetId(''); setError(''); setScreen('asset'); }} /></View>
         <View style={s.sectionHeader}><Text style={s.sectionTitle}>Oprema</Text><Pressable onPress={() => void reload()}><Text style={s.link}>Osveži</Text></Pressable></View>
         {assets.length === 0 && <Text style={s.muted}>Ni prikazane opreme.</Text>}
         {assets.map(item => <Pressable key={item.id} style={s.card} onPress={() => void openAsset(item.id)}><Text style={s.cardTitle}>{item.name}</Text><Text style={s.muted}>{item.inventoryCode} · {item.location}</Text></Pressable>)}
         <Text style={s.sectionTitle}>Prijave</Text>
         {tickets.length === 0 && <Text style={s.muted}>Ni prikazanih prijav.</Text>}
-        {tickets.map(item => <Pressable key={item.id} style={s.card} onPress={() => { setTicket(item); setError(''); setScreen('ticket'); }}><Text style={s.cardTitle}>{item.title}</Text><Text style={s.muted}>{statusNames[item.status]} · {priorityNames[item.priority]}</Text></Pressable>)}
+        {tickets.map(item => <Pressable key={item.id} style={s.card} onPress={() => { ticketGeneration.current.begin(); setTicket(item); setError(''); setScreen('ticket'); }}><Text style={s.cardTitle}>{item.title}</Text><Text style={s.muted}>{statusNames[item.status]} · {priorityNames[item.priority]}</Text></Pressable>)}
       </>}
       {screen === 'asset' && <><Text style={s.eyebrow}>OPREMA</Text><Text style={s.hero}>Poišči napravo</Text>
-        <Field label="UUID naprave" value={assetId} onChange={setAssetId} /><Button label="Poišči" onPress={() => void openAsset(assetId)} disabled={busy} />
-        {asset && <View style={s.detail}><Text style={s.sectionTitle}>{asset.name}</Text><Text style={s.muted}>{asset.inventoryCode} · {asset.location}</Text><Text style={s.body}>{asset.description || 'Brez opisa.'}</Text>
+        <Field label="UUID naprave" value={assetId} onChange={changeAssetId} /><Button label="Poišči" onPress={() => void openAsset(assetId)} disabled={assetLoading} />
+        {asset && asset.id === qrAssetId(assetId) && !assetLoading && <View style={s.detail}><Text style={s.sectionTitle}>{asset.name}</Text><Text style={s.muted}>{asset.inventoryCode} · {asset.location}</Text><Text style={s.body}>{asset.description || 'Brez opisa.'}</Text>
           {user.role === 'technician' && <Button label="Prijavi okvaro" onPress={() => newTicket(asset)} />}</View>}
       </>}
       {screen === 'ticket' && ticket && <><Text style={s.eyebrow}>PRIJAVA</Text><Text style={s.hero}>{ticket.title}</Text><Text style={s.pill}>{statusNames[ticket.status]}</Text>
@@ -206,11 +335,12 @@ function MobileApp() {
         <Choice label="Prednost" options={priorities} names={priorityNames} value={priority} onChange={setPriority} />
         <Choice label="Kategorija" options={categories} names={categoryNames} value={category} onChange={setCategory} />
         <Button label={busy ? 'Shranjujem ...' : 'Shrani prijavo'} onPress={() => void saveTicket()} disabled={busy || uncertainAction} />
+        {uncertainAction && <Button label={ticket ? 'Osveži prijavo' : 'Osveži seznam prijav'} outline onPress={() => void reconcileForm()} disabled={busy} />}
       </>}
       {screen === 'scan' && <><Text style={s.eyebrow}>OPREMA</Text><Text style={s.hero}>Skeniraj QR</Text><Text style={s.subtitle}>Koda mora vsebovati UUID naprave.</Text>
         {!permission?.granted ? <><Text style={s.body}>Za skeniranje dovoli uporabo kamere. Napravo lahko poiščeš tudi ročno.</Text><Button label="Dovoli kamero" onPress={() => void requestPermission()} /></>
-          : <CameraView style={s.camera} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanLocked ? undefined : ({ data }) => { setScanLocked(true); void openAsset(data); }} />}
-        <Button label="Vnesi UUID ročno" outline onPress={() => { setAsset(null); setAssetId(''); setScreen('asset'); }} />
+          : <CameraView style={s.camera} barcodeScannerSettings={{ barcodeTypes: ['qr'] }} onBarcodeScanned={scanLocked ? undefined : ({ data }) => { if (!scanLock.current.claim()) return; setScanLocked(true); void openAsset(data); }} />}
+        <Button label="Vnesi UUID ročno" outline onPress={() => { assetGeneration.current.begin(); setCurrentAsset(null); setAssetId(''); setScreen('asset'); }} />
       </>}
     </ScrollView>
   </SafeAreaView>;

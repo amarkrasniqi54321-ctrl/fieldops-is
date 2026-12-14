@@ -69,4 +69,16 @@ describe('FieldOps API', () => {
       expect(fetcher).toHaveBeenCalledTimes(2);
     } finally { vi.useRealTimers(); }
   });
+  it('omejitev velja tudi med branjem telesa odgovora', async () => {
+    vi.useFakeTimers();
+    try {
+      const fetcher = vi.fn(async () => ({ ok: true, status: 200, json: () => new Promise<never>(() => {}) }) as unknown as Response) as unknown as typeof fetch;
+      const api = new FieldOpsApi('jwt', 'https://fieldops.test', fetcher);
+      const read = expect(api.asset(id)).rejects.toMatchObject({ uncertain: false });
+      const write = expect(api.changeStatus(id, 'IN_PROGRESS')).rejects.toMatchObject({ uncertain: true });
+      await vi.advanceTimersByTimeAsync(90_000);
+      await Promise.all([read, write]);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    } finally { vi.useRealTimers(); }
+  });
 });

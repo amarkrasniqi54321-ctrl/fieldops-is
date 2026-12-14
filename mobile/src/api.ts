@@ -21,38 +21,46 @@ export class FieldOpsApi {
   constructor(private readonly token?: string, private readonly baseUrl = API_BASE_URL, private readonly fetcher: typeof fetch = fetch) {}
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
-    let response: Response;
+    const writing = Boolean(init?.method && init.method !== 'GET');
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 90_000);
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('timeout'));
+      }, 90_000);
+    });
     try {
-      response = await this.fetcher(`${this.baseUrl}${path}`, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          Accept: 'application/json',
-          ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-          ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
-        },
-      });
-    } catch {
-      const writing = Boolean(init?.method && init.method !== 'GET');
+      return await Promise.race([timeout, (async () => {
+        const response = await this.fetcher(`${this.baseUrl}${path}`, {
+          ...init,
+          signal: controller.signal,
+          headers: {
+            Accept: 'application/json',
+            ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
+          },
+        });
+        if (!response.ok) {
+          let problem: Problem | undefined;
+          try { problem = await response.json() as Problem; } catch { /* Response may be empty. */ }
+          const message = response.status === 401 ? 'Prijava je potekla. Prijavi se znova.'
+            : response.status === 403 ? 'Za to dejanje nimaš dovoljenja.'
+            : response.status === 404 ? 'Zapis ne obstaja ali do njega nimaš dostopa.'
+            : response.status === 409 ? 'Stanje se je medtem spremenilo. Osveži podatke.'
+            : response.status === 429 ? 'Preveč poskusov. Počakaj in poskusi znova.'
+            : problem?.detail || 'Zahteva ni uspela. Poskusi znova.';
+          throw new ApiError(message, response.status);
+        }
+        try { return await response.json() as T; }
+        catch { throw new ApiError('Strežnik je vrnil neveljaven odgovor. Preveri seznam pred ponovnim pošiljanjem.', response.status, writing); }
+      })()]);
+    } catch (reason) {
+      if (reason instanceof ApiError) throw reason;
       throw new ApiError(controller.signal.aborted
         ? writing ? 'Strežnik se ni odzval. Pred ponovnim pošiljanjem preveri trenutno stanje.' : 'Strežnik se ni odzval. Poskusi znova.'
         : writing ? 'Povezava je prekinjena. Preveri seznam pred ponovnim pošiljanjem.' : 'Ni povezave s strežnikom. Preveri internetno povezavo.', undefined, writing);
-    } finally { clearTimeout(timer); }
-    if (!response.ok) {
-      let problem: Problem | undefined;
-      try { problem = await response.json() as Problem; } catch { /* Response may be empty. */ }
-      const message = response.status === 401 ? 'Prijava je potekla. Prijavi se znova.'
-        : response.status === 403 ? 'Za to dejanje nimaš dovoljenja.'
-        : response.status === 404 ? 'Zapis ne obstaja ali do njega nimaš dostopa.'
-        : response.status === 409 ? 'Stanje se je medtem spremenilo. Osveži podatke.'
-        : response.status === 429 ? 'Preveč poskusov. Počakaj in poskusi znova.'
-        : problem?.detail || 'Zahteva ni uspela. Poskusi znova.';
-      throw new ApiError(message, response.status);
-    }
-    try { return await response.json() as T; }
-    catch { throw new ApiError('Strežnik je vrnil neveljaven odgovor. Preveri seznam pred ponovnim pošiljanjem.', response.status, true); }
+    } finally { clearTimeout(timer!); }
   }
 
   login(email: string, password: string) {
