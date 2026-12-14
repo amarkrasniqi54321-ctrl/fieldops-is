@@ -113,6 +113,24 @@ test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, te
   await expect(page.getByText(updatedTitle)).toHaveCount(0);
 });
 
+test("tehnik ob nedosegljivem predlogu prijavo odda ročno", async ({ page }, testInfo) => {
+  const title = `E2E ročni vnos ${testInfo.project.name}`;
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
+  await page.getByRole("button", { name: "Prijava", exact: true }).click();
+  await page.getByRole("link", { name: "Prijave", exact: true }).click();
+  await page.getByRole("link", { name: "+ Nova prijava" }).click();
+
+  await page.getByLabel("Opis težave").fill("Motor se med delom nepričakovano pregreva.");
+  await page.getByRole("button", { name: "Predlagaj naslov in oznake" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Prijavo lahko izpolniš ročno." })).toBeVisible();
+  await expect(page).toHaveURL(/\/tickets\/new$/);
+
+  await page.getByLabel("Naslov").fill(title);
+  await page.getByRole("button", { name: "Oddaj prijavo" }).click();
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+});
+
 test("skrbnik dodeli aktivnega tehnika odprti prijavi", async ({ page }, testInfo) => {
   const title = `E2E dodelitev ${testInfo.project.name}`;
   await page.goto("/login");

@@ -4,7 +4,7 @@
 
 Na veji `feature/amar-llm-ui`, izpeljani iz odprtega PR #31 in usklajeni z aktualnim `main`, je pripravljen odjemalski del zgodbe S2. Tehnik lahko v obrazcu nove prijave pošlje opis na obstoječo pot `POST /api/ai/ticket-suggestions`, vidi ločen predlog za naslov, prioriteto in kategorijo ter ga uporabi ali zavrže. Predlog sam ne odda prijave; ročni obrazec ostane uporaben tudi ob napaki. Odgovor, ki prispe po spremembi opisa, se ne uporabi. HTTP odjemalec preveri odgovor pred prikazom.
 
-Pot je v OpenAPI načrtovana, strežniški Route Handler pa še ni izveden; zahteva zanj je v Issue #33. Resnični Groq klic in celoten tok skozi aplikacijo zato še nista preverjena. PR #31 je še odprt, zato je spletna sprememba na ločeni veji in ni del javne namestitve. Strežniški adapter in enotski testi so posebej v osnutku PR #34. Lokalno so uspeli TypeScript, ESLint, OpenAPI, dokumentacijski validator, 23 odjemalskih testov in produkcijski build. PostgreSQL integracijski testi lokalno niso stekli brez `DATABASE_URL`; preveri jih CI ob PR.
+Pot je v OpenAPI načrtovana, strežniški Route Handler pa še ni izveden; zahteva zanj je v Issue #33. Resnični Groq klic in celoten tok skozi aplikacijo zato še nista preverjena. PR #31 je še odprt, zato je spletna sprememba na ločeni veji in ni del javne namestitve. Strežniški adapter in enotski testi so posebej v osnutku PR #34. Lokalno so uspeli TypeScript, ESLint, OpenAPI, dokumentacijski validator, 23 odjemalskih testov in produkcijski build. Uspelo je tudi 16 brskalniških scenarijev v namiznem in mobilnem profilu, vključno z ročno oddajo ob nedosegljivem predlogu. PostgreSQL integracijski testi lokalno niso stekli brez `DATABASE_URL`; preveril jih je CI PR #35 s testno bazo.
 
 ## Integracija za vmesni zagovor
 

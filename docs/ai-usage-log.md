@@ -54,3 +54,4 @@ Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudn
 | Naročnik | Orodje | Uporaba | Preverba in omejitev |
 |---|---|---|---|
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni testi in GitHub CLI | Priprava spletnega obrazca za pregled, uporabo ali zavrnitev LLM predloga ter HTTP odjemalca po obstoječem OpenAPI. | Sprememba je na ločeni veji iz PR #31. Preverjeni so zahtevki, validacija odgovora in stanja obrazca z lokalnimi testi. Strežniška pot in živ Groq klic še nista izvedena; ni trditve o pregledu drugega člana. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Preveriti ročni spletni potek, ko predlog ni na voljo. | V namiznem in mobilnem brskalniškem profilu je uporabnik po napaki predloga ročno oddal prijavo. Skupaj je uspelo 16 brskalniških scenarijev; živ Groq in strežniški handler ostajata nepreverjena. |
