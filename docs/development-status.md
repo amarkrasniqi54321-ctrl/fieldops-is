@@ -1,6 +1,12 @@
 # Stanje razvoja FieldOps
 
-## Integracija za vmesni zagovor
+## 9. teden: Android odjemalec (veja `feature/amar-mobile-s1`)
+
+Po združitvi vmesnega PR #29 v `main` je Amar v `mobile/` dodal Expo SDK 54 aplikacijo. Uporablja objavljeni REST API, prijavo in preverjanje JWT, SecureStore, sezname opreme in dovoljenih prijav, QR branje UUID z ročnim vnosom, ustvarjanje in urejanje prijav ter statusna prehoda dodeljenega tehnika. Ob napakah pokaže sporočilo; ob 401 odstrani žeton. Po negotovem omrežnem izidu pisanja zahteve samodejno ne ponovi.
+
+Lokalno so uspeli TypeScript, šest testov API/QR in Android Metro export. Javni `/health` je vrnil `{"status":"ok"}`. Fizični Android preizkus kamere, SecureStore in celotnega toka s prijavo še ni izveden; zgodba M8 ostaja odprta. Predlog mobilne odločitve je v ADR 0004 in zahteva pregled obeh članov. Podrobnosti zagona so v [mobile/README.md](../mobile/README.md).
+
+## Vmesni zagovor (stanje ob pripravi PR #29)
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
@@ -71,13 +77,13 @@ Phase 10 je dodal in dejansko preveril:
 - prijavno omejitev z odgovorom 429 in glavo `Retry-After`; spreminjanje ponarejenega `X-Forwarded-For` omejitve ni obšlo, zato brez dokumentirane ingress verige ohranjamo varno skupno vedro in ne povečujemo `AUTH_TRUST_PROXY_HOPS`;
 - rotacijo treh močnih demo gesel; shranjena so samo v lokalni, z Windows DPAPI zaščiteni datoteki zunaj repozitorija in niso bila izpisana v dokumentacijo ali dnevnike.
 
-Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Veja `midterm` združuje spletne odjemalske tokove M1–M7 z backendom. Na praznem izoliranem Compose projektu so uspeli migracija, insert-only seed, healthcheck in dejanski Playwright preizkus v Microsoft Edge brez mockov; preverjene so bile obe vlogi, M1–M7 ter pričakovane zavrnitve 401, 403, 404 in 409. Android, QR, LLM in agent še niso izvedeni. ADR 0002 in ADR 0003 ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
+Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Veja `midterm` združuje spletne odjemalske tokove M1–M7 z backendom. Na praznem izoliranem Compose projektu so uspeli migracija, insert-only seed, healthcheck in dejanski Playwright preizkus v Microsoft Edge brez mockov; preverjene so bile obe vlogi, M1–M7 ter pričakovane zavrnitve 401, 403, 404 in 409. ADR 0002 in ADR 0003 na tej veji ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
 
 ## Lastništvo in sodelovanje
 
-Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni; odprta ostajata skupna potrditev ADR 0003 ter spremljanje omejitev brezplačnih okolij.
+Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni. ADR 0003 na `main` ostaja predlog.
 
-Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Na tej veji je spletni vmesnik za M1–M7 dodan in dejansko preverjen z lokalnim API-jem ter PostgreSQL; odprta ostajata pregled formalnega vmesnega PR in individualni zagovor obeh članov.
+Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Spletni vmesnik za M1–M7 je bil preverjen z lokalnim API-jem in PostgreSQL ter združen prek PR #29. Mobilni del je opisan na začetku tega dokumenta.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 
@@ -88,4 +94,4 @@ Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dok
 - [Issue #16](https://github.com/is-fri-2026/fieldops-is/issues/16): poenostavitev osnovnega sistema.
 - [Issue #17](https://github.com/is-fri-2026/fieldops-is/issues/17): časovnica in mejniki.
 
-Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) povezuje oba izvedbena PR-ja in je dodeljen uporabniku `is-professor`; [CI run 46317574252](https://github.com/is-fri-2026/fieldops-is/actions/runs/46317574252) je zelen. Lokalna končna integracija potrjuje 52 testov, produkcijski build, Docker Compose ter dejanski brskalniški tok M1–M7. Ločeni javni HTTP preizkus Phase 10 potrjuje opisane backend poti; Android, QR, LLM in agent še niso izvedeni. PR pred uspešnim zagovorom ostane odprt in taga `midterm` ne ustvarimo.
+Formalni [PR #29](https://github.com/is-fri-2026/fieldops-is/pull/29) je bil združen v `main` kot commit `90dbbcc`, na katerega kaže tag `midterm`. Lokalna končna integracija je potrdila 52 testov, produkcijski build, Docker Compose ter dejanski brskalniški tok M1–M7. Ločeni javni HTTP preizkus Phase 10 je potrdil opisane backend poti. Mobilni del iz 9. tedna je v delu; LLM in agent še nista izvedena.

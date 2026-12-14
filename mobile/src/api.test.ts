@@ -1,0 +1,45 @@
+import { describe, expect, it, vi } from 'vitest';
+import { FieldOpsApi, qrAssetId } from './api';
+
+const id = '123e4567-e89b-42d3-a456-426614174000';
+const response = (body: unknown, status = 200) => ({ ok: status < 400, status, json: async () => body }) as Response;
+
+describe('QR naprave', () => {
+  it('sprejme samo UUID, ki ga pošlje GET asset', () => {
+    expect(qrAssetId(`  ${id.toUpperCase()}  `)).toBe(id);
+    expect(qrAssetId(`https://example.test/asset/${id}`)).toBeNull();
+    expect(qrAssetId('neveljavna-koda')).toBeNull();
+  });
+});
+
+describe('FieldOps API', () => {
+  it('pošlje JWT v Authorization in pravilno sestavi pot opreme', async () => {
+    const fetcher = vi.fn(async () => response({ id })) as unknown as typeof fetch;
+    await new FieldOpsApi('secret', 'https://fieldops.test', fetcher).asset(id);
+    expect(fetcher).toHaveBeenCalledWith(`https://fieldops.test/api/assets/${id}`, expect.objectContaining({ headers: expect.objectContaining({ Authorization: 'Bearer secret' }) }));
+  });
+  it('uporabi POST login brez žetona', async () => {
+    const fetcher = vi.fn(async () => response({ accessToken: 'token' })) as unknown as typeof fetch;
+    await new FieldOpsApi(undefined, 'https://fieldops.test', fetcher).login(' user@example.test ', 'pass');
+    expect(fetcher).toHaveBeenCalledWith('https://fieldops.test/api/auth/login', expect.objectContaining({ method: 'POST', body: JSON.stringify({ email: 'user@example.test', password: 'pass' }) }));
+  });
+  it('vrne status za poteklo prijavo in strežniški problem za validacijo', async () => {
+    const unauthorized = new FieldOpsApi('old', 'https://fieldops.test', async () => response({}, 401));
+    await expect(unauthorized.me()).rejects.toMatchObject({ status: 401 });
+    const invalid = new FieldOpsApi('token', 'https://fieldops.test', async () => response({ detail: 'Opis je prekratek.' }, 422));
+    await expect(invalid.createTicket({ assetId: id, title: 'Test', description: 'Kratek opis', priority: 'LOW', category: 'OTHER' })).rejects.toThrow('Opis je prekratek.');
+  });
+  it('omrežno napako pri POST označi kot negotov izid, brez samodejnega ponavljanja', async () => {
+    const fetcher = vi.fn(async () => { throw new Error('offline'); }) as unknown as typeof fetch;
+    const api = new FieldOpsApi('token', 'https://fieldops.test', fetcher);
+    await expect(api.changeStatus(id, 'IN_PROGRESS')).rejects.toMatchObject({ uncertain: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it('prebere vse strani dovoljenih prijav', async () => {
+    const fetcher = vi.fn(async (url: string) => response(url.includes('page=1')
+      ? { items: [{ id: 'one' }], total: 2, page: 1, pageSize: 1 }
+      : { items: [{ id: 'two' }], total: 2, page: 2, pageSize: 1 })) as unknown as typeof fetch;
+    const items = await new FieldOpsApi('token', 'https://fieldops.test', fetcher).allTickets();
+    expect(items.map(item => item.id)).toEqual(['one', 'two']);
+  });
+});

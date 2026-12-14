@@ -39,6 +39,8 @@
 
 | 2026-11-29 | Luka Sveti (@luka1222424) | Codex, Docker Compose, Playwright in GitHub CLI | Integrirati pripravljeni arhiv za vmesni zagovor, uskladiti odprta backend in spletna PR-ja ter preveriti M1–M7 v resničnem lokalnem okolju. | Codex je pripravljene datoteke prenesel brez ponovne generacije in obe zgodovini združil na ločeni veji `midterm`, ne v `main`. Svež izolirani Compose je razkril prekratek začetni healthcheck PostgreSQL in nepravilno vezavo brskalniškega `fetch`; popravljena sta bila samo ta konkretna problema, za `fetch` pa je dodan regresijski test. Migracija, seed, health, 52 testov, build, dejanski Edge tok M1–M7 in CI formalnega PR #29 so uspeli brez mockov. To ni človeški pregled, uspešen zagovor ali dovoljenje za merge formalnega PR-ja oziroma tag. |
 
+| 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Priprava Expo mobilnega odjemalca za 9. teden: povezava z REST API, SecureStore, QR in osnovni tokovi prijav. | Codex je preveril TypeScript, šest testov API/QR, Android Metro export in javni `/health`. Fizični Android preizkus, kamera in celoten prijavljeni tok niso bili preverjeni. ADR 0004 ostaja predlog do pregleda obeh članov. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov
