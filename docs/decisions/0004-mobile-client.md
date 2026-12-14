@@ -9,4 +9,4 @@ Android odjemalca izvedemo z Expo SDK 54 in React Native. Uporablja obstoječi R
 
 ## Razlogi in posledice
 
-Isti API in pravila pravic veljajo za splet in Android. Expo omogoča uporabo kamere in sistemskega varnega pomnilnika brez ločenega Android projekta. Aplikacija potrebuje omrežje; za zdaj ne shranjuje poslovnih podatkov za delo brez povezave. Pri prekinitvi med pisanjem rezultat ni zanesljivo znan, zato uporabnik pred novim poskusom osveži seznam. Fizični Android preizkus je potreben pred zaključkom zgodbe M8.
+Isti API in pravila pravic veljajo za splet in Android. Expo omogoča uporabo kamere in sistemskega varnega pomnilnika brez ločenega Android projekta. Aplikacija potrebuje omrežje; za zdaj ne shranjuje poslovnih podatkov za delo brez povezave. Pri prekinitvi med pisanjem rezultat ni zanesljivo znan, zato uporabnik pred novim poskusom osveži seznam. Zgodba S1 je preverjena v Android emulatorju proti javnemu API-ju; fizična naprava še ni bila preizkušena.
