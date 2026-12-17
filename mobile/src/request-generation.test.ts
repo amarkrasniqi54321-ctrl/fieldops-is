@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentResult, RequestGeneration, ScanLock } from './request-generation';
+import { currentResult, RequestGeneration, ScanLock, WriteLock } from './request-generation';
 
 const pending = <T>() => {
   let resolve!: (value: T) => void;
@@ -60,5 +60,36 @@ describe('generacije zahtev', () => {
     expect(scan.claim()).toBe(false);
     scan.reset();
     expect(scan.claim()).toBe(true);
+  });
+
+  it('odhod med pisanjem ne dovoli prehitre osvežitve ali podvojene oddaje', async () => {
+    const writes = new WriteLock();
+    const slowCommit = pending<void>();
+    const first = writes.begin();
+    expect(first).not.toBeNull();
+    const request = slowCommit.promise.finally(() => writes.finish(first!));
+
+    // Po odhodu z obrazca prejšnja zahteva še vedno teče.
+    expect(writes.canReconcile).toBe(false);
+    expect(writes.begin()).toBeNull();
+    expect(writes.canReconcile).toBe(false);
+
+    slowCommit.resolve();
+    await request;
+    expect(writes.canReconcile).toBe(true);
+    const next = writes.begin();
+    expect(next).not.toBeNull();
+    writes.finish(next!);
+  });
+
+  it('po menjavi seje pozni zaključek starega pisanja ne sprosti novega', () => {
+    const writes = new WriteLock();
+    const previous = writes.begin()!;
+    writes.reset();
+    const current = writes.begin()!;
+    writes.finish(previous);
+    expect(writes.pending).toBe(true);
+    writes.finish(current);
+    expect(writes.pending).toBe(false);
   });
 });

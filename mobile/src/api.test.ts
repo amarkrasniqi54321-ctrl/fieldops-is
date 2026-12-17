@@ -35,6 +35,14 @@ describe('FieldOps API', () => {
     await expect(api.changeStatus(id, 'IN_PROGRESS')).rejects.toMatchObject({ uncertain: true });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
+  it('5xx pri pisanju zahteva osvežitev, tudi če strežnik vrne odgovor', async () => {
+    const fetcher = vi.fn(async () => response({ detail: 'Storitev trenutno ni dosegljiva.' }, 503)) as unknown as typeof fetch;
+    const api = new FieldOpsApi('token', 'https://fieldops.test', fetcher);
+    await expect(api.createTicket({ assetId: id, title: 'Preizkus', description: 'Daljši opis napake', priority: 'LOW', category: 'OTHER' }))
+      .rejects.toMatchObject({ status: 503, uncertain: true });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await expect(api.asset(id)).rejects.toMatchObject({ status: 503, uncertain: false });
+  });
   it('prebere vse strani dovoljenih prijav', async () => {
     const fetcher = vi.fn(async (url: string) => response(url.includes('page=1')
       ? { items: [{ id: 'one' }], total: 2, page: 1, pageSize: 1 }

@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, Asset, FieldOpsApi, qrAssetId, Technician, Ticket, User } from './src/api';
 import { session } from './src/session';
-import { currentResult, RequestGeneration, ScanLock } from './src/request-generation';
+import { currentResult, RequestGeneration, ScanLock, WriteLock } from './src/request-generation';
 
 const c = { green: '#123d2e', accent: '#206d51', pale: '#eaf3ed', ink: '#1b2923', muted: '#64746b', line: '#dce6df', white: '#fff', red: '#a53b32' };
 type Screen = 'home' | 'asset' | 'ticket' | 'form' | 'scan';
@@ -46,25 +46,27 @@ function MobileApp() {
   const [category, setCategory] = useState<Ticket['category']>('OTHER');
   const [scanLocked, setScanLocked] = useState(false);
   const [uncertainAction, setUncertainAction] = useState(false);
+  const [writePending, setWritePending] = useState(false);
+  const [logoutPending, setLogoutPending] = useState(false);
   const [assetLoading, setAssetLoading] = useState(false);
   const [permission, requestPermission] = useCameraPermissions();
   const sessionGeneration = useRef(new RequestGeneration());
   const refreshGeneration = useRef(new RequestGeneration());
   const assetGeneration = useRef(new RequestGeneration());
   const ticketGeneration = useRef(new RequestGeneration());
-  const writeInFlight = useRef(false);
+  const writeLock = useRef(new WriteLock());
   const currentAssetRef = useRef<Asset | null>(null);
   const scanLock = useRef(new ScanLock());
   const api = new FieldOpsApi(token || undefined);
 
   function setCurrentAsset(next: Asset | null) { currentAssetRef.current = next; setAsset(next); }
   const clearWorkspace = useCallback(() => {
-    refreshGeneration.current.begin(); assetGeneration.current.begin(); ticketGeneration.current.begin(); writeInFlight.current = false;
+    refreshGeneration.current.begin(); assetGeneration.current.begin(); ticketGeneration.current.begin(); writeLock.current.reset();
     setAssets([]); setTickets([]); setTechnicians([]);
     currentAssetRef.current = null; setAsset(null); setTicket(null); setAssetId('');
     setTitle(''); setDescription(''); setPriority('MEDIUM'); setCategory('OTHER');
     setScanLocked(false); scanLock.current.reset(); setAssetLoading(false);
-    setUncertainAction(false); setScreen('home');
+    setUncertainAction(false); setWritePending(false); setScreen('home');
   }, []);
 
   async function expire(generation: number) {
@@ -72,8 +74,8 @@ function MobileApp() {
     const next = sessionGeneration.current.begin();
     clearWorkspace(); setToken(null); setUser(null); setEmail(''); setPassword(''); setBusy(true);
     setError('Prijava je potekla. Prijavi se znova.');
-    try { await session.clear(); }
-    catch { if (sessionGeneration.current.isCurrent(next)) setError('Prijava je potekla, žetona pa ni bilo mogoče odstraniti. Poskusi odjavo znova.'); }
+    try { await session.clear(); if (sessionGeneration.current.isCurrent(next)) setLogoutPending(false); }
+    catch { if (sessionGeneration.current.isCurrent(next)) { setLogoutPending(true); setError('Prijava je potekla, žetona pa ni bilo mogoče odstraniti. Poskusi odjavo znova.'); } }
     finally { if (sessionGeneration.current.isCurrent(next)) setBusy(false); }
   }
   function showError(reason: unknown, generation: number) {
@@ -106,9 +108,11 @@ function MobileApp() {
       } catch (reason) {
         if (!active || !sessionGeneration.current.isCurrent(generation)) return;
         if (reason instanceof ApiError && reason.status === 401) {
-          await session.clear();
+          let cleared = false;
+          try { await session.clear(); cleared = true; } catch { /* User can retry on the login screen. */ }
           if (active && sessionGeneration.current.isCurrent(generation)) {
-            clearWorkspace(); setToken(null); setUser(null); setError('Prijava je potekla. Prijavi se znova.');
+            clearWorkspace(); setToken(null); setUser(null); setLogoutPending(!cleared);
+            setError(cleared ? 'Prijava je potekla. Prijavi se znova.' : 'Žetona ni bilo mogoče odstraniti. Poskusi odjavo znova.');
           }
         } else setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
       } finally { if (active && sessionGeneration.current.isCurrent(generation)) setBooting(false); }
@@ -117,7 +121,7 @@ function MobileApp() {
   }, [clearWorkspace]);
 
   async function login() {
-    if (busy) return;
+    if (busy || logoutPending) return;
     if (!email.trim() || !password) { setError('Vnesi e-poštni naslov in geslo.'); return; }
     const generation = sessionGeneration.current.begin();
     clearWorkspace();
@@ -139,19 +143,20 @@ function MobileApp() {
   async function logout() {
     const generation = sessionGeneration.current.begin();
     clearWorkspace(); setToken(null); setUser(null); setEmail(''); setPassword(''); setError(''); setBusy(true);
-    try { await session.clear(); }
-    catch { if (sessionGeneration.current.isCurrent(generation)) setError('Žetona ni bilo mogoče odstraniti. Poskusi odjavo znova.'); }
+    try { await session.clear(); if (sessionGeneration.current.isCurrent(generation)) setLogoutPending(false); }
+    catch { if (sessionGeneration.current.isCurrent(generation)) { setLogoutPending(true); setError('Žetona ni bilo mogoče odstraniti. Poskusi odjavo znova.'); } }
     finally { if (sessionGeneration.current.isCurrent(generation)) setBusy(false); }
   }
   async function reload(): Promise<boolean> {
     if (!token || !user) return false;
+    if (!writeLock.current.canReconcile) { setUncertainAction(true); setError('Zapis še poteka. Počakaj na zaključek, nato osveži seznam.'); return false; }
     const generation = sessionGeneration.current.capture();
     setBusy(true); setError('');
     const loading = refresh(token, user.role, generation);
     const request = refreshGeneration.current.capture();
     try {
       const loaded = await loading;
-      if (loaded) setUncertainAction(false);
+      if (loaded && !writeLock.current.pending) setUncertainAction(false);
       return loaded;
     } catch (reason) { if (refreshGeneration.current.isCurrent(request)) showError(reason, generation); return false; }
     finally { if (sessionGeneration.current.isCurrent(generation) && refreshGeneration.current.isCurrent(request)) setBusy(false); }
@@ -180,8 +185,7 @@ function MobileApp() {
     assetGeneration.current.begin(); setCurrentAsset(null); scanLock.current.reset(); setScanLocked(false); setError(''); setScreen('scan');
   }
   function goHome() {
-    if (writeInFlight.current) setUncertainAction(true);
-    writeInFlight.current = false;
+    if (writeLock.current.pending) setUncertainAction(true);
     assetGeneration.current.begin(); ticketGeneration.current.begin(); setAssetLoading(false); setBusy(false); setError(''); setScreen('home');
   }
   function newTicket(selectedAsset: Asset) {
@@ -195,13 +199,15 @@ function MobileApp() {
     setPriority(selected.priority); setCategory(selected.category); setError(''); setScreen('form');
   }
   async function saveTicket() {
-    if (busy || uncertainAction) return;
+    if (busy || uncertainAction || writeLock.current.pending) return;
     if (title.trim().length < 3 || title.trim().length > 120 || description.trim().length < 10 || description.trim().length > 2000) {
       setError('Naslov naj ima 3–120 znakov, opis pa 10–2000 znakov.'); return;
     }
     const generation = sessionGeneration.current.capture();
     const request = ticketGeneration.current.begin();
-    writeInFlight.current = true;
+    const write = writeLock.current.begin();
+    if (!write) return;
+    setWritePending(true);
     setBusy(true); setError('');
     try {
       const saved = ticket
@@ -216,15 +222,18 @@ function MobileApp() {
         showError(reason, generation);
       }
     } finally {
-      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      writeLock.current.finish(write);
+      if (sessionGeneration.current.isCurrent(generation)) setWritePending(false);
       if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
     }
   }
   async function advanceStatus(next: 'IN_PROGRESS' | 'RESOLVED') {
-    if (!ticket || busy || uncertainAction) return;
+    if (!ticket || busy || uncertainAction || writeLock.current.pending) return;
     const generation = sessionGeneration.current.capture();
     const request = ticketGeneration.current.begin();
-    writeInFlight.current = true;
+    const write = writeLock.current.begin();
+    if (!write) return;
+    setWritePending(true);
     setBusy(true); setError('');
     try {
       const updated = await api.changeStatus(ticket.id, next);
@@ -237,12 +246,14 @@ function MobileApp() {
         showError(reason, generation);
       }
     } finally {
-      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      writeLock.current.finish(write);
+      if (sessionGeneration.current.isCurrent(generation)) setWritePending(false);
       if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
     }
   }
   async function reloadTicket(): Promise<boolean> {
     if (!ticket) return false;
+    if (!writeLock.current.canReconcile) { setUncertainAction(true); setError('Zapis še poteka. Počakaj na zaključek, nato osveži prijavo.'); return false; }
     const generation = sessionGeneration.current.capture();
     const request = ticketGeneration.current.begin();
     setBusy(true); setError('');
@@ -253,16 +264,18 @@ function MobileApp() {
       if (screen === 'form') {
         setTitle(updated.title); setDescription(updated.description); setPriority(updated.priority); setCategory(updated.category);
       }
-      setUncertainAction(false);
+      if (!writeLock.current.pending) setUncertainAction(false);
       return true;
     } catch (reason) { if (ticketGeneration.current.isCurrent(request)) showError(reason, generation); return false; }
     finally { if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false); }
   }
   async function assignTechnician(technicianId: string) {
-    if (!ticket || busy || uncertainAction) return;
+    if (!ticket || busy || uncertainAction || writeLock.current.pending) return;
     const generation = sessionGeneration.current.capture();
     const request = ticketGeneration.current.begin();
-    writeInFlight.current = true;
+    const write = writeLock.current.begin();
+    if (!write) return;
+    setWritePending(true);
     setBusy(true); setError('');
     try {
       await api.assignTechnician(ticket.id, technicianId);
@@ -278,12 +291,13 @@ function MobileApp() {
         showError(reason, generation);
       }
     } finally {
-      if (ticketGeneration.current.isCurrent(request)) writeInFlight.current = false;
+      writeLock.current.finish(write);
+      if (sessionGeneration.current.isCurrent(generation)) setWritePending(false);
       if (sessionGeneration.current.isCurrent(generation) && ticketGeneration.current.isCurrent(request)) setBusy(false);
     }
   }
   async function reconcileForm() {
-    if (!uncertainAction || busy) return;
+    if (!uncertainAction || busy || writeLock.current.pending) return;
     const loaded = ticket ? await reloadTicket() : await reload();
     if (loaded && !ticket) {
       setScreen('home');
@@ -300,7 +314,8 @@ function MobileApp() {
     {error ? <Text style={s.error}>{error}</Text> : null}
     <Field label="E-poštni naslov" value={email} onChange={setEmail} email />
     <Field label="Geslo" value={password} onChange={setPassword} secure />
-    <Button label={busy ? 'Prijavljam ...' : 'Prijava'} onPress={() => void login()} disabled={busy} />
+    <Button label={busy ? 'Prijavljam ...' : 'Prijava'} onPress={() => void login()} disabled={busy || logoutPending} />
+    {logoutPending && <Button label="Ponovi odjavo" outline onPress={() => void logout()} disabled={busy} />}
   </ScrollView></SafeAreaView>;
 
   return <SafeAreaView style={s.root}><StatusBar style="dark" /><View style={s.header}><View><Text style={s.brand}>FieldOps</Text><Text style={s.muted}>{user.displayName}</Text></View><Pressable onPress={() => void logout()}><Text style={s.link}>Odjava</Text></Pressable></View>
@@ -309,9 +324,9 @@ function MobileApp() {
       {error ? <Text style={s.error}>{error}</Text> : null}
       {(busy || assetLoading) && <ActivityIndicator color={c.accent} style={s.spinner} />}
       {screen === 'home' && <><Text style={s.eyebrow}>DELOVNI PROSTOR</Text><Text style={s.hero}>Pregled</Text>
-        {uncertainAction && <Text style={s.error}>Izid zadnjega zapisa ni znan. Osveži seznam ali prijavo, preden poskusiš znova.</Text>}
+        {uncertainAction && <Text style={s.error}>{writePending ? 'Zapis še poteka. Počakaj, nato osveži seznam ali prijavo.' : 'Izid zadnjega zapisa ni znan. Osveži seznam ali prijavo, preden poskusiš znova.'}</Text>}
         <View style={s.actions}><Button label="Skeniraj QR" onPress={openScanner} /><Button label="Vnesi UUID" outline onPress={() => { assetGeneration.current.begin(); setCurrentAsset(null); setAssetId(''); setError(''); setScreen('asset'); }} /></View>
-        <View style={s.sectionHeader}><Text style={s.sectionTitle}>Oprema</Text><Pressable onPress={() => void reload()}><Text style={s.link}>Osveži</Text></Pressable></View>
+        <View style={s.sectionHeader}><Text style={s.sectionTitle}>Oprema</Text><Pressable onPress={() => void reload()} disabled={writePending}><Text style={s.link}>Osveži</Text></Pressable></View>
         {assets.length === 0 && <Text style={s.muted}>Ni prikazane opreme.</Text>}
         {assets.map(item => <Pressable key={item.id} style={s.card} onPress={() => void openAsset(item.id)}><Text style={s.cardTitle}>{item.name}</Text><Text style={s.muted}>{item.inventoryCode} · {item.location}</Text></Pressable>)}
         <Text style={s.sectionTitle}>Prijave</Text>

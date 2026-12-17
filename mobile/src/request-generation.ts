@@ -33,3 +33,18 @@ export class ScanLock {
     return true;
   }
 }
+
+export class WriteLock {
+  private active: symbol | null = null;
+
+  get pending() { return this.active !== null; }
+  get canReconcile() { return this.active === null; }
+  begin() {
+    if (this.active) return null;
+    return this.active = Symbol('write');
+  }
+  finish(write: symbol) {
+    if (this.active === write) this.active = null;
+  }
+  reset() { this.active = null; }
+}

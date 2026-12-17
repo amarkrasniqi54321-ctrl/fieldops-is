@@ -50,7 +50,7 @@ export class FieldOpsApi {
             : response.status === 409 ? 'Stanje se je medtem spremenilo. Osveži podatke.'
             : response.status === 429 ? 'Preveč poskusov. Počakaj in poskusi znova.'
             : problem?.detail || 'Zahteva ni uspela. Poskusi znova.';
-          throw new ApiError(message, response.status);
+          throw new ApiError(message, response.status, writing && response.status >= 500);
         }
         try { return await response.json() as T; }
         catch { throw new ApiError('Strežnik je vrnil neveljaven odgovor. Preveri seznam pred ponovnim pošiljanjem.', response.status, writing); }
