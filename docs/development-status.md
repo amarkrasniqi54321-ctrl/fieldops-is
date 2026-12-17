@@ -85,6 +85,14 @@ Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter 
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 
+## 10. teden: strežniška pot S2 (Lukov del)
+
+Na lokalni izvedbeni veji `feature/luka-ticket-suggestions-api`, osnovani na commitu `15b0a09` odprtega PR #34, je izvedena pot `POST /api/ai/ticket-suggestions` iz [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Uporablja obstoječi `requireUser`, strežniško preverbo aktivnega tehnika, omejeni JSON parser, strogo validacijo opisa in Amarjev omejevalnik pred LLM klicem. Odgovor vsebuje samo preverjen predlog in `Cache-Control: no-store`; pot ne piše v Ticket, Assignment ali TicketEvent. Beleži samo ID uporabnika, izid, konfigurirani model in števce žetonov.
+
+Omejitev 5 zahtev v drseči minuti na uporabnika je v pomnilniku posamezne instance in se pri ponovnem zagonu ponastavi; odgovor 429 vključuje konservativni `Retry-After: 60`. Konfiguracija Groq ostaja izključno strežniška; manjkajoč ključ ali model in napake ponudnika vrnejo 503. Pogodba API, baza in produkcijske nastavitve niso spremenjene.
+
+Preverjeno lokalno: migracija sveže izolirane PostgreSQL 17, 8 novih integracijskih testov dejanskega Route Handlerja s ponarejenim HTTP ponudnikom, celotna validacija (73 uspešnih testov, 1 živi eval preskočen) in produkcijski build. PR te veje še ni objavljen in njen GitHub CI še ni izveden. Integracija PR #35 ter živi eval ostajata pred zaključkom S2.
+
 ## Sledenje
 
 - [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14): profesorjeve usmeritve.

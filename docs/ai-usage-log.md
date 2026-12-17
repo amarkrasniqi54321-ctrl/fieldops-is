@@ -42,6 +42,8 @@
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Pripraviti strežniški adapter za predlog prijave, omejevalnik, enotske teste in eval primere za zgodbo S2. | Brez resničnega klica Groqa je bilo preverjenih 11 testov adapterja in en test omejevalnika; eval je privzeto preskočen. Za Lukov Route Handler je odprt Issue #33. Končni uporabniški tok še ni izveden. |
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalni testi | Dopolniti regresijo 15-sekundne omejitve med branjem odgovora in preveriti skladnost modela z dokumentacijo ponudnika. | Novi test je uspel; skupaj 13 lokalnih testov. Groqova dokumentacija navaja podporo modela `openai/gpt-oss-20b` za strogi JSON schema način. Živi eval brez zasebnega ključa ni bil izveden. |
 
+| 2026-12-17 | Luka Sveti (@luka1222424) | ChatGPT, Git in lokalna razvojna orodja | Ponovno pregledati PR #32 in #34 ter implementirati Route Handler in PostgreSQL integracijske teste za Issue #33 na osnovi obstoječega commita adapterja. | Prebrana je bila dejanska koda in preverjeni zadnji CI teki Amarjevih PR-jev; lokalna validacija je na sveži PostgreSQL 17 izvedla 73 testov, en živi eval je bil preskočen, produkcijski build je uspel. To ni človeški pregled, nov GitHub CI, živ Groq eval ali dovoljenje za združitev. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov
