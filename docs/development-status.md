@@ -1,5 +1,9 @@
 # Stanje razvoja FieldOps
 
+## Mobilni popravki po drugem pregledu (18. december 2026)
+
+Na odprtem PR #32 commit `40a64ac` ohrani zaklep aktivne pisalne zahteve tudi po odhodu z obrazca. Osvežitev seznama ali prijave pred zaključkom zahteve je blokirana, zato prehiter GET ne odklene ponovne oddaje. Odgovor 5xx pri pisanju šteje kot negotov izid. Če SecureStore ne more odstraniti žetona, prijava ostane blokirana in zaslon ponudi ponovni poskus odjave. Mobilni TypeScript in 19 lokalnih testov so uspešni; 2 živa testa sta privzeto preskočena. [CI za commit `40a64ac`](https://github.com/is-fri-2026/fieldops-is/actions/runs/50178727807) je zelen, vključno z mobilnim jobom, PostgreSQL, buildom in Docker smoke testom. Ročnega preizkusa novih tekmovalnih primerov v emulatorju še ni bilo; Luka mora pregledati popravke pred združitvijo.
+
 ## Popravki po pregledu mobilnega PR #32 (14. december 2026)
 
 Luka je potrdil izbiro Expo SDK 54 in React Native v ADR 0004 ter pred združitvijo zahteval izolacijo sej, zaščito QR iskanja, časovno omejitev do konca odgovora in mobilne CI preverbe. Mobilni odjemalec zdaj uporablja generacije sej in zahtev, zato pozni odgovor ali 401 stare seje ne spremeni nove. Odjava odstrani tudi prikazano napravo, prijavo, sezname in vnosni obrazec. Novo iskanje UUID takoj skrije prejšnjo napravo; stale GET je prezrt, ponovni zajem iste QR kode pa zaklenjen.
