@@ -6,7 +6,9 @@ V [PR #34](https://github.com/is-fri-2026/fieldops-is/pull/34) je adapter za enk
 
 V [osnutku PR #35](https://github.com/is-fri-2026/fieldops-is/pull/35), ki vključuje tudi odprti PR #31, je spletni obrazec. Tehnik lahko pošlje opis na načrtovano pot `POST /api/ai/ticket-suggestions`, ločeno pregleda predlog in ga uporabi ali zavrže. Predlog sam ne odda prijave; ob napaki ostane ročni obrazec uporaben. Zastarel odgovor po spremembi opisa se ne uporabi. Uspelo je 23 odjemalskih testov, 16 brskalniških scenarijev v namiznem in mobilnem profilu, TypeScript, ESLint, OpenAPI, dokumentacijski validator in produkcijski build. PostgreSQL integracijo je preveril CI PR #35 s testno bazo.
 
-PR #35 vsebuje še Amarjev adapter iz PR #34, da se oba dela preverjata skupaj. Lukov Route Handler, avtentikacija, dnevnik porabe in API integracijski testi so zahtevani v [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Resnični Groq klic in celoten uporabniški tok še nista preverjena; zgodba S2 še ni zaključena.
+PR #35 vsebuje še Amarjev adapter iz PR #34, da se oba dela preverjata skupaj. Lukov Route Handler, avtentikacija, dnevnik porabe in API integracijski testi so pripravljeni v [osnutku PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36), povezanem z [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33).
+
+18. decembra sta se veji #35 in #36 združili brez konfliktov v ločenem lokalnem predogledu. Na izolirani PostgreSQL 17 bazi je uspela migracija in vseh 8 novih API integracijskih testov. Poleg tega so uspeli TypeScript, ESLint, OpenAPI, dokumentacija, 27 ciljnih odjemalskih in AI testov (1 živi eval preskočen) ter produkcijski build. V brskalniku je tehnik proti lokalnemu API-ju in ponarejenemu ponudniku pregledal predlog, ga izrecno uporabil in oddal eno prijavo z dogodkom CREATED. Ob ponarejenem izpadu ponudnika (503) se prijava ni ustvarila samodejno, ročna oddaja pa je uspela. Resnični Groq klic še ni bil izveden; zgodba S2 ostaja odprta.
 
 ## Integracija za vmesni zagovor
 
