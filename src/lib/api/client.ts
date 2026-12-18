@@ -12,6 +12,7 @@ import type {
   TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketSuggestion,
   TicketUpdate,
   Technician,
 } from "./types";
@@ -25,6 +26,7 @@ export interface FieldOpsClient {
   deleteAsset(assetId: string): Promise<void>;
   listTickets(filters?: TicketFilters): Promise<PageResult<Ticket>>;
   createTicket(input: TicketCreate): Promise<Ticket>;
+  suggestTicket(description: string): Promise<TicketSuggestion>;
   getTicket(ticketId: string): Promise<Ticket>;
   updateTicket(ticketId: string, input: TicketUpdate): Promise<Ticket>;
   deleteTicket(ticketId: string): Promise<void>;

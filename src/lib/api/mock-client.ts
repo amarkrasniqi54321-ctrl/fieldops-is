@@ -13,6 +13,7 @@ import type {
   TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketSuggestion,
   TicketUpdate,
   Technician,
   UserSummary,
@@ -147,6 +148,10 @@ const copy = <T>(value: T): T => structuredClone(value);
 
 export class MockFieldOpsClient implements FieldOpsClient {
   private currentUser: UserSummary | null = null;
+
+  async suggestTicket(): Promise<TicketSuggestion> {
+    throw new Error("Predlog ni na voljo v vzorčnem načinu. Prijavo lahko izpolniš ročno.");
+  }
 
   async login(input: LoginInput): Promise<LoginResult> {
     await delay();

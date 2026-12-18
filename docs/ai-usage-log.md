@@ -41,10 +41,28 @@
 | 2026-11-30 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Prilagoditi spletni vmesnik iz izvožene Figma Make kode. | Codex je prenesel postavitev in sloge v obstoječi Next.js frontend, ohranil API tokove in dodal branje vseh strani seznamov. Izvoženih vzorčnih podatkov in projektnih datotek ni kopiral. Uspeli so TypeScript, ESLint, build, 18 odjemalskih testov in 14 brskalniških tokov z mock odjemalcem. PostgreSQL testi brez lokalne baze niso izvedeni; novi UI še ni preverjen na javni namestitvi. |
 | 2026-12-01 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni PostgreSQL in Playwright | Preveriti prenovljeni spletni vmesnik z Lukovim backendom in dejansko podatkovno bazo. | V lokalnem WSL je pripravljena razvojna in ločena testna baza. Uspelo je vseh 53 testov; brskalnik je brez mocka izvedel prijavo treh uporabnikov, ustvarjanje opreme in prijave, dodelitev, oba statusna prehoda ter prikaz časovnice. Javna namestitev prenovljenega UI še ni preverjena. |
 
+| 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Pripraviti strežniški adapter za predlog prijave, omejevalnik, enotske teste in eval primere za zgodbo S2. | Brez resničnega klica Groqa je bilo preverjenih 11 testov adapterja in en test omejevalnika; eval je privzeto preskočen. Za Lukov Route Handler je odprt Issue #33. Končni uporabniški tok še ni izveden. |
+| 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalni testi | Dopolniti regresijo 15-sekundne omejitve med branjem odgovora in preveriti skladnost modela z dokumentacijo ponudnika. | Novi test je uspel; skupaj 13 lokalnih testov. Groqova dokumentacija navaja podporo modela `openai/gpt-oss-20b` za strogi JSON schema način. Živi eval brez zasebnega ključa ni bil izveden. |
+| 2026-12-18 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Groq in lokalni testi | Preveriti deset opisov z dejanskim ponudnikom in prilagoditi navodilo za prioriteto ter kategorijo. | Začetni `gpt-oss-20b` je dosegel 4/10, `gpt-oss-120b` 8/10 in nato 7/10; `qwen/qwen3.8-27b` je prestal eval in pri ponovitvi dosegel 10/10. Ključ je ostal v prezrti lokalni datoteki. Skupni uporabniški tok še ni ročno preverjen. |
+| 2026-12-18 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Playwright in lokalni API | Preveriti povezani tok S2 z izoliranim PostgreSQL, Lukovim handlerjem in dejanskim Groqom. | Prijava tehnika, predlog, pregled pred uporabo in nespremenjeno število prijav so uspeli; skrbnik je dobil 403. Ponovljeni hitri klic je vrnil 503, obrazec pa je ostal uporaben. Ključ in opisi niso bili zapisani v testni izpis. Človeški pregled zaslona še poteka. |
+
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 
 ## Preverjanje rezultatov
 
-Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi klici LLM in fizični Android preizkus niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja in lokalni spletni tok s pravim API-jem ter Groqom sta izvedena; fizični Android preizkus še ni izveden. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
+
+## Razvoj S2, 14. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni testi in GitHub CLI | Priprava spletnega obrazca za pregled, uporabo ali zavrnitev LLM predloga ter HTTP odjemalca po obstoječem OpenAPI. | Sprememba je na ločeni veji iz PR #31. Preverjeni so zahtevki, validacija odgovora in stanja obrazca z lokalnimi testi. Strežniška pot in živ Groq klic še nista izvedena; ni trditve o pregledu drugega člana. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Preveriti ročni spletni potek, ko predlog ni na voljo. | V namiznem in mobilnem brskalniškem profilu je uporabnik po napaki predloga ročno oddal prijavo. Skupaj je uspelo 16 brskalniških scenarijev; živ Groq in strežniški handler ostajata nepreverjena. |
+
+## Preverjanje S2, 18. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni PostgreSQL, Playwright in Groq | Preveriti adapter, lokalni API in spletni pregled predloga na izolirani bazi. | Živi eval izbranega modela je uspel. Lokalni API je potrdil odgovor predloga, nespremenjeno število prijav in zavrnitev skrbnika s 403. Samodejni brskalniški potek je potrdil, da se naslov izpolni šele po uporabnikovi potrditvi. Amar je v vidnem brskalniku preveril predlog in prenos naslova, kategorije Električna ter prioritete Visoka. Prijave v tem ročnem koraku ni oddal. PR-ji ostajajo odprti; produkcijski Groq tok ni preverjen. |
