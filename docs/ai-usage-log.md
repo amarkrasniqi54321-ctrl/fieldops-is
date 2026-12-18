@@ -41,6 +41,7 @@
 
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Pripraviti strežniški adapter za predlog prijave, omejevalnik, enotske teste in eval primere za zgodbo S2. | Brez resničnega klica Groqa je bilo preverjenih 11 testov adapterja in en test omejevalnika; eval je privzeto preskočen. Za Lukov Route Handler je odprt Issue #33. Končni uporabniški tok še ni izveden. |
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalni testi | Dopolniti regresijo 15-sekundne omejitve med branjem odgovora in preveriti skladnost modela z dokumentacijo ponudnika. | Novi test je uspel; skupaj 13 lokalnih testov. Groqova dokumentacija navaja podporo modela `openai/gpt-oss-20b` za strogi JSON schema način. Živi eval brez zasebnega ključa ni bil izveden. |
+| 2026-12-18 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Groq in lokalni testi | Preveriti deset opisov z dejanskim ponudnikom in prilagoditi navodilo za prioriteto ter kategorijo. | Začetni `gpt-oss-20b` je dosegel 4/10, `gpt-oss-120b` 8/10 in nato 7/10; `qwen/qwen3.8-27b` je prestal eval in pri ponovitvi dosegel 10/10. Ključ je ostal v prezrti lokalni datoteki. Skupni uporabniški tok še ni ročno preverjen. |
 
 | 2026-12-17 | Luka Sveti (@luka1222424) | ChatGPT, Git in lokalna razvojna orodja | Ponovno pregledati PR #32 in #34 ter implementirati Route Handler in PostgreSQL integracijske teste za Issue #33 na osnovi obstoječega commita adapterja. | Prebrana je bila dejanska koda in preverjeni zadnji CI teki Amarjevih PR-jev; lokalna validacija je na sveži PostgreSQL 17 izvedla 73 testov, en živi eval je bil preskočen, produkcijski build je uspel. To ni človeški pregled, nov GitHub CI, živ Groq eval ali dovoljenje za združitev. |
 
@@ -48,6 +49,6 @@ Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Da
 
 ## Preverjanje rezultatov
 
-Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi klici LLM in fizični Android preizkus niso izvedeni. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja je izveden; celotni uporabniški tok s pravim API-jem in fizični Android preizkus nista izvedena. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
