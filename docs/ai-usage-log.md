@@ -50,7 +50,7 @@ Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Da
 
 ## Preverjanje rezultatov
 
-Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja je izveden; celotni uporabniški tok s pravim API-jem in fizični Android preizkus nista izvedena. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja in lokalni spletni tok s pravim API-jem ter Groqom sta izvedena; fizični Android preizkus še ni izveden. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
 
@@ -60,3 +60,9 @@ Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudn
 |---|---|---|---|
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni testi in GitHub CLI | Priprava spletnega obrazca za pregled, uporabo ali zavrnitev LLM predloga ter HTTP odjemalca po obstoječem OpenAPI. | Sprememba je na ločeni veji iz PR #31. Preverjeni so zahtevki, validacija odgovora in stanja obrazca z lokalnimi testi. Strežniška pot in živ Groq klic še nista izvedena; ni trditve o pregledu drugega člana. |
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Preveriti ročni spletni potek, ko predlog ni na voljo. | V namiznem in mobilnem brskalniškem profilu je uporabnik po napaki predloga ročno oddal prijavo. Skupaj je uspelo 16 brskalniških scenarijev; živ Groq in strežniški handler ostajata nepreverjena. |
+
+## Preverjanje S2, 18. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni PostgreSQL, Playwright in Groq | Preveriti adapter, lokalni API in spletni pregled predloga na izolirani bazi. | Živi eval izbranega modela je uspel. Lokalni API je potrdil odgovor predloga, nespremenjeno število prijav in zavrnitev skrbnika s 403. Samodejni brskalniški potek je potrdil, da se naslov izpolni šele po uporabnikovi potrditvi. Amar je v vidnem brskalniku preveril predlog in prenos naslova, kategorije Električna ter prioritete Visoka. Prijave v tem ročnem koraku ni oddal. PR-ji ostajajo odprti; produkcijski Groq tok ni preverjen. |
