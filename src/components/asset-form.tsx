@@ -48,15 +48,17 @@ export function AssetForm({ asset, submitting, error, onCancel, onSubmit }: Asse
   return (
     <section className="panel asset-editor" aria-labelledby="asset-form-title">
       <div className="panel-heading">
+        <span className="form-step" aria-hidden="true">01</span>
         <div>
-          <p className="eyebrow">{asset ? "Urejanje evidence" : "Nova evidenca"}</p>
           <h2 id="asset-form-title">{asset ? `Uredi ${asset.inventoryCode}` : "Dodaj napravo"}</h2>
+          <p>Podatki za enolično prepoznavo naprave.</p>
         </div>
       </div>
       <form className="entity-form" onSubmit={handleSubmit} noValidate>
         <label>
           Inventarna oznaka
           <input
+            placeholder="npr. LAB-MIK-012"
             value={values.inventoryCode}
             onChange={(event) => setValue("inventoryCode", event.target.value)}
             maxLength={40}
@@ -68,6 +70,7 @@ export function AssetForm({ asset, submitting, error, onCancel, onSubmit }: Asse
         <label>
           Ime naprave
           <input
+            placeholder="npr. Optični mikroskop"
             value={values.name}
             onChange={(event) => setValue("name", event.target.value)}
             maxLength={100}
@@ -78,6 +81,7 @@ export function AssetForm({ asset, submitting, error, onCancel, onSubmit }: Asse
         <label>
           Lokacija
           <input
+            placeholder="npr. Laboratorij 2.18"
             value={values.location}
             onChange={(event) => setValue("location", event.target.value)}
             maxLength={100}
@@ -88,6 +92,7 @@ export function AssetForm({ asset, submitting, error, onCancel, onSubmit }: Asse
         <label className="form-span">
           Opis
           <textarea
+            placeholder="Kratek opis naprave"
             value={values.description}
             onChange={(event) => setValue("description", event.target.value)}
             maxLength={1000}
