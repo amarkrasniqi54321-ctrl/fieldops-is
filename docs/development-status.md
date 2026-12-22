@@ -4,7 +4,7 @@
 
 Amarjeva veja vsebuje omejeno bralno zanko za `getTicket` in `listTechnicians`, Groq adapter ter spletni prikaz predloga z ločenima gumboma Potrdi in Zavrni. Zanka preveri argumente, največ 6 orodnih in 4 modelske klice, 30-sekundni rok, popolnost seznama, status prijave in izbiro še nedodeljenega tehnika z najmanj aktivnimi prijavami. Model nima pisalnega orodja. Splet pokliče ločeno potrditveno pot šele po kliku in ob negotovem izidu zahteva osvežitev stanja. Ročna dodelitev ostaja na voljo.
 
-Usmerjeni testi za agentovo jedro, Groq adapter, spletni predogled in HTTP odjemalca: 28 uspešnih. TypeScript, ESLint, validator dokumentacije in produkcijski build so uspešni. Osem baznih testnih zbirk v tem lokalnem okolju ni steklo, ker ni `DATABASE_URL` ali Dockerja; CI uporablja testno bazo. Strežniška handlerja, omejitev 5 zahtev/minuto/skrbnika, JWT povezava bralnih orodij, transakcijska ponovna preverba in živi preizkus še niso del Amarjeve veje; Luka jih obravnava v Issue #38. S3 zato še ni integriran ali preverjen v produkciji.
+Usmerjeni testi za agentovo jedro, Groq adapter, spletni predogled in HTTP odjemalca: 28 uspešnih. Po namestitvi Dockerja je 22. decembra na lokalni izolirani bazi `fieldops_test` uspela Prisma migracija in celoten `npm run validate`: 90 testov uspešnih, 1 namerno preskočen, TypeScript, ESLint, OpenAPI in dokumentacija uspešni. Produkcijski build in GitHub CI PR #37 sta prav tako uspešna. Strežniška handlerja S3, omejitev 5 zahtev/minuto/skrbnika, JWT povezava bralnih orodij, transakcijska ponovna preverba in živi preizkus še niso del Amarjeve veje; Luka jih obravnava v Issue #38. S3 zato še ni integriran ali preverjen v produkciji.
 
 ## 10. teden: predlog prijave z LLM (Amarjev del)
 
