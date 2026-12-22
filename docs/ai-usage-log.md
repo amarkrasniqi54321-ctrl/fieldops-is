@@ -1,5 +1,11 @@
 # Dnevnik uporabe UI
 
+## Načrt S3, 22. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in uradno gradivo 11. tedna | Dopolniti `docs/agent.md` z opisoma bralnih orodij in tremi pričakovanimi poteki za zgodbo S3. | Opisa sta preverjena proti obstoječemu OpenAPI in Issue #10. Agent, potrditveni handler in živi preizkus v tej veji še niso implementirani. |
+
 | Datum | Kdo je naročil | Orodje | Naročilo in dejanska uporaba | Obravnava rezultata |
 |---|---|---|---|---|
 | 2026-11-06 | Nosilec računa @luka1222424 | Codex, aktivna seja | Iz briefa in uradne predloge pripraviti predlog FieldOps, pet entitet, zgodbe, arhitekturo, ADR, OpenAPI, issueje, milestones in PR; uporabnik poda sočlanov račun @amarkrasniqi54321-ctrl. | Besedilo pripravljeno z UI; sprejeto v predlog za pregled, ne predstavljeno kot študentski samostojni pregled. Člana ga morata še razumeti, preveriti in po potrebi spremeniti. |
@@ -47,8 +53,3 @@ Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dej
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
 
-## Načrt S3, 22. december 2026
-
-| Naročnik | Orodje | Uporaba | Preverba in omejitev |
-|---|---|---|---|
-| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in uradno gradivo 11. tedna | Dopolniti `docs/agent.md` z opisoma bralnih orodij in tremi pričakovanimi poteki za zgodbo S3. | Opisa sta preverjena proti obstoječemu OpenAPI in Issue #10. Agent, potrditveni handler in živi preizkus v tej veji še niso implementirani. |
