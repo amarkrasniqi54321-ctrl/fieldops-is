@@ -2,6 +2,7 @@ import type { FieldOpsClient } from "./client";
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -389,6 +390,22 @@ export class MockFieldOpsClient implements FieldOpsClient {
       assignedById: this.currentUser.id,
       assignedAt,
     };
+  }
+
+  async recommendAssignment(ticketId: string): Promise<AssignmentRecommendation> {
+    if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko pridobi predlog.");
+    const ticket = await this.getTicket(ticketId);
+    if (ticket.status === "RESOLVED") throw new Error("Prijava je zaključena.");
+    const technicians = (await this.listTechnicians()).items
+      .filter((item) => !ticket.assignedTechnicianIds.includes(item.id))
+      .sort((a, b) => a.activeTicketCount - b.activeTicketCount || a.id.localeCompare(b.id));
+    const technician = technicians[0];
+    if (!technician) throw new Error("Ni razpoložljivega tehnika.");
+    return { ticketId, technician, reason: "Tehnik ima najmanj aktivnih prijav." };
+  }
+
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment> {
+    return this.assignTechnician(ticketId, { technicianId });
   }
 
   async changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket> {

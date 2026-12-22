@@ -2,6 +2,7 @@ import type { FieldOpsClient } from "./client";
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -126,6 +127,18 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<Assignment>(`/api/tickets/${encodeURIComponent(ticketId)}/assignments`, {
       method: "POST",
       body: JSON.stringify(input),
+    });
+  }
+
+  recommendAssignment(ticketId: string): Promise<AssignmentRecommendation> {
+    return this.request<AssignmentRecommendation>("/api/agent/assignment-recommendations", {
+      method: "POST", body: JSON.stringify({ ticketId }),
+    });
+  }
+
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment> {
+    return this.request<Assignment>("/api/agent/assignment-confirmations", {
+      method: "POST", body: JSON.stringify({ ticketId, technicianId, confirmed: true }),
     });
   }
 

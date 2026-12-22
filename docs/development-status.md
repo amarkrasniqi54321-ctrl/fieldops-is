@@ -1,5 +1,11 @@
 # Stanje razvoja FieldOps
 
+## 11. teden — agent za dodelitev (PR #37)
+
+Amarjeva veja vsebuje omejeno bralno zanko za `getTicket` in `listTechnicians`, Groq adapter ter spletni prikaz predloga z ločenima gumboma Potrdi in Zavrni. Zanka preveri argumente, največ 6 orodnih in 4 modelske klice, 30-sekundni rok, popolnost seznama, status prijave in izbiro še nedodeljenega tehnika z najmanj aktivnimi prijavami. Model nima pisalnega orodja. Splet pokliče ločeno potrditveno pot šele po kliku in ob negotovem izidu zahteva osvežitev stanja. Ročna dodelitev ostaja na voljo.
+
+Usmerjeni testi za agentovo jedro, Groq adapter, spletni predogled in HTTP odjemalca: 27 uspešnih. Lokalni nabor brez baze, TypeScript, ESLint, validator dokumentacije in produkcijski build so uspešni. Osem baznih testnih zbirk v tem okolju ni steklo, ker ni `DATABASE_URL` ali Dockerja. Strežniška handlerja, omejitev 5 zahtev/minuto/skrbnika, JWT povezava bralnih orodij, transakcijska ponovna preverba in živi preizkus še niso v PR #37; Luka jih obravnava v Issue #38. S3 zato še ni integriran ali preverjen v produkciji.
+
 ## Integracija za vmesni zagovor
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.

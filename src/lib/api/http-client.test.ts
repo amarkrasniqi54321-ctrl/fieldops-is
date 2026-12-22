@@ -188,4 +188,20 @@ describe("HttpFieldOpsClient", () => {
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe("POST");
     expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ status: "IN_PROGRESS" });
   });
+
+  it("sends recommendation and confirmation through separate agent routes", async () => {
+    const ticketId = "b74a52e8-d732-4638-92f0-dd89d5584d12";
+    const technician = { id: "421b50a5-3e84-42f0-889a-2e098ca22a31", displayName: "Tim", activeTicketCount: 0 };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ticketId, technician, reason: "Low workload" })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: "a", ticketId, technicianId: technician.id }), { status: 201 }));
+    const client = new HttpFieldOpsClient("", fetchMock);
+    await client.recommendAssignment(ticketId);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/agent/assignment-recommendations");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body))).toEqual({ ticketId });
+    await client.confirmAssignment(ticketId, technician.id);
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("/api/agent/assignment-confirmations");
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({ ticketId, technicianId: technician.id, confirmed: true });
+  });
 });

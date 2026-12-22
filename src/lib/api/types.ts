@@ -81,6 +81,12 @@ export interface AssignmentCreate {
   technicianId: string;
 }
 
+export interface AssignmentRecommendation {
+  ticketId: string;
+  technician: Technician;
+  reason: string;
+}
+
 export interface Assignment {
   id: string;
   ticketId: string;

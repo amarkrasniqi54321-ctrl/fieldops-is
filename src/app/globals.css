@@ -191,6 +191,13 @@ button:disabled { cursor: not-allowed; opacity: 0.52; }
 .assignment-form select { flex: 1; min-width: 0; }
 .assignment-form .form-error { margin-top: 8px; }
 .assignment-complete { margin-top: 14px; }
+.assignment-assistant { max-width: 620px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.assignment-assistant h3 { margin: 0 0 6px; font-size: 15px; }
+.assignment-assistant > .muted { margin: 0 0 14px; }
+.assignment-assistant > .notice { margin: 14px 0 0; }
+.assignment-assistant > .notice p { margin: 7px 0 14px; }
+.assignment-assistant .heading-action-cluster { justify-content: flex-start; }
+.assignment-assistant > .form-error { margin-top: 10px; }
 .ticket-form { grid-template-columns: repeat(2, 1fr); }
 
 .ticket-table { overflow: hidden; border: 1px solid #e0e6ed; border-radius: var(--radius); background: white; box-shadow: 0 7px 24px rgba(16,36,58,0.04); }

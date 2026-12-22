@@ -64,7 +64,7 @@ Modelu ponudimo samo ti dve bralni orodji. Za S3 zadoščata, zato mu ne dodamo 
 | Napaka pri zapisu dogodka | Povrnitev celotne transakcije |
 | Prompt injection, napačen JSON, timeout ali kvota | Omejen izhod, ustrezna napaka in ročni nadomestni tok |
 
-Scenariji so načrtovani, še ne izvedeni. V 11. tednu jih avtomatiziramo z mock modelom in testnim API ter bazo; živi preizkus z anonimiziranimi podatki zabeležimo ločeno.
+Agentova zanka, Groq adapter in spletna potrditev so v PR #37. Usmerjeni testi z lažnim modelom preverjajo obe branji, izbiro kandidata, napačno orodje, nepravilno izbiro, zaključen Ticket, nepopolno stran, timeout in zavrnitev predloga brez pisanja. Potrditveni handler, preverjanje pravic in transakcije v testni bazi še niso del te veje; Luka jih pripravlja po Issue #38. Živi preizkus z dejanskim modelom izvedemo po integraciji obeh poti.
 
 ## Poznejše nadgradnje
 

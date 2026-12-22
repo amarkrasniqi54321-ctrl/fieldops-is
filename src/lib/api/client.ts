@@ -1,6 +1,7 @@
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -31,5 +32,7 @@ export interface FieldOpsClient {
   listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>>;
   listTechnicians(): Promise<PageResult<Technician>>;
   assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment>;
+  recommendAssignment(ticketId: string): Promise<AssignmentRecommendation>;
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment>;
   changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket>;
 }

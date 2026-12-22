@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PageHeading } from "@/components/page-heading";
+import { AssignmentAssistant } from "@/components/assignment-assistant";
 import { useAuth } from "@/components/auth-provider";
 import { ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
@@ -139,6 +140,18 @@ export default function TicketDetailPage() {
     }
   };
 
+  const refreshAssignment = async () => {
+    const [ticket, eventResult, technicianResult] = await Promise.all([
+      fieldOpsClient.getTicket(data.ticket.id),
+      fieldOpsClient.listTicketEvents(data.ticket.id),
+      fieldOpsClient.listTechnicians(),
+    ]);
+    setData((current) => current ? {
+      ...current, ticket, events: eventResult.items, technicians: technicianResult.items,
+    } : current);
+    setNotice("Dodelitev je dodana.");
+  };
+
   const changeStatus = async () => {
     if (!mayChangeStatus) return;
     const status = data.ticket.status === "OPEN" ? "IN_PROGRESS" : "RESOLVED";
@@ -235,6 +248,9 @@ export default function TicketDetailPage() {
             </div>
           )}
           {mayAssign && availableTechnicians.length === 0 && <p className="muted assignment-complete">Vsi aktivni tehniki so že dodeljeni.</p>}
+          {mayAssign && availableTechnicians.length > 0 && (
+            <AssignmentAssistant key={`${session.user.id}:${data.ticket.id}:${data.ticket.updatedAt}`} ticketId={data.ticket.id} onAssigned={refreshAssignment} />
+          )}
         </section>
       )}
 
