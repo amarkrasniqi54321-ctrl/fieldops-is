@@ -77,3 +77,9 @@ Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudn
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in gradivo 11. tedna | Opisati dve bralni orodji, tri primere toka in pravilo izrecne potrditve v `docs/agent.md`. | Besedilo je primerjano z obstoječim OpenAPI in Issue #10; to samo po sebi ne dokazuje delujočega agenta. |
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex | Pripraviti omejeno agentovo zanko, Groq adapter, spletni predogled in potrditveni klik. | Usmerjeni testi z lažnim modelom in odjemalcem, TypeScript ter ESLint so uspešni. Strežniška handlerja, transakcijski potek S3 in živi model še zahtevajo integracijo in ločeno preverjanje. |
 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Docker Desktop | Po namestitvi Dockerja ponoviti validacijo PR #37 proti lokalni testni bazi. | Lokalni PostgreSQL 17 v `fieldops_test` je zdrav; ena migracija je uspela. Celoten validator je vrnil 90 uspešnih testov in 1 preskočenega. To preverja obstoječo bazo in Amarjevo kodo z lažnim modelom; S3 handlerja in živi Groq tok še nista integrirana. |
+
+## Razvoj S3 API, 23. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Luka Sveti (@luka1222424) | ChatGPT, git, Vitest in lokalni PostgreSQL 17 | Pregled odvisnosti odprtih PR-jev, priprava obeh S3 REST handlerjev, ponovna uporaba JWT in transakcije dodelitve, integracijski testi po Issue #38. | Deset novih testov z lažnim ponudnikom; celotni lokalni validator 108 uspešnih, 1 preskočen. Brez živega Groqa, produkcijskih sprememb ali trditve o človeški odobritvi. |
