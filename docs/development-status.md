@@ -1,5 +1,17 @@
 # Stanje razvoja FieldOps
 
+## Ponovna skupna validacija S3 (23. december 2026)
+
+Na lokalni veji `feature/luka-agent-assignment-api` smo združili dosedanji vrh PR #39 (`84a7664`) s PR #37 (`be66182`), brez posega v `main` ali prepisovanja zgodovine. Konflikt v `docs/ai-usage-log.md` je rešen z ohranitvijo zapisov obeh članov. Na sveži izolirani PostgreSQL 17 bazi je uspela migracija in vseh 10 S3 API testov; celotni `npm run validate`: 111 uspešnih, dva namensko preskočena živa evala (S2 in S3), produkcijski build in `git diff --check` uspešni. Ločeno je na commitu PR #32 (`1dc8cdc`) uspel TypeScript in 22 mobilnih testov, dva živa testa preskočena. Amarjev živi Qwen preizkus (trije uspešni tokovi) je dokumentiran spodaj; v tem ponovnem preverjanju ni bil ponovljen. CI novega skupnega commita in združitev v `main` sta še naslednji korak.
+
+## Živi lokalni preizkus S3 (23. december 2026)
+
+V izoliranem predogledu sta bila združena Lukov osnutek PR #39 (`84a7664`) in Amarjev popravek PR #37 (`790d9e6`), brez spremembe produkcije ali obeh PR-jev. Prvi živi klic izbranega modela `qwen/qwen3.8-27b` je vrnil Markdown namesto čistega JSON, zato je priporočilo pravilno končalo s 503 brez zapisa. Amarjev Groq adapter zdaj po obeh uspešnih branjih onemogoči nadaljnje orodne klice in zahteva JSON način; strežnik še vedno preveri shemo in kandidata. Živi potek z Qwen je nato trikrat uspel proti lokalni bazi `fieldops_test`: pred potrditvijo ni bilo dodelitve ali dogodka, po potrditvi je nastal natanko en par in en dogodek ASSIGNED. Enkrat je uspel tudi diagnostični preizkus z `openai/gpt-oss-120b`. Dodan je izrecno vklopljen sintetični eval test; v CI ostaja preskočen. Deset Lukovih API testov v istem lokalnem predogledu je uspešnih. PR #39 še ne vsebuje novega adapterja, zato bo po posodobitvi potreben skupni ponovni pregled in CI.
+
+## Dodaten popravek PR #37 (23. december 2026)
+
+Po Lukovem pregledu agent vrne 409 takoj, ko obe bralni orodji potrdita, da ni primernega tehnika. Izid ni več odvisen od tega, ali model nato vrne veljaven zaključni JSON. Dodana sta testa za prazen seznam in za vse že dodeljene tehnike v obrnjenem vrstnem redu orodij; 13 usmerjenih testov, TypeScript in ESLint so uspešni. Lukov S3 backend je v ločenem osnutku PR #39 in še ni združen; integracijski Groq preizkus ostaja naslednji korak.
+
 ## 11. teden: agent za dodelitev (osnutek PR #37)
 
 Amarjeva veja vsebuje omejeno bralno zanko za `getTicket` in `listTechnicians`, Groq adapter ter spletni prikaz predloga z ločenima gumboma Potrdi in Zavrni. Zanka preveri argumente, največ 6 orodnih in 4 modelske klice, 30-sekundni rok, popolnost seznama, status prijave in izbiro še nedodeljenega tehnika z najmanj aktivnimi prijavami. Model nima pisalnega orodja. Splet pokliče ločeno potrditveno pot šele po kliku in ob negotovem izidu zahteva osvežitev stanja. Ročna dodelitev ostaja na voljo.

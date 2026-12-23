@@ -69,6 +69,27 @@ describe("assignment agent", () => {
     await expect(recommendAssignment(ticketId, deps)).rejects.toMatchObject({ status: 409 });
   });
 
+  it("returns 409 for an empty technician page before asking the model for a final answer", async () => {
+    const deps = dependencies(flow({ finishReason: "stop", content: "Ni kandidata" }), {
+      listTechnicians: vi.fn(async () => ({ items: [], total: 0, page: 1, pageSize: 100 })),
+    });
+    await expect(recommendAssignment(ticketId, deps)).rejects.toMatchObject({ status: 409 });
+    expect(deps.complete).toHaveBeenCalledTimes(2);
+  });
+
+  it("returns 409 when all technicians are already assigned, regardless of tool order", async () => {
+    const reversed = [
+      tool("listTechnicians", { page: 1, pageSize: 100 }, "call-1"),
+      tool("getTicket", { ticketId }, "call-2"),
+      { finishReason: "stop", content: "Ni kandidata" } as AgentReply,
+    ];
+    const deps = dependencies(reversed, {
+      getTicket: vi.fn(async () => ({ ...ticket, assignedTechnicianIds: [firstId, secondId] })),
+    });
+    await expect(recommendAssignment(ticketId, deps)).rejects.toMatchObject({ status: 409 });
+    expect(deps.complete).toHaveBeenCalledTimes(2);
+  });
+
   it("uses ID as the tie breaker and excludes already assigned technicians", async () => {
     const equalPage = { ...technicians, items: technicians.items.map((item) => ({ ...item, activeTicketCount: 0 })) };
     const deps = dependencies(flow(stop(firstId)), { listTechnicians: vi.fn(async () => equalPage) });

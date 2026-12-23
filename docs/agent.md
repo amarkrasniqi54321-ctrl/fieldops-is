@@ -44,6 +44,7 @@ Modelu ponudimo samo ti dve bralni orodji. Za S3 zadoščata, zato mu ne dodamo 
 ## Varovala
 
 - Zod preveri argumente in modelov izhod; sprejmemo samo dovoljena imena orodij in zaprte DTO.
+- Ko sta obe bralni orodji uspešno vrnili podatke, naslednji klic modela onemogoči nove orodne klice in zahteva odgovor v JSON načinu. Strežnik kljub temu preveri izhod in izbiro kandidata.
 - Največ 6 orodnih in 4 modelskih klicev ter 30 sekund za priporočilo; 5 zahtev/minuto/skrbnika in skupna omejitev porabe ponudnika.
 - Opis prijave je nezaupan podatek. Navodila v opisu ne morejo razširiti pravic, orodij ali naslovov.
 - Ponudniku pošljemo samo nujne podatke o prijavi in obremenitvah, brez gesel, e-pošt in žetonov.
