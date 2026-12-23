@@ -228,6 +228,7 @@ describe("S3 Route Handlers with PostgreSQL and a fake Groq provider", () => {
       return toolReply("getTicket", { ticketId: t.id }, "ticket");
     });
     await expectProblem(await rec(disabledDuring, t.id), 401);
+    expect(console.info).toHaveBeenCalledWith({ correlationId: expect.any(String), tool: "getTicket", status: 401, durationMs: expect.any(Number) });
     expect(provider).toHaveBeenCalledTimes(1);
     await expectWrites(t.id, 0);
   });

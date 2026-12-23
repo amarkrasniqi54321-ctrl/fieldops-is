@@ -85,7 +85,7 @@ export async function POST(request: Request): Promise<Response> {
         const req = makeRequest("/api/technicians?page=1&pageSize=100", signal);
         return readTool(req, () => listTechnicians(req));
       },
-      onStep: ({ tool, status, durationMs }) => console.info({ correlationId, tool, status, durationMs }),
+      onStep: ({ tool, status, durationMs }) => console.info({ correlationId, tool, status: toolAuthFailure ?? status, durationMs }),
     });
     // Never return a recommendation to an account whose access was revoked
     // while the external model was generating its final answer.
