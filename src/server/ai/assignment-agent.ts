@@ -182,6 +182,8 @@ export async function recommendAssignment(
           } else {
             throw unavailable();
           }
+          // No candidate is a domain conflict, even if the model cannot produce final JSON.
+          if (ticket && technicians) chooseTechnician(ticket, technicians);
         } catch (error) {
           status = error instanceof AssignmentAgentError ? error.status : 503;
           throw error instanceof AssignmentAgentError ? error : unavailable();
