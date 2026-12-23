@@ -1,6 +1,6 @@
 # Agent za potrjeno dodelitev tehnika
 
-S3 izvedemo v **11. tednu**, ko delujejo M1–M7. Agent skrbniku priporoči aktivnega tehnika na podlagi obremenitve; dodelitev izvede šele po izrecni uporabniški potrditvi. Implementacijo, integracijo LLM, potrditveni vmesnik in teste AI vodi **Amar Krasniqi**; Luka pripravi API, pravice in transakcijsko storitev dodelitve.
+S3 je pripravljen za **11. teden**. Agent skrbniku priporoči aktivnega tehnika na podlagi obremenitve; dodelitev izvede šele po izrecni uporabniški potrditvi. Implementacijo agentove zanke, Groq adapter, potrditveni vmesnik in teste AI vodi **Amar Krasniqi**; Luka je pripravil zaščitena API handlerja, pravice in transakcijsko storitev dodelitve. Stanje združitve in objave je v [stanju razvoja](development-status.md).
 
 ## Orodja in pravice
 
@@ -65,7 +65,7 @@ Modelu ponudimo samo ti dve bralni orodji. Za S3 zadoščata, zato mu ne dodamo 
 | Napaka pri zapisu dogodka | Povrnitev celotne transakcije |
 | Prompt injection, napačen JSON, timeout ali kvota | Omejen izhod, ustrezna napaka in ročni nadomestni tok |
 
-Agentova zanka, Groq adapter in spletna potrditev so v PR #37. Usmerjeni testi z lažnim modelom preverjajo obe branji, izbiro kandidata, napačno orodje, nepravilno izbiro, zaključen Ticket, nepopolno stran, timeout in zavrnitev predloga brez pisanja. Potrditveni handler, preverjanje pravic in transakcije v testni bazi še niso del te veje; Luka jih pripravlja po Issue #38. Živi preizkus z dejanskim modelom izvedemo po integraciji obeh poti.
+Agentova zanka, Groq adapter, spletna potrditev, zaščitena handlerja in API testi so združeni v `main`. Usmerjeni testi z lažnim modelom preverjajo obe branji, izbiro kandidata, napačno orodje, nepravilno izbiro, zaključen Ticket, nepopolno stran, timeout in zavrnitev predloga brez pisanja. V skupnem lokalnem predogledu je bila preverjena tudi transakcijska potrditev na PostgreSQL: pred klikom ni zapisa, po kliku nastaneta ena dodelitev in en dogodek ASSIGNED. Trije živi lokalni poteki z modelom `qwen/qwen3.8-27b` so uspeli. Na javnem API-ju je 29. decembra 2026 uspel predlog brez pisanja, izrecna potrditev z enim dogodkom, zavrnitev ponovitve s 409 in zaključek namenske prijave. Javni spletni vmesnik je prikazal predlog in zavrnitev.
 
 ## Poznejše nadgradnje
 

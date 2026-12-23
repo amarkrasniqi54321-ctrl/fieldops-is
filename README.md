@@ -1,6 +1,8 @@
-# FieldOps – upravljanje vzdrževanja opreme s podporo AI
+# FieldOps – upravljanje vzdrževanja opreme
 
 FieldOps razvijamo pri predmetu **Informacijski sistemi, UL FRI, 2026/27**. V manjši delavnici ali laboratoriju želimo povezati prijavo okvare, dodelitev tehnikov in zgodovino obravnave.
+
+Spletna aplikacija in API: <https://fieldops-is.onrender.com>. Stanje javne različice in zadnja preverjanja so v [stanju razvoja](docs/development-status.md); koda v odprtih PR-jih še ni samodejno del javne različice.
 
 Repozitorij: <https://github.com/is-fri-2026/fieldops-is>.
 
@@ -13,23 +15,21 @@ Repozitorij: <https://github.com/is-fri-2026/fieldops-is>.
 
 Cilj delitve je 50 : 50 po vloženem delu, ne po številu datotek ali zgodb. Oba sodelujeva pri arhitekturi, integraciji, dokumentaciji, pregledovanju kode in zagovoru. Ob tedenskem pregledu primerjava obremenitev in po potrebi prerazporediva naloge.
 
-## Spletni vmesnik in vmesna integracija
+## Kaj aplikacija omogoča
 
-Veja `midterm` povezuje spletni vmesnik z izvedenim API. Privzeto uporablja pravi API na istem izvoru. Lokalni `.env` potrebuje podatkovno bazo, JWT ključ in seed gesla, kot je opisano spodaj. Za ločene Playwright teste se mock vklopi z `NEXT_PUBLIC_USE_MOCK_API=true`; aplikacija v tem načinu pokaže demo računa. V pravem načinu se prijavimo s seed računom, na primer `admin@fieldops.test` ali `tehnik1@fieldops.test`, in geslom, nastavljenim v `.env`. Seje so trenutno v pomnilniku zavihka; po osvežitvi strani se je treba prijaviti znova.
+- Skrbnik upravlja opremo in dodeljuje tehnike. Tehnik prijavi okvaro, uredi svojo odprto prijavo in kot dodeljeni tehnik spremeni status **Odprta → V delu → Zaključena**. Vsaka sprememba ima dogodek v zgodovini.
+- Splet uporablja isti REST API kot Android aplikacija. Na spletu je JWT v pomnilniku zavihka; Android ga hrani v Expo SecureStore in po ponovnem zagonu preveri z `/api/auth/me`.
+- Android prikaže opremo in dovoljene prijave, podpira prijavo ter urejanje okvare in prebere QR z UUID opreme. Ob nedosegljivem API-ju pokaže napako; negotovega pisanja ne ponovi samodejno.
+- Predlog za naslov, kategorijo in prioriteto prijave pripravi strežniški Groq adapter. Uporabnik predlog pregleda, spremeni ali zavrže; predlog sam ne ustvari prijave.
+- Agent skrbniku predlaga tehnika z branjem prijave in obremenitve prek istega API-ja. Zapis dodelitve sproži šele ločena uporabnikova potrditev; strežnik ponovno preveri pravice in stanje.
 
-`npm run test:e2e` zažene odjemalske scenarije z mockom. `npm run validate` zahteva testno PostgreSQL bazo. Končna lokalna integracija je uspešno izvedla 52 testov s PostgreSQL in produkcijski build. Ločen Playwright smoke test v Microsoft Edge je brez mockov prek lokalnega Docker Compose okolja preveril obe vlogi in celoten tok M1–M7.
-
-## Stanje integracije za vmesni zagovor
-
-Profesor je predlog odobril v [PR #12](https://github.com/is-fri-2026/fieldops-is/pull/12); nadaljnje usmeritve so v [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14). Predlog je združen in označen s tagom `proposal`. Phase 1–8 izvajajo temelj, petentitetni model, avtentikacijo, Asset in Ticket API, dodeljevanje, prehode statusov, zgodovino ter povezane integracijske teste. Phase 9 je dodal produkcijski Docker image in nadzorovan CD. V Phase 10 smo povezali Neon in Render, izvedli migracijo ter demo inicializacijo in javni backend preverili na <https://fieldops-is.onrender.com>. Veja `midterm` dodaja uporabniški vmesnik in odjavo ter je lokalno preverjena za M1–M7; Android, QR, LLM in agent še niso implementirani.
-
-Najprej izvedemo osnovne uporabniške zgodbe **M1–M7**. Oblak in CI/CD pripravimo v **7. tednu**, vmesni zagovor s celotnim jedrom v **8. tednu**, Android in QR v **9.**, LLM v **10.**, agent in integracijske teste v **11.**, končno preverjanje in zagovor pa v **12. tednu**. Podrobnosti so v [načrtu](docs/proposal.md).
+Podrobnosti in omejitve so v [OpenAPI](docs/api/openapi.yaml), [opisu mobilnega odjemalca](mobile/README.md), [predlogu prijave](docs/llm-ticket-suggestions.md) in [opisu agenta](docs/agent.md). Pri razvoju je pravi API privzet; `NEXT_PUBLIC_USE_MOCK_API=true` se uporablja samo v izoliranih odjemalskih testih. Dejanska objava novih funkcij je razvidna iz [stanja razvoja](docs/development-status.md).
 
 ## Lokalni zagon
 
-Potrebujemo Node.js 22, npm 10 in delujoča Docker Engine ter Docker Compose. Po kloniranju izvedemo:
+Potrebujemo Node.js 22, npm 10 ter Docker Engine in Docker Compose. Najprej kopiramo `.env.example` v prezrto `.env` in `.env.test.example` v `.env.test`. V `.env` nastavimo `JWT_SIGNING_KEY` in tri različna lokalna seed gesla z najmanj 12 znaki. Ključ lahko ustvarimo z `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. Ključ Groq potrebujemo samo za živi funkciji AI; ostane na strežniku. Nato izvedemo:
 
-```bash
+```powershell
 npm ci
 docker compose up -d --wait postgres-dev postgres-test
 npm run prisma:generate
@@ -38,23 +38,13 @@ npm run db:seed
 npm run dev
 ```
 
-Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` pa na 5433. `.env.example` kopiramo v prezrto `.env`, vpišemo tri različna lokalna seed gesla z najmanj 12 znaki ter ustvarimo 32-bajtni ključ `JWT_SIGNING_KEY` z `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64url'))"`. `AUTH_TRUST_PROXY_HOPS=0` ohrani varno skupno prijavno omejitev. Javni preizkus je potrdil, da spreminjanje odjemalčevega `X-Forwarded-For` omejitve ne obide; brez neodvisno dokumentirane Render ingress verige ne zaupamo nobenemu posredovanemu naslovu. Seed sprejme samo lokalni `fieldops_dev`, ob ponovitvi pa obstoječih fiksnih demo zapisov ali gesel ne prepisuje. Dosegljivost aplikacije in baze preverimo na <http://localhost:3000/health>.
+Razvojna baza `fieldops_dev` je na vratih 5432, testna `fieldops_test` na 5433. Seed deluje samo na lokalni razvojni bazi in ob ponovitvi ne prepiše obstoječih demo računov. `AUTH_TRUST_PROXY_HOPS=0` ohrani varno skupno prijavno omejitev. Aplikacija je dosegljiva na <http://localhost:3000>, stanje baze pa na <http://localhost:3000/health>.
 
-V PowerShellu lahko razvojno okolje pripravimo tako:
-
-```powershell
-Copy-Item .env.example .env
-Copy-Item .env.test.example .env.test
-docker compose up -d --wait postgres-dev postgres-test
-npm run prisma:generate
-npx --no-install prisma migrate deploy
-npm run db:seed
-npm run dev
-```
+Za Android glej [navodila v `mobile/`](mobile/README.md). Privzeto uporablja javni API; za lokalni API nastavi `EXPO_PUBLIC_API_BASE_URL` v prezrti `mobile/.env.local`.
 
 Vsebnike po delu varno ustavimo z `docker compose down`. Ukaz namenoma ne uporablja `-v`, zato razvojni podatki ostanejo v lokalnih volumnih.
 
-Za ponovljiv vmesni zagon celotnega lokalnega sklada uporabimo `docker compose up --build`: Compose zažene obe bazi, na prazni razvojni bazi izvede migracije in nato zažene zdrav aplikacijski vsebnik. Demo seed, izolirani brskalniški preizkus in varno čiščenje so opisani v [navodilih za vmesni zagovor](docs/midterm-defense.md).
+Za zagon celotnega lokalnega sklada uporabimo `docker compose up --build`: Compose zažene bazi, izvede migracije in zažene aplikacijo. Demo seed in varno čiščenje so opisani v [navodilih za vmesni zagovor](docs/midterm-defense.md).
 
 ## Produkcijski Docker image
 
@@ -94,7 +84,7 @@ git diff --check
 
 Validacija preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint ter enotske in integracijske teste. [CI](.github/workflows/ci.yml) uporablja ločeno PostgreSQL 17 storitev ter ob vsakem PR in spremembi `main` ponovi validacijo, produkcijski build, Docker build in HTTP smoke test vsebnika.
 
-## Načrtovana arhitektura
+## Arhitektura
 
 ```mermaid
 flowchart LR
@@ -106,15 +96,15 @@ flowchart LR
     Agent --> LLM
 ```
 
-Splet in API načrtujemo kot en proces v vsebniku na Render Free, podatkovno bazo na Neon Free, funkciji LLM in agenta pa prek Groq Free. Cilj je 0 EUR znotraj objavljenih kvot; sprejmemo hladni zagon in omejitve porabe. Odločitev, posledice in način dostave so v [ADR 0001](docs/decisions/0001-stack.md) in [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
+Splet in API tečeta kot en proces v vsebniku na Render Free, podatkovna baza je Neon PostgreSQL. Strežniška adapterja za predlog in agenta uporabljata Groq; ključ ni v spletni ali mobilni aplikaciji. Cilj 0 EUR velja znotraj objavljenih kvot. Odločitev in omejitve so v [ADR 0001](docs/decisions/0001-stack.md) ter [preverbi brezplačne izvedbe](docs/free-tier-feasibility.md).
 
 Ciljne glavne različice so Node.js 22 LTS, Next.js 16, React 19, TypeScript 5, PostgreSQL 17, Prisma 6, Zod 4 ter Expo SDK 54 z združljivim React Native. Točne nameščene različice spletnega temelja so zaklenjene v `package-lock.json`.
 
-## Konfiguracija, zagon in namestitev
+## Konfiguracija in API
 
-Izvedene strežniške spremenljivke so `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`; lokalni seed uporablja še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`. Za S2 sta načrtovani `GROQ_API_KEY` in `GROQ_MODEL`; načrtovana sta tudi `APP_ORIGIN` in `API_BASE_URL`. Skrivnosti ostanejo v prezrtem lokalnem ali strežniškem okolju.
+Strežnik uporablja `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRUST_PROXY_HOPS`. Lokalni seed potrebuje še `SEED_ADMIN_PASSWORD`, `SEED_TECH1_PASSWORD` in `SEED_TECH2_PASSWORD`; funkciji AI uporabljata strežniška `GROQ_API_KEY` in `GROQ_MODEL`. `.env.example` navaja lokalne nastavitve brez skrivnosti. Nobenega gesla, JWT ali Groq ključa ne zapisujemo v repozitorij, spletni paket ali Android aplikacijo.
 
-Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabnika so nameščeni tudi v javnem okolju. `POST /api/auth/login` sprejme največ 16 KiB JSON in omeji prijavo na pet poskusov na minuto; brez dokumentirane proxy verige uporablja varno skupno omejitev. `GET /api/auth/me` preveri podpis, veljavnost, trenutno vlogo in aktivnost računa. Strežniški `/api/assets` ter `/api/assets/{assetId}` izvajata Asset CRUD; obe vlogi bereta, piše samo `admin`. `/api/tickets` in `/api/tickets/{ticketId}` izvajata Ticket CRUD in pravila vidnosti. Admin lahko z `GET /api/technicians` pridobi aktivne tehnike z obremenitvijo ter jih z `POST /api/tickets/{ticketId}/assignments` dodeli prijavi s statusom `OPEN` ali `IN_PROGRESS`. Dodeljeni tehnik lahko prek `POST /api/tickets/{ticketId}/status-changes` izvede le `OPEN` → `IN_PROGRESS` → `RESOLVED`, dovoljeni uporabniki pa prek `GET /api/tickets/{ticketId}/events` berejo kronološko zgodovino. Dodelitve, prehodi in pripadajoči dogodki se zapisujejo transakcijsko; podvojene dodelitve in neveljavni prehodi so zavrnjeni. Spletni vmesnik za te poteke je pripravljen na integracijski veji. Produkcijski Docker image je nameščen na Render, aplikacija uporablja Neon prek združene povezave, CD pa migracije izvaja prek neposredne povezave pred sprožitvijo namestitve.
+`POST /api/auth/login` in `GET /api/auth/me` izvajata prijavo in preverjanje aktualne vloge. Asset in Ticket imata REST CRUD; skrbnik dodeli tehnika, dodeljeni tehnik pa izvede statusna prehoda. Dodelitev, prehod in pripadajoči dogodek so transakcijski. `POST /api/ai/ticket-suggestions` vrne preverjen predlog brez zapisa prijave. `POST /api/agent/assignment-recommendations` vrne priporočilo brez zapisa, `POST /api/agent/assignment-confirmations` pa po izrecni potrditvi ponovno preveri pravice in opravi dodelitev. Celotna pogodba, statusi in omejitve so v [OpenAPI](docs/api/openapi.yaml).
 
 ## Dokumentacija
 
@@ -123,13 +113,17 @@ Model, migracija, seed obeh vlog ter strežniška prijava in preverjanje uporabn
 | [Predlog](docs/proposal.md) | Problem, pravice, zgodbe, pogoji za sprejem, tedenski načrt in tveganja |
 | [Podatkovni model](docs/data-model.md) | Pet entitet, ER, omejitve in transakcijska pravila |
 | [Arhitektura](docs/architecture.md) | Plasti, varnost, oblak in CI/CD |
+| [Končni zagovor](docs/final-defense.md) | Prikaz, preverbe pred oddajo in vprašanja |
 | [ADR 0001](docs/decisions/0001-stack.md) | Utemeljitev sklada, dve alternativi in posledice |
-| [ADR 0002](docs/decisions/0002-auth.md) | Predlagana odločitev za avtentikacijo in avtorizacijo |
-| [ADR 0003](docs/decisions/0003-deployment.md) | Predlagani način Docker dostave, migracij in aktivacije CD |
+| [ADR 0002](docs/decisions/0002-auth.md) | Avtentikacija in avtorizacija; status odločitve je zapisan v ADR |
+| [ADR 0003](docs/decisions/0003-deployment.md) | Docker, migracije in CD; status odločitve je zapisan v ADR |
+| [ADR 0004](docs/decisions/0004-mobile-client.md) | Mobilni odjemalec, shramba žetona in QR |
 | [Brezplačna izvedba](docs/free-tier-feasibility.md) | Preverjene kvote in omejitve potrjenih ponudnikov |
-| [OpenAPI](docs/api/openapi.yaml) | Načrtovana pogodba REST API |
+| [OpenAPI](docs/api/openapi.yaml) | Pogodba REST API |
+| [Predlog prijave](docs/llm-ticket-suggestions.md) | Strukturiran izhod, varovala in preverjanje S2 |
 | [Agent](docs/agent.md) | Orodja, izrecna potrditev in evalvacija |
-| [Testni načrt](api-tests/README.md) | Načrtovane integracije API in testi AI |
+| [Testni načrt](api-tests/README.md) | API in odjemalski preizkusi |
 | [Dnevnik uporabe AI](docs/ai-usage-log.md) | Evidenca uporabe in pregleda rezultatov |
 | [Preverba predloga](docs/proposal-verification.md) | Pokritost zahtev in stanje preverjanj |
-| [Stanje razvoja](docs/development-status.md) | Izvedene Phase 1–10, lastništvo ter naslednji koraki |
+| [Stanje razvoja](docs/development-status.md) | Zadnji rezultati, odprti PR-ji in omejitve |
+| [Končni zagovor](docs/final-defense.md) | Prikaz, preverba objave in razlaga spremembe v živo |

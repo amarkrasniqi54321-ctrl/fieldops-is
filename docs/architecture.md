@@ -1,6 +1,6 @@
 # Arhitektura FieldOps
 
-Izvedeni temelj uporablja en spletni/API proces in eno bazo; Android in agent bosta uporabljala isto pogodbo in pravila. Strežniški del izvaja zdravstveni pregled, prijavo, opremo, prijave, dodelitve, statusne prehode in zgodovino. Produkcijski Docker image je lokalno preverjen, zunanja namestitev pa še ni konfigurirana. Alternative sklada so v [ADR 0001](decisions/0001-stack.md), odločitev o prijavi v predlaganem [ADR 0002](decisions/0002-auth.md), način dostave pa v predlaganem [ADR 0003](decisions/0003-deployment.md).
+FieldOps uporablja en spletni/API proces in PostgreSQL bazo. Android in agent uporabljata isti REST API in strežniška pravila. Render in Neon gostita javno različico; katera funkcionalnost je v njej dejansko objavljena, je zapisano v [stanju razvoja](development-status.md). Alternative sklada so v [ADR 0001](decisions/0001-stack.md), odločitev o prijavi v [ADR 0002](decisions/0002-auth.md), dostava pa v [ADR 0003](decisions/0003-deployment.md).
 
 ```mermaid
 flowchart LR
@@ -64,11 +64,9 @@ Model nima admin ključa, SQL ali poljubnih URL-jev. Obremenitev je število dod
 
 ## Kakovost in CI
 
-CI na `pull_request` in push v `main` uporablja lockfile in `npm ci`. Preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint, 35 enotskih in integracijskih testov, produkcijski Next.js build ter Docker build. Nato v vsebniku proti ločeni testni PostgreSQL preveri `/health`, dejansko Argon2id prijavo in `/api/auth/me`.
+CI na `pull_request` in push v `main` uporablja lockfile in `npm ci`. Preveri OpenAPI, Mermaid diagrame, lokalne povezave, TypeScript, ESLint, enotske in integracijske teste, produkcijski Next.js build ter Docker build. Mobilni del posebej izvede `npm ci`, preverbo tipov in teste. Vsebnik proti ločeni testni PostgreSQL preveri `/health`, dejansko Argon2id prijavo in `/api/auth/me`. Točno število testov in zadnji rezultat sta v [stanju razvoja](development-status.md).
 
-Do vmesnega zagovora v **8. tednu**: typecheck, lint, Next build, poslovni enotski testi in najmanj tri API integracije na ločenem PostgreSQL v CI: (1) login + 401/403, (2) Asset CRUD + 409 enoličnost/izbris, (3) Ticket → Assignment → oba statusa → dogodki, tudi 403/409. Dodatno dostop, rollback ob napaki dogodka in sočasna podvojena dodelitev oziroma prehod. Seed za test ne teče samodejno v produkciji.
-
-Android v **9.**, LLM v **10.**, agent v **11.** in končno preverjanje v **12. tednu**: Android prek nameščenega API, mock LLM (veljaven/neveljaven JSON/timeout), agentova orodna zanka, zavrnitev in podvojena potrditev, prompt injection in javni smoke testi. Živi LLM preizkus bo ročen z anonimiziranim opisom; ni predpogoj CI.
+Vmesni zagovor je preveril M1–M7 z lokalno PostgreSQL bazo in API-jem. Android, LLM predlog in agent s potrditvijo so združeni v `main`. Živi klici Groq niso del CI; produkcijski preizkus S2 in S3 na objavljeni aplikaciji je zabeležen v [stanju razvoja](development-status.md).
 
 ## Nameščena dostava – Phase 10
 
@@ -89,7 +87,7 @@ CD workflow se sproži iz uspešnega CI za `main` ali ročno in dodatno preveri 
 
 `GET /health` kratko preveri bazo in vrne 200/503 brez internosti. Dnevniki imajo correlationId, operacijo, status in trajanje; brez gesel, JWT, ključev ali celotnih opisov. Agent beleži dovoljena imena orodij in izide, ne promptov. TicketEvent je domenska zgodovina, log ni njena zamenjava.
 
-Skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT in Render deployment hook) so v Render oziroma GitHub secrets in niso del repozitorija. `GROQ_API_KEY` še ni konfiguriran. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md).
+Skrivnosti (`DATABASE_URL`, `DIRECT_URL`, ključ JWT in Render deployment hook) so v Render oziroma GitHub secrets in niso del repozitorija. Groq ključ je samo v zasebnem strežniškem okolju; javni S2 in S3 preizkus je 29. decembra 2026 uspel, ne da bi razkril vrednost ključa. Mobilni API URL je javna konfiguracija. Cilj je 0 EUR znotraj kvot potrjenega sklada Render + Neon + Groq; omejitve so v [preverbi izvedljivosti](free-tier-feasibility.md).
 
 ## Odgovornosti in poznejša zaščita
 

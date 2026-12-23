@@ -97,3 +97,15 @@ Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudn
 |---|---|---|---|
 | Luka Sveti (@luka1222424) | ChatGPT, git, Vitest in lokalni PostgreSQL 17 | Pregled odvisnosti odprtih PR-jev, priprava obeh S3 REST handlerjev, ponovna uporaba JWT in transakcije dodelitve, integracijski testi po Issue #38. | Deset novih testov z lažnim ponudnikom; celotni lokalni validator 108 uspešnih, 1 preskočen. Brez živega Groqa, produkcijskih sprememb ali trditve o človeški odobritvi. |
 | Luka Sveti (@luka1222424) | ChatGPT, git, Vitest in izolirani lokalni PostgreSQL 17 | Uskladiti PR #39 z novim Amarjevim commitom `be66182`, ohraniti zapise obeh članov in ponoviti skupno validacijo; ločeno preveriti `1dc8cdc`. | 111 uspešnih testov, 2 živa evala preskočena; produkcijski build in vseh 10 S3 API testov uspešni. Android 22 uspešnih, 2 preskočena. Živi Groq dokazi so Amarjevi; nova človeška odobritev ali produkcijska objava nista bili izvedeni. |
+
+## Priprava dokumentacije, 24. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, GitHub CLI in lokalni validator | Posodobiti zastarele opise README, arhitekture, S2 in S3 ter pripraviti scenarij končnega zagovora. | Besedilo je primerjano z odprtimi PR-ji, OpenAPI in rezultati lokalnega skupnega predogleda. Spremembe so samo v ločeni lokalni veji; združitev, produkcijska objava in končna regresija še niso izvedene. |
+
+## Produkcijska regresija in končna dokumentacija, 29. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Node.js fetch, Playwright, GitHub CLI | Preveriti javna S2 in S3 toka po Lukovi nastavitvi Groq/Render ter uskladiti dokumentacijo in scenarij zagovora. | S2 in S3 HTTP 200; predlog S3 brez pisanja, potrditev ustvari eno dodelitev in dogodek, ponovitev vrne 409. Spletni S2 in prikaz/zavrnitev S3 sta uspela. Ročni Androidov prikaz po zadnji objavi ni ponovljen; ključev, gesel in JWT ni v zapisih. |
