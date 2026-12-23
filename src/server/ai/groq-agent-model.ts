@@ -23,6 +23,17 @@ export function createGroqAgentModel(options: {
   if (!options.apiKey || !options.model) throw new Error("Groq konfiguracija manjka.");
   const fetcher = options.fetcher ?? fetch;
   return async (messages: AgentMessage[], signal: AbortSignal): Promise<AgentReply> => {
+    const namesByCallId = new Map<string, string>();
+    const completed = new Set<string>();
+    for (const message of messages) {
+      if (message.role === "assistant") {
+        for (const call of message.toolCalls ?? []) namesByCallId.set(call.id, call.name);
+      } else if (message.role === "tool" && message.toolCallId) {
+        const name = namesByCallId.get(message.toolCallId);
+        if (name) completed.add(name);
+      }
+    }
+    const finalOnly = completed.has("getTicket") && completed.has("listTechnicians");
     const response = await fetcher("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${options.apiKey}`, "Content-Type": "application/json" },
@@ -30,9 +41,10 @@ export function createGroqAgentModel(options: {
         model: options.model,
         temperature: 0,
         max_completion_tokens: 600,
-        tool_choice: "auto",
+        tool_choice: finalOnly ? "none" : "auto",
         parallel_tool_calls: false,
         tools: agentTools,
+        ...(finalOnly ? { response_format: { type: "json_object" } } : {}),
         messages: messages.map((message) => message.role === "assistant" && message.toolCalls
           ? { role: "assistant", content: null, tool_calls: message.toolCalls.map((call) => ({
             id: call.id, type: "function", function: { name: call.name, arguments: call.arguments },

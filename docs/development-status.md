@@ -1,5 +1,9 @@
 # Stanje razvoja FieldOps
 
+## Živi lokalni preizkus S3 (23. december 2026)
+
+V izoliranem predogledu sta bila združena Lukov osnutek PR #39 (`84a7664`) in Amarjev popravek PR #37 (`790d9e6`), brez spremembe produkcije ali obeh PR-jev. Prvi živi klic izbranega modela `qwen/qwen3.8-27b` je vrnil Markdown namesto čistega JSON, zato je priporočilo pravilno končalo s 503 brez zapisa. Amarjev Groq adapter zdaj po obeh uspešnih branjih onemogoči nadaljnje orodne klice in zahteva JSON način; strežnik še vedno preveri shemo in kandidata. Živi potek z Qwen je nato trikrat uspel proti lokalni bazi `fieldops_test`: pred potrditvijo ni bilo dodelitve ali dogodka, po potrditvi je nastal natanko en par in en dogodek ASSIGNED. Enkrat je uspel tudi diagnostični preizkus z `openai/gpt-oss-120b`. Dodan je izrecno vklopljen sintetični eval test; v CI ostaja preskočen. Deset Lukovih API testov v istem lokalnem predogledu je uspešnih. PR #39 še ne vsebuje novega adapterja, zato bo po posodobitvi potreben skupni ponovni pregled in CI.
+
 ## Dodaten popravek PR #37 (23. december 2026)
 
 Po Lukovem pregledu agent vrne 409 takoj, ko obe bralni orodji potrdita, da ni primernega tehnika. Izid ni več odvisen od tega, ali model nato vrne veljaven zaključni JSON. Dodana sta testa za prazen seznam in za vse že dodeljene tehnike v obrnjenem vrstnem redu orodij; 13 usmerjenih testov, TypeScript in ESLint so uspešni. Lukov S3 backend je v ločenem osnutku PR #39 in še ni združen; integracijski Groq preizkus ostaja naslednji korak.
