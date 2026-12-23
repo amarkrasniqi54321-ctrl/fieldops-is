@@ -1,5 +1,9 @@
 # Stanje razvoja FieldOps
 
+## Dodaten popravek PR #32 (23. december 2026)
+
+Po Lukovem ponovnem pregledu je mobilna odjava dobila trajno oznako nedokončanega brisanja žetona. Ob zagonu aplikacija stare seje ne obnovi, dokler oznake in žetona ne odstrani; pri napaki SecureStore ponudi ponovni poskus odjave. Regresijski testi vključujejo ponovni zagon po neuspelem brisanju ter nadaljnjo napako brisanja. Lokalno so uspešni TypeScript in 22 testov; 2 živa testa ostajata privzeto preskočena. Ponovni ročni preizkus tega robnega primera v emulatorju še ni izveden.
+
 ## Mobilni popravki po drugem pregledu (18. december 2026)
 
 Na odprtem PR #32 commit `40a64ac` ohrani zaklep aktivne pisalne zahteve tudi po odhodu z obrazca. Osvežitev seznama ali prijave pred zaključkom zahteve je blokirana, zato prehiter GET ne odklene ponovne oddaje. Odgovor 5xx pri pisanju šteje kot negotov izid. Če SecureStore ne more odstraniti žetona, prijava ostane blokirana in zaslon ponudi ponovni poskus odjave. Mobilni TypeScript in 19 lokalnih testov so uspešni; 2 živa testa sta privzeto preskočena. [CI za commit `40a64ac`](https://github.com/is-fri-2026/fieldops-is/actions/runs/50178727807) je zelen, vključno z mobilnim jobom, PostgreSQL, buildom in Docker smoke testom. Ročnega preizkusa novih tekmovalnih primerov v emulatorju še ni bilo; Luka mora pregledati popravke pred združitvijo.

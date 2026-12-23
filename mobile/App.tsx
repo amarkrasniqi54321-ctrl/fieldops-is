@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { ApiError, Asset, FieldOpsApi, qrAssetId, Technician, Ticket, User } from './src/api';
-import { session } from './src/session';
+import { session, SessionRecoveryError } from './src/session';
 import { currentResult, RequestGeneration, ScanLock, WriteLock } from './src/request-generation';
 
 const c = { green: '#123d2e', accent: '#206d51', pale: '#eaf3ed', ink: '#1b2923', muted: '#64746b', line: '#dce6df', white: '#fff', red: '#a53b32' };
@@ -114,6 +114,8 @@ function MobileApp() {
             clearWorkspace(); setToken(null); setUser(null); setLogoutPending(!cleared);
             setError(cleared ? 'Prijava je potekla. Prijavi se znova.' : 'Žetona ni bilo mogoče odstraniti. Poskusi odjavo znova.');
           }
+        } else if (reason instanceof SessionRecoveryError) {
+          clearWorkspace(); setToken(null); setUser(null); setLogoutPending(true); setError(reason.message);
         } else setError(reason instanceof Error ? reason.message : 'Prišlo je do napake. Poskusi znova.');
       } finally { if (active && sessionGeneration.current.isCurrent(generation)) setBooting(false); }
     })();
