@@ -1,7 +1,9 @@
 import type { FieldOpsClient } from "./client";
+import { z } from "zod";
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -14,11 +16,18 @@ import type {
   TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketSuggestion,
   TicketUpdate,
   Technician,
 } from "./types";
 
 type FetchImplementation = typeof fetch;
+
+const suggestionSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
+  category: z.enum(["MECHANICAL", "ELECTRICAL", "SOFTWARE", "OTHER"]),
+}).strict();
 
 const trimTrailingSlash = (value: string) => value.replace(/\/$/, "");
 
@@ -98,6 +107,16 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<Ticket>("/api/tickets", { method: "POST", body: JSON.stringify(input) });
   }
 
+  async suggestTicket(description: string): Promise<TicketSuggestion> {
+    const response = await this.request<unknown>("/api/ai/ticket-suggestions", {
+      method: "POST",
+      body: JSON.stringify({ description }),
+    });
+    const result = suggestionSchema.safeParse(response);
+    if (!result.success) throw new Error("Predlog ni veljaven. Prijavo lahko izpolniš ročno.");
+    return result.data;
+  }
+
   getTicket(ticketId: string): Promise<Ticket> {
     return this.request<Ticket>(`/api/tickets/${encodeURIComponent(ticketId)}`);
   }
@@ -129,6 +148,18 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<Assignment>(`/api/tickets/${encodeURIComponent(ticketId)}/assignments`, {
       method: "POST",
       body: JSON.stringify(input),
+    });
+  }
+
+  recommendAssignment(ticketId: string): Promise<AssignmentRecommendation> {
+    return this.request<AssignmentRecommendation>("/api/agent/assignment-recommendations", {
+      method: "POST", body: JSON.stringify({ ticketId }),
+    });
+  }
+
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment> {
+    return this.request<Assignment>("/api/agent/assignment-confirmations", {
+      method: "POST", body: JSON.stringify({ ticketId, technicianId, confirmed: true }),
     });
   }
 

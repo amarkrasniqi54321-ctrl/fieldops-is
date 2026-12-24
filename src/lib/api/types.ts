@@ -41,6 +41,12 @@ export type TicketStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 export type Priority = "LOW" | "MEDIUM" | "HIGH";
 export type Category = "MECHANICAL" | "ELECTRICAL" | "SOFTWARE" | "OTHER";
 
+export interface TicketSuggestion {
+  title: string;
+  priority: Priority;
+  category: Category;
+}
+
 export interface Ticket {
   id: string;
   assetId: string;
@@ -79,6 +85,12 @@ export interface Technician {
 
 export interface AssignmentCreate {
   technicianId: string;
+}
+
+export interface AssignmentRecommendation {
+  ticketId: string;
+  technician: Technician;
+  reason: string;
 }
 
 export interface Assignment {

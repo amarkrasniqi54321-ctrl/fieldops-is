@@ -52,7 +52,7 @@ export default function NewTicketPage() {
       <Link className="back-link" href="/tickets">← Nazaj na prijave</Link>
       <PageHeading eyebrow="Nova okvara" title="Prijavi težavo" description="Izberi napravo in jasno opiši opaženo težavo." />
       <section className="panel entity-editor">
-        <TicketForm assets={assets} submitting={submitting} error={error} onCancel={() => router.push("/tickets")} onSubmit={submit} />
+        <TicketForm assets={assets} submitting={submitting} error={error} onCancel={() => router.push("/tickets")} onSubmit={submit} onSuggest={(description) => fieldOpsClient.suggestTicket(description)} />
       </section>
     </>
   );

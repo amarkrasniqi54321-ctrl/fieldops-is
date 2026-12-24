@@ -198,6 +198,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .assignment-form select { flex: 1; min-width: 0; }
 .assignment-form .form-error { margin-top: 8px; }
 .assignment-complete { margin-top: 14px; }
+.assignment-assistant { max-width: 620px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.assignment-assistant h3 { margin: 0 0 6px; font-size: 15px; }
+.assignment-assistant > .muted { margin: 0 0 14px; }
+.assignment-assistant > .notice { margin: 14px 0 0; }
+.assignment-assistant > .notice p { margin: 7px 0 14px; }
+.assignment-assistant .heading-action-cluster { justify-content: flex-start; }
+.assignment-assistant > .form-error { margin-top: 10px; }
 .timeline { display: grid; margin: 0; padding: 0; list-style: none; }
 .timeline li { position: relative; display: grid; grid-template-columns: 16px 1fr; gap: 10px; min-height: 58px; }
 .timeline li:not(:last-child)::before { content: ""; position: absolute; left: 5px; top: 14px; bottom: -3px; width: 1px; background: var(--line); }
@@ -379,6 +386,13 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .ticket-form .form-section-head { display: flex; align-items: flex-start; gap: 13px; margin: 0; }
 .ticket-form .form-section-head h2 { margin: 2px 0 0; font-size: 14px; }
 .ticket-form .form-section-head p { margin: 3px 0 0; color: #86918c; font-size: 10px; }
+.ticket-suggestion { display: grid; justify-items: start; gap: 12px; }
+.ticket-suggestion .form-error { margin: 0; }
+.ticket-suggestion-preview { width: 100%; padding: 18px; border: 1px solid #c7dfd1; border-radius: 10px; background: #f5faf7; }
+.ticket-suggestion-preview > strong { color: var(--green); font-size: 12px; }
+.ticket-suggestion-preview p { margin: 8px 0 4px; font-size: 14px; font-weight: 700; }
+.ticket-suggestion-preview > span { color: var(--muted); font-size: 12px; }
+.ticket-suggestion-controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .form-section-divider { margin-top: 4px !important; padding-top: 22px; border-top: 1px solid var(--line); }
 .priority-field { min-width: 0; margin: 0; padding: 0; border: 0; }
 .priority-field legend { margin-bottom: 8px; color: var(--ink); font-size: 12px; font-weight: 700; }

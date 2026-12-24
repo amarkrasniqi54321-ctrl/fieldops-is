@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import type { Asset, Category, Priority, Ticket } from "@/lib/api";
+import type { Asset, Category, Priority, Ticket, TicketSuggestion } from "@/lib/api";
+import { formatCategory, formatPriority } from "@/lib/format";
 
 const ticketSchema = z.object({
   assetId: z.string().uuid("Izberi napravo."),
@@ -27,9 +28,10 @@ interface TicketFormProps {
   error?: string | null;
   onCancel(): void;
   onSubmit(input: TicketFormValues): Promise<void>;
+  onSuggest?(description: string): Promise<TicketSuggestion>;
 }
 
-export function TicketForm({ assets, ticket, submitting, error, onCancel, onSubmit }: TicketFormProps) {
+export function TicketForm({ assets, ticket, submitting, error, onCancel, onSubmit, onSuggest }: TicketFormProps) {
   const [values, setValues] = useState<TicketFormValues>({
     assetId: ticket?.assetId ?? assets[0]?.id ?? "",
     title: ticket?.title ?? "",
@@ -38,10 +40,49 @@ export function TicketForm({ assets, ticket, submitting, error, onCancel, onSubm
     category: ticket?.category ?? "OTHER",
   });
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [suggestion, setSuggestion] = useState<TicketSuggestion | null>(null);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
+  const [suggesting, setSuggesting] = useState(false);
+  const suggestionRequest = useRef(0);
 
   const setValue = <K extends keyof TicketFormValues>(field: K, value: TicketFormValues[K]) => {
     setValues((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: "" }));
+    if (field === "description") {
+      suggestionRequest.current += 1;
+      setSuggestion(null);
+      setSuggestionError(null);
+    }
+  };
+
+  const handleSuggest = async () => {
+    if (!onSuggest || suggesting) return;
+    const description = values.description.trim();
+    if (description.length < 10 || description.length > 2000) {
+      setFieldErrors((current) => ({ ...current, description: "Opis mora imeti od 10 do 2000 znakov." }));
+      return;
+    }
+    const request = ++suggestionRequest.current;
+    setSuggesting(true);
+    setSuggestion(null);
+    setSuggestionError(null);
+    try {
+      const result = await onSuggest(description);
+      if (request === suggestionRequest.current) setSuggestion(result);
+    } catch {
+      if (request === suggestionRequest.current) {
+        setSuggestionError("Predloga trenutno ni mogoče pripraviti. Prijavo lahko izpolniš ročno.");
+      }
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const applySuggestion = () => {
+    if (!suggestion) return;
+    setValues((current) => ({ ...current, ...suggestion }));
+    setFieldErrors((current) => ({ ...current, title: "" }));
+    setSuggestion(null);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -89,6 +130,25 @@ export function TicketForm({ assets, ticket, submitting, error, onCancel, onSubm
         <textarea value={values.description} onChange={(event) => setValue("description", event.target.value)} maxLength={2000} rows={5} placeholder="Kaj se je zgodilo? Ali se težava ponavlja?" />
         {fieldErrors.description && <small className="field-error">{fieldErrors.description}</small>}
       </label>
+      {onSuggest && !ticket && (
+        <div className="ticket-suggestion form-span">
+          <button className="secondary-button" type="button" onClick={handleSuggest} disabled={suggesting || submitting || values.description.trim().length < 10}>
+            {suggesting ? "Pripravljam predlog …" : "Predlagaj naslov in oznake"}
+          </button>
+          {suggestionError && <p className="form-error" role="alert">{suggestionError}</p>}
+          {suggestion && (
+            <div className="ticket-suggestion-preview" aria-label="Predlog za pregled">
+              <strong>Predlog za pregled</strong>
+              <p>{suggestion.title}</p>
+              <span>{formatCategory(suggestion.category)} · {formatPriority(suggestion.priority)}</span>
+              <div className="ticket-suggestion-controls">
+                <button className="primary-button" type="button" onClick={applySuggestion} disabled={submitting}>Uporabi predlog</button>
+                <button className="secondary-button" type="button" onClick={() => setSuggestion(null)} disabled={submitting}>Zavrzi</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       <fieldset className="priority-field form-span">
         <legend>Prioriteta</legend>
         <div className="priority-options">

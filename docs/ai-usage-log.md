@@ -44,6 +44,7 @@
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Pripraviti strežniški adapter za predlog prijave, omejevalnik, enotske teste in eval primere za zgodbo S2. | Brez resničnega klica Groqa je bilo preverjenih 11 testov adapterja in en test omejevalnika; eval je privzeto preskočen. Za Lukov Route Handler je odprt Issue #33. Končni uporabniški tok še ni izveden. |
 | 2026-12-14 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalni testi | Dopolniti regresijo 15-sekundne omejitve med branjem odgovora in preveriti skladnost modela z dokumentacijo ponudnika. | Novi test je uspel; skupaj 13 lokalnih testov. Groqova dokumentacija navaja podporo modela `openai/gpt-oss-20b` za strogi JSON schema način. Živi eval brez zasebnega ključa ni bil izveden. |
 | 2026-12-18 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Groq in lokalni testi | Preveriti deset opisov z dejanskim ponudnikom in prilagoditi navodilo za prioriteto ter kategorijo. | Začetni `gpt-oss-20b` je dosegel 4/10, `gpt-oss-120b` 8/10 in nato 7/10; `qwen/qwen3.8-27b` je prestal eval in pri ponovitvi dosegel 10/10. Ključ je ostal v prezrti lokalni datoteki. Skupni uporabniški tok še ni ročno preverjen. |
+| 2026-12-18 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Playwright in lokalni API | Preveriti povezani tok S2 z izoliranim PostgreSQL, Lukovim handlerjem in dejanskim Groqom. | Prijava tehnika, predlog, pregled pred uporabo in nespremenjeno število prijav so uspeli; skrbnik je dobil 403. Ponovljeni hitri klic je vrnil 503, obrazec pa je ostal uporaben. Ključ in opisi niso bili zapisani v testni izpis. Človeški pregled zaslona še poteka. |
 
 | 2026-12-17 | Luka Sveti (@luka1222424) | ChatGPT, Git in lokalna razvojna orodja | Ponovno pregledati PR #32 in #34 ter implementirati Route Handler in PostgreSQL integracijske teste za Issue #33 na osnovi obstoječega commita adapterja. | Prebrana je bila dejanska koda in preverjeni zadnji CI teki Amarjevih PR-jev; lokalna validacija je na sveži PostgreSQL 17 izvedla 73 testov, en živi eval je bil preskočen, produkcijski build je uspel. To ni človeški pregled, nov GitHub CI, živ Groq eval ali dovoljenje za združitev. |
 | 2026-12-18 | Luka Sveti (@luka1222424) | Antigravity, Git in lokalna razvojna orodja | Uskladiti PR #36 z najnovejšim adapterjem iz PR #34 (`f22d366`), preveriti skupni tok s PR #35 (`c024e48`) in sprožiti CI brez združevanja PR-jev. | Veja je bila združena s `f22d366` brez prepisovanja zgodovine. Na združeni kopiji so uspeli OpenAPI, dokumentacija, TypeScript, ESLint, 43 testov brez baze (1 eval preskočen), produkcijski build in 16 Playwright Edge E2E testov z mock odjemalcem; PostgreSQL integracijske teste preverja GitHub CI. |
@@ -52,6 +53,36 @@ Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Da
 
 ## Preverjanje rezultatov
 
-Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja je izveden; celotni uporabniški tok s pravim API-jem in fizični Android preizkus nista izvedena. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
+Rezultate orodij preverimo z lokalno validacijo in GitHub CI ter zabeležimo dejanske izide v PR. Izvedeni so tehnični, podatkovni, auth, Asset, Ticket, dodelitveni, življenjski, zgodovinski in povezani rollback testi Phase 1–8, lokalni Docker smoke test Phase 9 ter javni backend smoke test Phase 10. Živi eval adapterja in lokalni spletni tok s pravim API-jem ter Groqom sta izvedena; fizični Android preizkus še ni izveden. Človeških potrditev in prispevkov ne pripisujemo brez dejanskega dokaza.
 
 Viri zahtev in rubrike so navedeni v [predlogu](proposal.md); uradni viri ponudnikov so v [preverbi brezplačnega sklada](free-tier-feasibility.md).
+
+## Razvoj S2, 14. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni testi in GitHub CLI | Priprava spletnega obrazca za pregled, uporabo ali zavrnitev LLM predloga ter HTTP odjemalca po obstoječem OpenAPI. | Sprememba je na ločeni veji iz PR #31. Preverjeni so zahtevki, validacija odgovora in stanja obrazca z lokalnimi testi. Strežniška pot in živ Groq klic še nista izvedena; ni trditve o pregledu drugega člana. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Preveriti ročni spletni potek, ko predlog ni na voljo. | V namiznem in mobilnem brskalniškem profilu je uporabnik po napaki predloga ročno oddal prijavo. Skupaj je uspelo 16 brskalniških scenarijev; živ Groq in strežniški handler ostajata nepreverjena. |
+
+## Preverjanje S2, 18. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni PostgreSQL, Playwright in Groq | Preveriti adapter, lokalni API in spletni pregled predloga na izolirani bazi. | Živi eval izbranega modela je uspel. Lokalni API je potrdil odgovor predloga, nespremenjeno število prijav in zavrnitev skrbnika s 403. Samodejni brskalniški potek je potrdil, da se naslov izpolni šele po uporabnikovi potrditvi. Amar je v vidnem brskalniku preveril predlog in prenos naslova, kategorije Električna ter prioritete Visoka. Prijave v tem ročnem koraku ni oddal. PR-ji ostajajo odprti; produkcijski Groq tok ni preverjen. |
+
+## Razvoj S3, 22. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in gradivo 11. tedna | Opisati dve bralni orodji, tri primere toka in pravilo izrecne potrditve v `docs/agent.md`. | Besedilo je primerjano z obstoječim OpenAPI in Issue #10; to samo po sebi ne dokazuje delujočega agenta. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex | Pripraviti omejeno agentovo zanko, Groq adapter, spletni predogled in potrditveni klik. | Usmerjeni testi z lažnim modelom in odjemalcem, TypeScript ter ESLint so uspešni. Strežniška handlerja, transakcijski potek S3 in živi model še zahtevajo integracijo in ločeno preverjanje. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Docker Desktop | Po namestitvi Dockerja ponoviti validacijo PR #37 proti lokalni testni bazi. | Lokalni PostgreSQL 17 v `fieldops_test` je zdrav; ena migracija je uspela. Celoten validator je vrnil 90 uspešnih testov in 1 preskočenega. To preverja obstoječo bazo in Amarjevo kodo z lažnim modelom; S3 handlerja in živi Groq tok še nista integrirana. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in lokalna razvojna orodja | Po Lukovem pregledu PR #37 vrniti 409 tudi, ko model po praznem ali izčrpanem seznamu tehnikov vrne neveljaven zaključek. | Preverba kandidata se izvede takoj po obeh branjih. Dva regresijska testa preverita oba vrstna reda orodij; 13 usmerjenih testov, TypeScript in ESLint so uspešni. Živi S3 tok še ni bil preverjen. |
+| Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, Groq in izolirani lokalni PostgreSQL | Preveriti dejanski model v skupnem S3 toku in odpraviti neveljaven zaključni format. | Qwen je sprva vrnil Markdown in varno 503 brez zapisa. Po spremembi adapterja so trije lokalni poteki priporočilo → izrecna potrditev uspeli z 0 zapisi pred potrditvijo ter po eno dodelitvijo in dogodkom po njej. Sintetični živi eval Amarjevega jedra in 10 Lukovih API testov v lokalnem predogledu so uspeli; ključ, JWT in gesla niso v repozitoriju. Produkcija ni bila spremenjena. |
+
+## Razvoj S3 API, 23. december 2026
+
+| Naročnik | Orodje | Uporaba | Preverba in omejitev |
+|---|---|---|---|
+| Luka Sveti (@luka1222424) | ChatGPT, git, Vitest in lokalni PostgreSQL 17 | Pregled odvisnosti odprtih PR-jev, priprava obeh S3 REST handlerjev, ponovna uporaba JWT in transakcije dodelitve, integracijski testi po Issue #38. | Deset novih testov z lažnim ponudnikom; celotni lokalni validator 108 uspešnih, 1 preskočen. Brez živega Groqa, produkcijskih sprememb ali trditve o človeški odobritvi. |
+| Luka Sveti (@luka1222424) | ChatGPT, git, Vitest in izolirani lokalni PostgreSQL 17 | Uskladiti PR #39 z novim Amarjevim commitom `be66182`, ohraniti zapise obeh članov in ponoviti skupno validacijo; ločeno preveriti `1dc8cdc`. | 111 uspešnih testov, 2 živa evala preskočena; produkcijski build in vseh 10 S3 API testov uspešni. Android 22 uspešnih, 2 preskočena. Živi Groq dokazi so Amarjevi; nova človeška odobritev ali produkcijska objava nista bili izvedeni. |
