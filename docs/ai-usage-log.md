@@ -1,4 +1,4 @@
-# Dnevnik uporabe UI
+# Dnevnik uporabe AI
 
 | Datum | Kdo je naročil | Orodje | Naročilo in dejanska uporaba | Obravnava rezultata |
 |---|---|---|---|---|
@@ -38,6 +38,8 @@
 | 2026-11-29 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex | Pregledati PR #26 glede razumljivosti kode in trditev v besedilu; popraviti prikaz napake pri nalaganju opreme ter odstraniti neutemeljeno trditev »100 %« na prijavni strani. | Spremenjena sta samo Amarjeva zaslona. TypeScript, ESLint in 16 odjemalskih testov so uspeli; polni brskalniški tok s pravo bazo ostaja za preizkus po objavi. Dnevnik uporabe AI ostaja nespremenjeno resničen. |
 
 | 2026-11-29 | Luka Sveti (@luka1222424) | Codex, Docker Compose, Playwright in GitHub CLI | Integrirati pripravljeni arhiv za vmesni zagovor, uskladiti odprta backend in spletna PR-ja ter preveriti M1–M7 v resničnem lokalnem okolju. | Codex je pripravljene datoteke prenesel brez ponovne generacije in obe zgodovini združil na ločeni veji `midterm`, ne v `main`. Svež izolirani Compose je razkril prekratek začetni healthcheck PostgreSQL in nepravilno vezavo brskalniškega `fetch`; popravljena sta bila samo ta konkretna problema, za `fetch` pa je dodan regresijski test. Migracija, seed, health, 52 testov, build, dejanski Edge tok M1–M7 in CI formalnega PR #29 so uspeli brez mockov. To ni človeški pregled, uspešen zagovor ali dovoljenje za merge formalnega PR-ja oziroma tag. |
+| 2026-11-30 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex in Playwright | Prilagoditi spletni vmesnik iz izvožene Figma Make kode. | Codex je prenesel postavitev in sloge v obstoječi Next.js frontend, ohranil API tokove in dodal branje vseh strani seznamov. Izvoženih vzorčnih podatkov in projektnih datotek ni kopiral. Uspeli so TypeScript, ESLint, build, 18 odjemalskih testov in 14 brskalniških tokov z mock odjemalcem. PostgreSQL testi brez lokalne baze niso izvedeni; novi UI še ni preverjen na javni namestitvi. |
+| 2026-12-01 | Amar Krasniqi (@amarkrasniqi54321-ctrl) | Codex, lokalni PostgreSQL in Playwright | Preveriti prenovljeni spletni vmesnik z Lukovim backendom in dejansko podatkovno bazo. | V lokalnem WSL je pripravljena razvojna in ločena testna baza. Uspelo je vseh 53 testov; brskalnik je brez mocka izvedel prijavo treh uporabnikov, ustvarjanje opreme in prijave, dodelitev, oba statusna prehoda ter prikaz časovnice. Javna namestitev prenovljenega UI še ni preverjena. |
 
 Ohranili smo prvotne zapise uporabe AI in dejanske prispevke v zgodovini Git. Datumi in obseg preteklih zapisov opisujejo takratno stanje; današnjo odobritev predloga izkazujeta PR #12 in Issue #14.
 

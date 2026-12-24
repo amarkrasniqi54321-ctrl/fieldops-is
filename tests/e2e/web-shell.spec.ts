@@ -4,24 +4,34 @@ test("demo uporabnik pregleda prijavo in njeno časovnico", async ({ page }, tes
   await page.goto("/login");
 
   await expect(page.getByRole("heading", { name: "Prijava v FieldOps" })).toBeVisible();
+  await page.screenshot({ path: `artifacts/fieldops-login-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: /Skrbnik/ }).click();
+  await page.getByRole("button", { name: "Prikaži geslo" }).click();
+  await expect(page.getByLabel("Geslo", { exact: true })).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Skrij geslo" }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
 
-  await expect(page).toHaveURL(/\/dashboard$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Pozdravljen");
+  await expect(page).toHaveURL(/\/dashboard$/, { timeout: 15_000 });
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dobro jutro");
+  await expect(page.getByRole("heading", { name: "Zahteva pozornost" })).toBeVisible();
+  await expect(page.getByText("Krmilnik ne zazna ničelne točke").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: `artifacts/fieldops-dashboard-${testInfo.project.name}.png`, fullPage: true });
 
   await page.getByRole("link", { name: "Prijave", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Prijave okvar" })).toBeVisible();
+  await page.screenshot({ path: `artifacts/fieldops-tickets-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("link", { name: /Močne vibracije pri visokih obratih/ }).click();
 
   await expect(page.getByRole("heading", { name: "Močne vibracije pri visokih obratih" })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Časovnica/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 });
 
 test("napačno geslo prikaže razumljivo napako", async ({ page }) => {
   await page.goto("/login");
-  await page.getByLabel("Geslo").fill("napacno");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
+  await page.getByLabel("Geslo", { exact: true }).fill("napacno");
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
 
   await expect(page.getByText("Napačen e-poštni naslov ali geslo.")).toBeVisible();
@@ -58,6 +68,7 @@ test("skrbnik lokalno doda, uredi in izbriše napravo", async ({ page }, testInf
 
 test("tehnik ne vidi skrbniških kontrol opreme", async ({ page }) => {
   await page.goto("/login");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
   await page.getByRole("link", { name: "Oprema", exact: true }).click();
 
@@ -70,6 +81,7 @@ test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, te
   const title = `E2E okvara ${testInfo.project.name}`;
   const updatedTitle = `${title} posodobljena`;
   await page.goto("/login");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
   await page.getByRole("link", { name: "Prijave", exact: true }).click();
   await page.getByRole("link", { name: "+ Nova prijava" }).click();
@@ -78,7 +90,7 @@ test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, te
   await expect(page.getByText("Naslov mora imeti vsaj 3 znake.")).toBeVisible();
   await page.getByLabel("Naslov").fill(title);
   await page.getByLabel("Opis težave").fill("Naprava se med delovanjem nepričakovano ustavi.");
-  await page.getByLabel("Prioriteta").selectOption("HIGH");
+  await page.getByRole("radio", { name: /Visoka/ }).check();
   await page.getByLabel("Kategorija").selectOption("ELECTRICAL");
   await page.screenshot({ path: `artifacts/fieldops-ticket-form-${testInfo.project.name}.png`, fullPage: true });
   await page.getByRole("button", { name: "Oddaj prijavo" }).click();
@@ -104,6 +116,7 @@ test("tehnik prijavi in uredi okvaro, skrbnik pa jo umakne", async ({ page }, te
 test("skrbnik dodeli aktivnega tehnika odprti prijavi", async ({ page }, testInfo) => {
   const title = `E2E dodelitev ${testInfo.project.name}`;
   await page.goto("/login");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
   await page.getByRole("link", { name: "Prijave", exact: true }).click();
   await page.getByRole("link", { name: "+ Nova prijava" }).click();
@@ -132,6 +145,7 @@ test("skrbnik dodeli aktivnega tehnika odprti prijavi", async ({ page }, testInf
 test("dodeljeni tehnik izvede dovoljena statusna prehoda", async ({ page }, testInfo) => {
   const title = `E2E status ${testInfo.project.name}`;
   await page.goto("/login");
+  await page.getByRole("button", { name: "Tehnik", exact: true }).click();
   await page.getByRole("button", { name: "Prijava", exact: true }).click();
   await page.getByRole("link", { name: "Prijave", exact: true }).click();
   await page.getByRole("link", { name: "+ Nova prijava" }).click();
