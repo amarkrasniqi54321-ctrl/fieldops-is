@@ -1,5 +1,37 @@
 # Stanje razvoja FieldOps
 
+## Ponovna skupna validacija S3 (23. december 2026)
+
+Na lokalni veji `feature/luka-agent-assignment-api` smo združili dosedanji vrh PR #39 (`84a7664`) s PR #37 (`be66182`), brez posega v `main` ali prepisovanja zgodovine. Konflikt v `docs/ai-usage-log.md` je rešen z ohranitvijo zapisov obeh članov. Na sveži izolirani PostgreSQL 17 bazi je uspela migracija in vseh 10 S3 API testov; celotni `npm run validate`: 111 uspešnih, dva namensko preskočena živa evala (S2 in S3), produkcijski build in `git diff --check` uspešni. Ločeno je na commitu PR #32 (`1dc8cdc`) uspel TypeScript in 22 mobilnih testov, dva živa testa preskočena. Amarjev živi Qwen preizkus (trije uspešni tokovi) je dokumentiran spodaj; v tem ponovnem preverjanju ni bil ponovljen. CI novega skupnega commita in združitev v `main` sta še naslednji korak.
+
+## Živi lokalni preizkus S3 (23. december 2026)
+
+V izoliranem predogledu sta bila združena Lukov osnutek PR #39 (`84a7664`) in Amarjev popravek PR #37 (`790d9e6`), brez spremembe produkcije ali obeh PR-jev. Prvi živi klic izbranega modela `qwen/qwen3.8-27b` je vrnil Markdown namesto čistega JSON, zato je priporočilo pravilno končalo s 503 brez zapisa. Amarjev Groq adapter zdaj po obeh uspešnih branjih onemogoči nadaljnje orodne klice in zahteva JSON način; strežnik še vedno preveri shemo in kandidata. Živi potek z Qwen je nato trikrat uspel proti lokalni bazi `fieldops_test`: pred potrditvijo ni bilo dodelitve ali dogodka, po potrditvi je nastal natanko en par in en dogodek ASSIGNED. Enkrat je uspel tudi diagnostični preizkus z `openai/gpt-oss-120b`. Dodan je izrecno vklopljen sintetični eval test; v CI ostaja preskočen. Deset Lukovih API testov v istem lokalnem predogledu je uspešnih. PR #39 še ne vsebuje novega adapterja, zato bo po posodobitvi potreben skupni ponovni pregled in CI.
+
+## Dodaten popravek PR #37 (23. december 2026)
+
+Po Lukovem pregledu agent vrne 409 takoj, ko obe bralni orodji potrdita, da ni primernega tehnika. Izid ni več odvisen od tega, ali model nato vrne veljaven zaključni JSON. Dodana sta testa za prazen seznam in za vse že dodeljene tehnike v obrnjenem vrstnem redu orodij; 13 usmerjenih testov, TypeScript in ESLint so uspešni. Lukov S3 backend je v ločenem osnutku PR #39 in še ni združen; integracijski Groq preizkus ostaja naslednji korak.
+
+## 11. teden: agent za dodelitev (osnutek PR #37)
+
+Amarjeva veja vsebuje omejeno bralno zanko za `getTicket` in `listTechnicians`, Groq adapter ter spletni prikaz predloga z ločenima gumboma Potrdi in Zavrni. Zanka preveri argumente, največ 6 orodnih in 4 modelske klice, 30-sekundni rok, popolnost seznama, status prijave in izbiro še nedodeljenega tehnika z najmanj aktivnimi prijavami. Model nima pisalnega orodja. Splet pokliče ločeno potrditveno pot šele po kliku in ob negotovem izidu zahteva osvežitev stanja. Ročna dodelitev ostaja na voljo.
+
+Usmerjeni testi za agentovo jedro, Groq adapter, spletni predogled in HTTP odjemalca: 28 uspešnih. Po namestitvi Dockerja je 22. decembra na lokalni izolirani bazi `fieldops_test` uspela Prisma migracija in celoten `npm run validate`: 90 testov uspešnih, 1 namerno preskočen, TypeScript, ESLint, OpenAPI in dokumentacija uspešni. Produkcijski build in GitHub CI PR #37 sta prav tako uspešna. Strežniška handlerja S3, omejitev 5 zahtev/minuto/skrbnika, JWT povezava bralnih orodij, transakcijska ponovna preverba in živi preizkus še niso del Amarjeve veje; Luka jih obravnava v Issue #38. S3 zato še ni integriran ali preverjen v produkciji.
+
+### Integracija S3 API (Issue #38, 23. december 2026)
+
+Lukova lokalna integracijska veja združuje vrhova PR #37 (`8763268`) in PR #36 (`842164b`) ter dodaja `POST /api/agent/assignment-recommendations` in `POST /api/agent/assignment-confirmations`. Pravice se preverjajo iz trenutne baze, bralni orodji in potrditvena zahteva kličejo obstoječe REST handlerje z istim JWT znotraj strežniškega procesa (brez self-fetch ali zaupanja glavi Host). Priporočilo ima ločeno pomnilniško omejitev petih zahtev/minuto/skrbnika; potrditev ne kliče LLM in uporabi obstoječo transakcijo Assignment + ASSIGNED. OpenAPI, model baze, Amarjeve datoteke in CD ostanejo nespremenjeni.
+
+Deset novih API integracijskih testov uporablja migrirano lokalno PostgreSQL 17 bazo in lažni Groq: bralni tok brez zapisov, izrecna potrditev, podvojena potrditev, pravice, stroga validacija, spremenjeno stanje, kvota, nedovoljena orodja, zavrnjen JWT med zanko in 30-sekundni timeout. Celotni lokalni validator: 108 uspešnih, 1 preskočen živi S2 eval. Živi S3 Groq, fizični Android, pregled na GitHubu, skupna potrditev in produkcijska integracija še niso potrjeni.
+
+## 10. teden: predlog prijave z LLM (Amarjev del)
+
+V [PR #34](https://github.com/is-fri-2026/fieldops-is/pull/34) je adapter za enkraten predlog `{ title, priority, category }` iz opisa okvare. Uporablja strogi JSON schema način, Zod validacijo, 15-sekundni timeout tudi med branjem odgovora in omejitev 800 izhodnih žetonov. Omejevalnik dopušča pet zahtev na minuto na uporabnika. Na zasebnem lokalnem okolju je bil izveden živi eval desetih primerov: `gpt-oss-20b` je dosegel 4/10, `gpt-oss-120b` 8/10 in nato 7/10, izbrani `qwen/qwen3.8-27b` pa je prestal eval test in pri ponovitvi dosegel 10/10. Trinajst lokalnih testov adapterja in omejevalnika je uspešnih; živi eval ostane privzeto preskočen v CI. Ključ ni del repozitorija. Podrobnosti so v [opisu funkcije](llm-ticket-suggestions.md).
+
+V [osnutku PR #35](https://github.com/is-fri-2026/fieldops-is/pull/35), ki vključuje tudi odprti PR #31, je spletni obrazec. Tehnik lahko pošlje opis na `POST /api/ai/ticket-suggestions`, ločeno pregleda predlog in ga uporabi ali zavrže. Predlog sam ne odda prijave; ob napaki ostane ročni obrazec uporaben. Zastarel odgovor po spremembi opisa se ne uporabi. Uspelo je 23 odjemalskih testov, 16 brskalniških scenarijev v namiznem in mobilnem profilu, TypeScript, ESLint, OpenAPI, dokumentacijski validator in produkcijski build. PostgreSQL integracijo je preveril CI PR #35 s testno bazo.
+
+PR #35 vsebuje tudi adapter iz PR #34. Lukov Route Handler, avtentikacija, dnevnik porabe in API integracijski testi so pripravljeni v [osnutku PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36), povezanem z [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). V ločenem lokalnem predogledu je 18. decembra uspela migracija na izolirani PostgreSQL 17 bazi in vseh 8 novih API integracijskih testov. V brskalniku je tehnik proti lokalnemu API-ju in ponarejenemu ponudniku pregledal predlog, ga uporabil in oddal prijavo z dogodkom CREATED. Ob ponarejenem izpadu ponudnika (503) je ročna oddaja uspela. Dodaten lokalni preizkus na ločeni PostgreSQL bazi in dejanskem Groqu je potrdil prijavo tehnika, `GET /api/auth/me`, predlog `HIGH/ELECTRICAL`, nespremenjeno število prijav ter zavrnitev skrbnika s 403. Samodejni brskalniški potek je potrdil, da predlog pred klikom ne spremeni naslova in da se uporabi šele po potrditvi. Amar je nato v vidnem lokalnem brskalniku z dejanskim Groqom preveril prikaz predloga in uporabo: naslov, kategorija Električna in prioriteta Visoka so se prenesli v obrazec. Prijave pri tem ni oddal. Pri hitrem ponovnem poskusu je ponudnik vrnil 503, obrazec pa je ostal uporaben. Luka je PR #36 na commitu `842164b` uskladil z adapterjem iz PR #34; PR-ji ostajajo odprti za skupni pregled in dogovor o vrstnem redu združevanja.
+
 ## Dodaten popravek PR #32 (23. december 2026)
 
 Po Lukovem ponovnem pregledu je mobilna odjava dobila trajno oznako nedokončanega brisanja žetona. Ob zagonu aplikacija stare seje ne obnovi, dokler oznake in žetona ne odstrani; pri napaki SecureStore ponudi ponovni poskus odjave. Regresijski testi vključujejo ponovni zagon po neuspelem brisanju ter nadaljnjo napako brisanja. Lokalno so uspešni TypeScript in 22 testov; 2 živa testa ostajata privzeto preskočena. Ponovni ročni preizkus tega robnega primera v emulatorju še ni izveden.
@@ -20,7 +52,7 @@ Po združitvi vmesnega PR #29 v `main` je Amar v `mobile/` dodal Expo SDK 54 apl
 
 Na Android emulatorju so se v aplikacijo uspešno prijavili skrbnik in oba tehnika. Seja se je po ponovnem zagonu emulatorja obnovila; odjava je vrnila prijavni obrazec. Uporabnik je v Androidu ročno ustvaril in uredil prijavo, preveril napako za neveljaven UUID, kot skrbnik dodelil tehnika 2 in kot ta tehnik izvedel oba statusna prehoda. Končni `RESOLVED` in vseh pet dogodkov je potrdil javni API. Uporabnik je nato s kamero prebral QR v virtualni sceni emulatorja; aplikacija je odprla pravilno napravo Elektromotor z možnostjo prijave okvare. Živi integracijski preizkus mobilnega API-odjemalca je proti javnemu Render API-ju preveril JWT, vloge, vidnost, zavrnitve pravic in ločen povezani potek. Uspeli so TypeScript, 15 lokalnih testov, dva živa testa, Android export in mobilni ter skupni CI. Ob odvzetem dovoljenju kamere je aplikacija ponudila ročni vnos; ob nedosegljivem API-ju je pokazala napako in po obnovitvi povezave uspešno ponovila branje. Zgodba S1 je funkcionalno preverjena v emulatorju, PR #32 pa čaka na Lukov ponovni pregled. Hladen zagon Renderja, fizična naprava in izpad med pisanjem niso bili preizkušeni. Natančni statusi in omejitve so v [poročilu](mobile-live-verification.md). ADR 0004 je sprejet po potrditvi obeh članov. Podrobnosti zagona so v [mobile/README.md](../mobile/README.md).
 
-## Vmesni zagovor (stanje ob pripravi PR #29)
+## Integracija za vmesni zagovor
 
 Predlog je združen v `main`, združitveni commit je označen s tagom `proposal`, ADR 0001 pa je po potrditvi obeh članov v Issue #15 sprejet. Potrjeni ponudniki za poznejšo brezplačno namestitev so Render, Neon in Groq; lokalni temelj ne potrebuje nobene zunanje storitve.
 
@@ -93,6 +125,12 @@ Phase 10 je dodal in dejansko preveril:
 
 Phase 4 izvaja backend M2, Phase 5 backend CRUD in vidnost za M3–M4, Phase 6 strežniško dodeljevanje za M5, Phase 7 backend zgodovine in prehodov za M3 ter M6–M7, Phase 8 povezano backend in rollback preverjanje, Phase 9 pripravo vsebnika, Phase 10 pa javno podatkovno in aplikacijsko namestitev. Veja `midterm` združuje spletne odjemalske tokove M1–M7 z backendom. Na praznem izoliranem Compose projektu so uspeli migracija, insert-only seed, healthcheck in dejanski Playwright preizkus v Microsoft Edge brez mockov; preverjene so bile obe vlogi, M1–M7 ter pričakovane zavrnitve 401, 403, 404 in 409. ADR 0002 in ADR 0003 na tej veji ostajata predlagana do potrditve obeh članov. Groq še ni konfiguriran. Renderjeve natančne interne ingress verige javni API ne razkriva, zato produkcija ne zaupa odjemalčevemu `X-Forwarded-For` in uporablja varno skupno omejitev.
 
+## Amarjev spletni vmesnik
+
+Veja `feature/amar-figma-ui` izhaja iz `midterm`. Spletni zasloni uporabljajo postavitev in barve iz izvoza Figma Make: prijavo, navigacijo, pregled, opremo, prijave, obrazce in podrobnosti. Preneseni so samo potrebni elementi v obstoječi Next.js aplikaciji; vzorčni podatki in projektne datoteke Figma Make niso del implementacije. Pregled prikazuje dejanske vsote in aktivne prijave, seznami pa preberejo vse strani obstoječega API-ja. Pravila dostopa in strežniški tokovi se niso spremenili.
+
+Lokalno so uspeli TypeScript, ESLint, produkcijski build, 18 odjemalskih testov in 14 Playwright tokov z mock odjemalcem na namiznem in mobilnem zaslonu. Dodatno je v lokalni PostgreSQL 17 testni bazi uspelo vseh 53 testov, vključno z integracijskimi testi. Prenovljeni spletni vmesnik je bil v brskalniku preverjen brez mocka: prijava skrbnika in obeh tehnikov, ustvarjanje opreme in prijave, dodelitev, oba statusna prehoda ter časovnica so delovali prek dejanskega REST API-ja. Preizkus je bil lokalen; novi vmesnik še ni preverjen na javni namestitvi ali objavljen na Renderju.
+
 ## Lastništvo in sodelovanje
 
 Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integracijskih testov API, `compose.yaml`, Dockerja in CI/CD. Render, Neon, migracija, demo podatki ter javni backend so konfigurirani in preverjeni. ADR 0003 na `main` ostaja predlog.
@@ -100,6 +138,14 @@ Luka je nosilec `prisma/`, `src/server/`, strežniških Route Handlerjev, integr
 Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter odjemalskih in AI testov. Spletni vmesnik za M1–M7 je bil preverjen z lokalnim API-jem in PostgreSQL ter združen prek PR #29. Mobilni del je opisan na začetku tega dokumenta.
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
+
+## 10. teden: strežniška pot S2 (Lukov del)
+
+Na veji `feature/luka-ticket-suggestions-api` v [draft PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36), zdaj usklajeni s commitom `f22d366` odprtega PR #34, je izvedena pot `POST /api/ai/ticket-suggestions` iz [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Uporablja obstoječi `requireUser`, strežniško preverbo aktivnega tehnika, omejeni JSON parser, strogo validacijo opisa in Amarjev omejevalnik pred LLM klicem. Odgovor vsebuje samo preverjen predlog in `Cache-Control: no-store`; pot ne piše v Ticket, Assignment ali TicketEvent. Beleži samo ID uporabnika, izid, konfigurirani model in števce žetonov.
+
+Omejitev 5 zahtev v drseči minuti na uporabnika je v pomnilniku posamezne instance in se pri ponovnem zagonu ponastavi; odgovor 429 vključuje konservativni `Retry-After: 60`. Konfiguracija Groq ostaja izključno strežniška; manjkajoč ključ ali model in napake ponudnika vrnejo 503. Pogodba API, baza in produkcijske nastavitve niso spremenjene.
+
+Po uskladitvi s `f22d366` so lokalno preverjeni OpenAPI, dokumentacija, TypeScript, ESLint, 37 testov Vitest brez baze (1 živi eval preskočen) ter v začasni združeni kopiji s PR #35 (`c024e48`) še 43 testov Vitest brez baze (1 živi eval preskočen), produkcijski build in 16 Playwright Edge E2E scenarijev z mock odjemalcem; lokalna PostgreSQL storitev ob tem ni tekla, zato PostgreSQL migracijo in integracijske teste preverja GitHub CI v [PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36). PR #34, #35 in #36 ostajajo odprti do skupnega pregleda in določitve vrstnega reda združevanja.
 
 ## Sledenje
 

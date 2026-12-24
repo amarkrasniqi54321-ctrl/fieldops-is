@@ -1,7 +1,9 @@
 import type { FieldOpsClient } from "./client";
+import { z } from "zod";
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -14,11 +16,18 @@ import type {
   TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketSuggestion,
   TicketUpdate,
   Technician,
 } from "./types";
 
 type FetchImplementation = typeof fetch;
+
+const suggestionSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH"]),
+  category: z.enum(["MECHANICAL", "ELECTRICAL", "SOFTWARE", "OTHER"]),
+}).strict();
 
 const trimTrailingSlash = (value: string) => value.replace(/\/$/, "");
 
@@ -67,8 +76,9 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     this.accessToken = null;
   }
 
-  listAssets(): Promise<PageResult<Asset>> {
-    return this.request<PageResult<Asset>>("/api/assets?page=1&pageSize=20");
+  listAssets(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Asset>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
+    return this.request<PageResult<Asset>>(`/api/assets?${query.toString()}`);
   }
 
   createAsset(input: AssetCreate): Promise<Asset> {
@@ -97,6 +107,16 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<Ticket>("/api/tickets", { method: "POST", body: JSON.stringify(input) });
   }
 
+  async suggestTicket(description: string): Promise<TicketSuggestion> {
+    const response = await this.request<unknown>("/api/ai/ticket-suggestions", {
+      method: "POST",
+      body: JSON.stringify({ description }),
+    });
+    const result = suggestionSchema.safeParse(response);
+    if (!result.success) throw new Error("Predlog ni veljaven. Prijavo lahko izpolniš ročno.");
+    return result.data;
+  }
+
   getTicket(ticketId: string): Promise<Ticket> {
     return this.request<Ticket>(`/api/tickets/${encodeURIComponent(ticketId)}`);
   }
@@ -112,20 +132,34 @@ export class HttpFieldOpsClient implements FieldOpsClient {
     return this.request<void>(`/api/tickets/${encodeURIComponent(ticketId)}`, { method: "DELETE" });
   }
 
-  listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
+  listTicketEvents(ticketId: string, filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<TicketEvent>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
     return this.request<PageResult<TicketEvent>>(
-      `/api/tickets/${encodeURIComponent(ticketId)}/events?page=1&pageSize=20`,
+      `/api/tickets/${encodeURIComponent(ticketId)}/events?${query.toString()}`,
     );
   }
 
-  listTechnicians(): Promise<PageResult<Technician>> {
-    return this.request<PageResult<Technician>>("/api/technicians?page=1&pageSize=20");
+  listTechnicians(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Technician>> {
+    const query = new URLSearchParams({ page: String(filters.page ?? 1), pageSize: String(filters.pageSize ?? 20) });
+    return this.request<PageResult<Technician>>(`/api/technicians?${query.toString()}`);
   }
 
   assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {
     return this.request<Assignment>(`/api/tickets/${encodeURIComponent(ticketId)}/assignments`, {
       method: "POST",
       body: JSON.stringify(input),
+    });
+  }
+
+  recommendAssignment(ticketId: string): Promise<AssignmentRecommendation> {
+    return this.request<AssignmentRecommendation>("/api/agent/assignment-recommendations", {
+      method: "POST", body: JSON.stringify({ ticketId }),
+    });
+  }
+
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment> {
+    return this.request<Assignment>("/api/agent/assignment-confirmations", {
+      method: "POST", body: JSON.stringify({ ticketId, technicianId, confirmed: true }),
     });
   }
 

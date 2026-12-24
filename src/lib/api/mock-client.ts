@@ -2,6 +2,7 @@ import type { FieldOpsClient } from "./client";
 import type {
   Assignment,
   AssignmentCreate,
+  AssignmentRecommendation,
   Asset,
   AssetCreate,
   AssetUpdate,
@@ -13,6 +14,7 @@ import type {
   TicketCreate,
   TicketEvent,
   TicketFilters,
+  TicketSuggestion,
   TicketUpdate,
   Technician,
   UserSummary,
@@ -136,17 +138,21 @@ const deletedTicketIds = new Set<string>();
 const delay = (milliseconds = 180) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds));
 
-const page = <T>(items: T[]): PageResult<T> => ({
-  items,
+const page = <T>(items: T[], pageNumber = 1, pageSize = 20): PageResult<T> => ({
+  items: items.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
   total: items.length,
-  page: 1,
-  pageSize: 20,
+  page: pageNumber,
+  pageSize,
 });
 
 const copy = <T>(value: T): T => structuredClone(value);
 
 export class MockFieldOpsClient implements FieldOpsClient {
   private currentUser: UserSummary | null = null;
+
+  async suggestTicket(): Promise<TicketSuggestion> {
+    throw new Error("Predlog ni na voljo v vzorčnem načinu. Prijavo lahko izpolniš ročno.");
+  }
 
   async login(input: LoginInput): Promise<LoginResult> {
     await delay();
@@ -177,9 +183,9 @@ export class MockFieldOpsClient implements FieldOpsClient {
     this.currentUser = null;
   }
 
-  async listAssets(): Promise<PageResult<Asset>> {
+  async listAssets(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Asset>> {
     await delay();
-    return page(assets.map(copy));
+    return page(assets.map(copy), filters.page, filters.pageSize);
   }
 
   async createAsset(input: AssetCreate): Promise<Asset> {
@@ -240,7 +246,7 @@ export class MockFieldOpsClient implements FieldOpsClient {
         (!filters.status || ticket.status === filters.status) &&
         (!filters.assetId || ticket.assetId === filters.assetId),
     );
-    return page(filtered.map(copy));
+    return page(filtered.map(copy), filters.page, filters.pageSize);
   }
 
   async createTicket(input: TicketCreate): Promise<Ticket> {
@@ -336,12 +342,12 @@ export class MockFieldOpsClient implements FieldOpsClient {
     }];
   }
 
-  async listTicketEvents(ticketId: string): Promise<PageResult<TicketEvent>> {
+  async listTicketEvents(ticketId: string, filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<TicketEvent>> {
     await delay();
-    return page((events[ticketId] ?? []).map(copy));
+    return page((events[ticketId] ?? []).map(copy), filters.page, filters.pageSize);
   }
 
-  async listTechnicians(): Promise<PageResult<Technician>> {
+  async listTechnicians(filters: { page?: number; pageSize?: number } = {}): Promise<PageResult<Technician>> {
     await delay();
     if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko pregleda tehnike.");
     const items = technicianDirectory
@@ -355,7 +361,7 @@ export class MockFieldOpsClient implements FieldOpsClient {
         ).length,
       }))
       .sort((left, right) => left.activeTicketCount - right.activeTicketCount || left.id.localeCompare(right.id));
-    return page(items.map(copy));
+    return page(items.map(copy), filters.page, filters.pageSize);
   }
 
   async assignTechnician(ticketId: string, input: AssignmentCreate): Promise<Assignment> {
@@ -389,6 +395,22 @@ export class MockFieldOpsClient implements FieldOpsClient {
       assignedById: this.currentUser.id,
       assignedAt,
     };
+  }
+
+  async recommendAssignment(ticketId: string): Promise<AssignmentRecommendation> {
+    if (this.currentUser?.role !== "admin") throw new Error("Samo skrbnik lahko pridobi predlog.");
+    const ticket = await this.getTicket(ticketId);
+    if (ticket.status === "RESOLVED") throw new Error("Prijava je zaključena.");
+    const technicians = (await this.listTechnicians()).items
+      .filter((item) => !ticket.assignedTechnicianIds.includes(item.id))
+      .sort((a, b) => a.activeTicketCount - b.activeTicketCount || a.id.localeCompare(b.id));
+    const technician = technicians[0];
+    if (!technician) throw new Error("Ni razpoložljivega tehnika.");
+    return { ticketId, technician, reason: "Tehnik ima najmanj aktivnih prijav." };
+  }
+
+  confirmAssignment(ticketId: string, technicianId: string): Promise<Assignment> {
+    return this.assignTechnician(ticketId, { technicianId });
   }
 
   async changeTicketStatus(ticketId: string, input: StatusChange): Promise<Ticket> {

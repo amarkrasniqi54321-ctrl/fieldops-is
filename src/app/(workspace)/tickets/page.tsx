@@ -7,7 +7,7 @@ import { useAuth } from "@/components/auth-provider";
 import { EmptyState, ErrorState, LoadingState } from "@/components/state-panel";
 import { PriorityBadge, StatusBadge } from "@/components/status-badge";
 import { fieldOpsClient, type Asset, type Ticket, type TicketStatus } from "@/lib/api";
-import { formatCategory, formatDateTime } from "@/lib/format";
+import { loadAllPages } from "@/lib/api/load-all-pages";
 
 const filters: Array<{ value: "ALL" | TicketStatus; label: string }> = [
   { value: "ALL", label: "Vse" },
@@ -26,11 +26,14 @@ export default function TicketsPage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([fieldOpsClient.listTickets(), fieldOpsClient.listAssets()])
-      .then(([ticketResult, assetResult]) => {
+    Promise.all([
+      loadAllPages((page) => fieldOpsClient.listTickets({ page, pageSize: 100 })),
+      loadAllPages((page) => fieldOpsClient.listAssets({ page, pageSize: 100 })),
+    ])
+      .then(([ticketItems, assetItems]) => {
         if (active) {
-          setTickets(ticketResult.items);
-          setAssets(assetResult.items);
+          setTickets(ticketItems);
+          setAssets(assetItems);
         }
       })
       .catch((cause) => active && setError(cause instanceof Error ? cause.message : "Nepričakovana napaka."));
@@ -61,7 +64,7 @@ export default function TicketsPage() {
       <PageHeading
         eyebrow="Delovni seznam"
         title="Prijave okvar"
-        description="Preglej stanje, prioriteto in odgovornost za vsako prijavo."
+        description="Pregled prijav in njihovega stanja."
         action={
           session?.user.role === "technician" ? <Link className="primary-button" href="/tickets/new">+ Nova prijava</Link> : undefined
         }
@@ -82,7 +85,7 @@ export default function TicketsPage() {
         </div>
         <label className="search-field compact">
           <span className="sr-only">Išči prijave</span>
-          <span aria-hidden="true">⌕</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
           <input
             type="search"
             placeholder="Išči prijavo"
@@ -97,7 +100,7 @@ export default function TicketsPage() {
       ) : (
         <section className="ticket-table" aria-label="Prijave okvar">
           <div className="ticket-table-head" aria-hidden="true">
-            <span>Prijava</span><span>Naprava</span><span>Prioriteta</span><span>Status</span><span>Posodobljeno</span>
+            <span>Prijava</span><span>Naprava</span><span>Prioriteta</span><span>Status</span><span />
           </div>
           {filtered.map((ticket) => {
             const asset = assets.find((item) => item.id === ticket.assetId);
@@ -105,12 +108,11 @@ export default function TicketsPage() {
               <Link className="ticket-table-row" href={`/tickets/${ticket.id}`} key={ticket.id}>
                 <span className="table-title">
                   <strong>{ticket.title}</strong>
-                  <small>{formatCategory(ticket.category)}</small>
                 </span>
                 <span><strong>{asset?.name ?? "Neznana naprava"}</strong><small>{asset?.inventoryCode}</small></span>
                 <span><PriorityBadge priority={ticket.priority} /></span>
                 <span><StatusBadge status={ticket.status} /></span>
-                <time>{formatDateTime(ticket.updatedAt)}</time>
+                <span className="row-arrow" aria-hidden="true">→</span>
               </Link>
             );
           })}
