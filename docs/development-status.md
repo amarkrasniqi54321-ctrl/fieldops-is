@@ -91,6 +91,14 @@ Amar je nosilec spletnih komponent, `mobile/`, prihodnjega `src/server/ai/` ter 
 
 Oba sodelujeva pri arhitekturi, integraciji, skupnih datotekah v `src/app/`, dokumentaciji, pregledovanju kode in zagovoru. Pred spremembo skupne pogodbe ali datoteke drugega nosilca najprej preveriva odprte PR-je in uskladiva prekrivanje.
 
+## 10. teden: strežniška pot S2 (Lukov del)
+
+Na veji `feature/luka-ticket-suggestions-api` v [draft PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36), zdaj usklajeni s commitom `f22d366` odprtega PR #34, je izvedena pot `POST /api/ai/ticket-suggestions` iz [Issue #33](https://github.com/is-fri-2026/fieldops-is/issues/33). Uporablja obstoječi `requireUser`, strežniško preverbo aktivnega tehnika, omejeni JSON parser, strogo validacijo opisa in Amarjev omejevalnik pred LLM klicem. Odgovor vsebuje samo preverjen predlog in `Cache-Control: no-store`; pot ne piše v Ticket, Assignment ali TicketEvent. Beleži samo ID uporabnika, izid, konfigurirani model in števce žetonov.
+
+Omejitev 5 zahtev v drseči minuti na uporabnika je v pomnilniku posamezne instance in se pri ponovnem zagonu ponastavi; odgovor 429 vključuje konservativni `Retry-After: 60`. Konfiguracija Groq ostaja izključno strežniška; manjkajoč ključ ali model in napake ponudnika vrnejo 503. Pogodba API, baza in produkcijske nastavitve niso spremenjene.
+
+Po uskladitvi s `f22d366` so lokalno preverjeni OpenAPI, dokumentacija, TypeScript, ESLint, 37 testov Vitest brez baze (1 živi eval preskočen) ter v začasni združeni kopiji s PR #35 (`c024e48`) še 43 testov Vitest brez baze (1 živi eval preskočen), produkcijski build in 16 Playwright Edge E2E scenarijev z mock odjemalcem; lokalna PostgreSQL storitev ob tem ni tekla, zato PostgreSQL migracijo in integracijske teste preverja GitHub CI v [PR #36](https://github.com/is-fri-2026/fieldops-is/pull/36). PR #34, #35 in #36 ostajajo odprti do skupnega pregleda in določitve vrstnega reda združevanja.
+
 ## Sledenje
 
 - [Issue #14](https://github.com/is-fri-2026/fieldops-is/issues/14): profesorjeve usmeritve.
