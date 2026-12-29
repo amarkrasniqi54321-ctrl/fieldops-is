@@ -4,11 +4,11 @@ Razdelki so zapisani po datumih; starejši odstavki opisujejo stanje ob svojem p
 
 ## Produkcijska preverba (29. december 2026)
 
-Na javnem Render naslovu teče združeni `main` `6fa122d`; GitHub CI 51588539163 in CD 51588881541 sta uspešna za ta commit. `/health` vrne 200 in status ok. Prijava vseh treh demo vlog, JWT, `/api/auth/me`, oprema, prijave, dodelitev ter statusna prehoda so bili preverjeni proti javnemu API-ju. Androidov živi API test je uspel 2/2. Ponovni ročni preizkus emulatorja 29. decembra je potrdil prijavo Tehnika 1 in Skrbnika, pregled opreme in prijav, podrobnosti, skrbniške možnosti dodelitve, odjavo, obnovitev seje po ponovnem zagonu, kamero in iskanje z ročnim UUID. Dejanski zajem QR je bil predhodno uspešen 14. decembra, po zadnji objavi pa še ni ponovljen.
+Na javnem Render naslovu teče združeni `main` `6fa122d`; GitHub CI 51588539163 in CD 51588881541 sta uspešna za ta commit. `/health` vrne 200 in status ok. Prijava vseh treh demo vlog, JWT, `/api/auth/me`, oprema, prijave, dodelitev ter statusna prehoda so bili preverjeni proti javnemu API-ju. Androidov živi API test je uspel 2/2. Ponovni ročni preizkus emulatorja 29. decembra je potrdil prijavo Tehnika 1 in Skrbnika, pregled opreme in prijav, podrobnosti, skrbniške možnosti dodelitve, odjavo, obnovitev seje po ponovnem zagonu, kamero in iskanje z ročnim UUID. Dejanski zajem QR je uporabnik ponovno uspešno preveril 29. decembra: aplikacija je prikazala pravilno napravo Elektromotor.
 
 Po nastavitvi Groq/Render 29. decembra sta živa S2 in S3 zahtevka vrnila 200. S2 je vrnil preverjen naslov in oznake; javni spletni obrazec je predlog prikazal in ga uporabil brez oddaje prijave. S3 je vrnil kandidata z razlogom brez spremembe prijave ali dogodkov; javni spletni vmesnik je prikazal predlog in zavrnitev. Na namenski demo prijavi je izrecna API potrditev ustvarila eno dodelitev in en dogodek ASSIGNED, ponovitev pa je vrnila 409 brez novega dogodka. Dodeljeni tehnik je prijavo premaknil OPEN → IN_PROGRESS → RESOLVED. Gesla, JWT in Groq ključ niso v repozitoriju ali dnevniku. Prejšnji produkcijski 503 je zgodovinski izid pred popravljeno konfiguracijo.
 
-PR #26 in #30 sta starejša odprta PR-ja; pred morebitno združitvijo ju je treba primerjati z aktualnim `main`. Pred končno oddajo ostanejo ponovitev dejanskega zajema QR, pregled dokumentacije obeh članov in tag `final` na preverjenem commitu `main`.
+PR #26 in #30 sta starejša odprta PR-ja; pred morebitno združitvijo ju je treba primerjati z aktualnim `main`. Pred končno oddajo ostaneta pregled dokumentacije obeh članov in tag `final` na preverjenem commitu `main`.
 
 ## Ponovna skupna validacija S3 (23. december 2026)
 
