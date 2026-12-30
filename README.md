@@ -113,7 +113,6 @@ Strežnik uporablja `DATABASE_URL`, `DIRECT_URL`, `JWT_SIGNING_KEY` in `AUTH_TRU
 | [Predlog](docs/proposal.md) | Problem, pravice, zgodbe, pogoji za sprejem, tedenski načrt in tveganja |
 | [Podatkovni model](docs/data-model.md) | Pet entitet, ER, omejitve in transakcijska pravila |
 | [Arhitektura](docs/architecture.md) | Plasti, varnost, oblak in CI/CD |
-| [Končni zagovor](docs/final-defense.md) | Prikaz, preverbe pred oddajo in vprašanja |
 | [ADR 0001](docs/decisions/0001-stack.md) | Utemeljitev sklada, dve alternativi in posledice |
 | [ADR 0002](docs/decisions/0002-auth.md) | Avtentikacija in avtorizacija; status odločitve je zapisan v ADR |
 | [ADR 0003](docs/decisions/0003-deployment.md) | Docker, migracije in CD; status odločitve je zapisan v ADR |
